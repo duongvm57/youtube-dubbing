@@ -14,3 +14,6 @@ dist/
 .env
 *.log
 .DS_Store
+
+# Prototype bằng chứng của kế hoạch (chỉ giữ local)
+prototypes/
