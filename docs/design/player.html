@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DubFlow — Trình phát video</title>
+<style>
+/* OD-LAYOUT-PRIMITIVES v1 — structure only: display, flex/grid, overflow, wrapping, ratio, geometry.
+   Put this @layer first; product CSS outside the layer wins ordinary layout rules.
+   Native hidden and closed-dialog states take precedence over component display rules. */
+@layer od-layout {
+  [hidden]:not([hidden="until-found" i]) { display: none !important; }
+  dialog:not([open]) { display: none !important; }
+
+  :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+
+  .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+  .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+  .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+  .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+  .od-fill    { flex: 1 1 0; min-width: 0; }
+  .od-fixed   { flex: none; }
+  .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+
+  .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+  :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+  .od-tile { display: grid; grid-template-rows: auto 1fr; }
+  :where(.od-tile) > :where(*) { display: block; }
+
+  .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+  .od-media-cover { object-fit: cover; }
+
+  .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+
+  .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .od-clamp-2 { -webkit-line-clamp: 2; }
+  .od-clamp-3 { -webkit-line-clamp: 3; }
+  .od-lines-2 { min-height: calc(2 * 1.4em); }
+  .od-nowrap  { white-space: nowrap; }
+  .od-keep    { word-break: keep-all; overflow-wrap: anywhere; }
+
+  .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+  .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+
+  .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+             padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+  .od-rail::-webkit-scrollbar { display: none; }
+  :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+  :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+
+  .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+  .od-touch  { min-width: 44px; min-height: 44px; }
+}
+:root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+/* /OD-LAYOUT-PRIMITIVES v1 */
+
+/* ==========================================================================
+   Design Tokens — Shared DubFlow Spec
+   ========================================================================== */
+:root {
+  --bg: #F4F6FA;
+  --surface: #FFFFFF;
+  --surface-2: #ECF0F6;
+  --border: #D8DEE8;
+  --text: #141A24;
+  --text-muted: #5A6578;
+  --primary: #2457D6;
+  --primary-hover: #1B46B4;
+  --primary-soft: #E6EEFE;
+  --on-primary: #FFFFFF;
+  --wait: #A85F00;
+  --error: #C2352B;
+  --focus: #2457D6;
+  --shadow-float: 0 4px 16px rgba(15, 19, 26, .16);
+
+  /* Theme-independent player status card tokens */
+  --player-card-bg: rgba(20, 24, 32, .88);
+  --player-card-border: rgba(255, 255, 255, .14);
+  --player-card-title: #FFFFFF;
+  --player-card-detail: #C9D1DE;
+  --player-card-muted: #A9B4C7;
+  --player-card-accent: #7FA8FF;
+  --player-card-accent-hover: #9BBBFF;
+  --player-card-on-accent: #0B1020;
+  --player-wait: #F2B544;
+  --player-error: #FF8A80;
+  --player-focus: #8DB2FF;
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+
+  /* Radii */
+  --r-6: 6px;
+  --r-8: 8px;
+  --r-12: 12px;
+  --r-full: 999px;
+
+  /* Motion */
+  --t-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --t-std: 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+[data-theme="dark"] {
+  --bg: #0F131A;
+  --surface: #171C25;
+  --surface-2: #1F2531;
+  --border: #2B3341;
+  --text: #E7EBF2;
+  --text-muted: #9AA5B8;
+  --primary: #6B9BFF;
+  --primary-hover: #8DB2FF;
+  --primary-soft: #1C2B4D;
+  --on-primary: #0B1020;
+  --wait: #F2B544;
+  --error: #FF8A80;
+  --focus: #8DB2FF;
+  --shadow-float: 0 4px 16px rgba(0, 0, 0, .5);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Focus ring — visible 2px across all interactive controls */
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.player-frame button:focus-visible {
+  outline: 2px solid var(--player-focus);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Page Shell & Capture Mode
+   ========================================================================== */
+.preview-stage {
+  min-height: 100vh;
+  padding: 20px 24px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Capture mode: frame sits flush at (0,0), exact 1280x720, zero padding/chrome */
+html.is-capture,
+html.is-capture body {
+  margin: 0;
+  padding: 0;
+  background: #0F131A;
+  overflow: hidden;
+  width: 1280px;
+  height: 720px;
+}
+
+html.is-capture .preview-stage {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+}
+
+html.is-capture .preview-picker {
+  display: none !important;
+}
+
+html.is-capture .player-frame {
+  box-shadow: none;
+  border-radius: 0;
+}
+
+/* ==========================================================================
+   Preview Picker (Outside Frame — Hidden in ?capture=1)
+   ========================================================================== */
+.preview-picker {
+  width: 1280px;
+  max-width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-12);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.preview-picker-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.preview-picker-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.preview-picker-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.preview-shortcut-hint {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-muted);
+}
+
+.preview-kbd {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  padding: 0 6px;
+  border-radius: var(--r-6);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.preview-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--r-8);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+
+.preview-seg-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: var(--r-6);
+  cursor: pointer;
+  transition: background-color var(--t-fast), color var(--t-fast);
+}
+
+.preview-seg-btn[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+@media (hover: hover) {
+  .preview-seg-btn:not([aria-pressed="true"]):hover {
+    background: var(--surface);
+    color: var(--text);
+  }
+}
+
+.preview-states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.preview-state-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: var(--r-6);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+
+.preview-state-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.preview-state-btn[aria-pressed="true"] {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.preview-state-btn[aria-pressed="true"] .preview-state-code {
+  color: var(--primary);
+}
+
+@media (hover: hover) {
+  .preview-state-btn:not([aria-pressed="true"]):hover {
+    background: var(--surface-2);
+    border-color: var(--text-muted);
+  }
+}
+
+/* ==========================================================================
+   Screen Frame — Exact 1280 x 720
+   ========================================================================== */
+.player-frame {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  flex: none;
+  overflow: hidden;
+  background: #0F131A;
+  color: #FFFFFF;
+  user-select: none;
+  box-shadow: var(--shadow-float);
+}
+
+/* ==========================================================================
+   Video Stage (Normal 1280x720 vs Shorts 405x720 Centred Column)
+   ========================================================================== */
+.video-stage {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  background: #131820;
+}
+
+.player-frame[data-variant="shorts"] .video-stage {
+  position: absolute;
+  top: 0;
+  left: 437.5px;
+  width: 405px;
+  height: 720px;
+  background: #131820;
+  border-left: 1px solid rgba(255, 255, 255, .08);
+  border-right: 1px solid rgba(255, 255, 255, .08);
+}
+
+.scene-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scene-svg-shorts {
+  display: none;
+}
+
+.player-frame[data-variant="shorts"] .scene-svg-normal {
+  display: none;
+}
+
+.player-frame[data-variant="shorts"] .scene-svg-shorts {
+  display: block;
+}
+
+/* ==========================================================================
+   Pause Veil & Centre Pause Indicator (B3)
+   ========================================================================== */
+.pause-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 13, 18, .38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.pause-centre-badge {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--r-full);
+  background: rgba(20, 24, 32, .82);
+  border: 1px solid rgba(255, 255, 255, .16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .42);
+}
+
+.pause-centre-svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+
+/* ==========================================================================
+   Bilingual Subtitles (B1, B4)
+   ========================================================================== */
+.subtitles-layer {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 84px;
+  z-index: 8;
+  max-width: 560px;
+  pointer-events: none;
+  text-align: center;
+}
+
+.player-frame[data-variant="shorts"] .subtitles-layer {
+  bottom: 92px;
+  width: 373px;
+  max-width: 373px;
+}
+
+.subtitles-box {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 14px;
+  border-radius: var(--r-6);
+  background: rgba(0, 0, 0, .75);
+}
+
+.subtitles-orig {
+  display: block;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  color: #D1D5DB;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .7);
+}
+
+.subtitles-vi {
+  display: block;
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 500;
+  color: #FFFFFF;
+}
+
+.player-frame[data-variant="shorts"] .subtitles-orig {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.player-frame[data-variant="shorts"] .subtitles-vi {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* ==========================================================================
+   Normal Player Chrome (Bottom Scrim + Progress Bar + 48px Controls)
+   ========================================================================== */
+.normal-chrome {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 132px;
+  background: linear-gradient(
+    to top,
+    rgba(10, 13, 18, .90) 0%,
+    rgba(10, 13, 18, .50) 52%,
+    rgba(10, 13, 18, 0) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  z-index: 10;
+}
+
+.player-frame[data-variant="shorts"] .normal-chrome {
+  display: none;
+}
+
+.progress-wrap {
+  padding: 0 16px 4px;
+}
+
+.progress-track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: var(--r-full);
+  background: rgba(255, 255, 255, .24);
+}
+
+.progress-buffered {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 36%;
+  border-radius: var(--r-full);
+  background: rgba(255, 255, 255, .38);
+}
+
+.progress-played {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 22.4%;
+  border-radius: var(--r-full);
+  background: #E7EBF2;
+}
+
+.progress-thumb {
+  position: absolute;
+  top: 50%;
+  left: 22.4%;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--r-full);
+  background: #FFFFFF;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .5);
+}
+
+.player-frame[data-state="B8"] .progress-buffered,
+.player-frame[data-state="B8"] .progress-played {
+  width: 100%;
+}
+
+.player-frame[data-state="B8"] .progress-thumb {
+  left: 100%;
+}
+
+.controls-bar {
+  height: 64px;
+  padding: 18px 12px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.controls-left,
+.controls-right {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ctrl-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #FFFFFF;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--r-6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  flex: none;
+  transition: background-color var(--t-fast), opacity var(--t-fast);
+}
+
+@media (hover: hover) {
+  .ctrl-btn:hover {
+    background: rgba(255, 255, 255, .12);
+  }
+}
+
+.ctrl-btn .od-icon {
+  --od-icon-size: 20px;
+}
+
+.volume-slider {
+  width: 52px;
+  height: 4px;
+  border-radius: var(--r-full);
+  background: rgba(255, 255, 255, .26);
+  margin: 0 8px 0 2px;
+  position: relative;
+  flex: none;
+}
+
+.volume-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 72%;
+  border-radius: var(--r-full);
+  background: #FFFFFF;
+}
+
+.volume-knob {
+  position: absolute;
+  left: 72%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--r-full);
+  background: #FFFFFF;
+  transform: translate(-50%, -50%);
+}
+
+.timecode {
+  margin-left: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: #E7EBF2;
+  white-space: nowrap;
+}
+
+.timecode-sep,
+.timecode-total {
+  color: #A9B4C7;
+}
+
+/* Neutral Live Badge (B8) — no red fill, small red dot SVG text icon */
+.live-badge {
+  margin-left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: var(--r-6);
+  background: rgba(255, 255, 255, .10);
+  border: 1px solid rgba(255, 255, 255, .20);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+
+.live-dot-svg {
+  display: block;
+  width: 6px;
+  height: 6px;
+  flex: none;
+}
+
+/* Autoplay pill inside right cluster */
+.autoplay-track {
+  width: 28px;
+  height: 14px;
+  border-radius: var(--r-full);
+  background: rgba(255, 255, 255, .28);
+  position: relative;
+  display: block;
+}
+
+.autoplay-knob {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--r-full);
+  background: #FFFFFF;
+}
+
+/* ==========================================================================
+   Shorts Chrome (Top Cluster + Bottom Caption + External Right Action Rail)
+   ========================================================================== */
+.shorts-top-chrome {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 84px;
+  padding: 12px 12px 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 13, 18, .82) 0%,
+    rgba(10, 13, 18, .36) 62%,
+    rgba(10, 13, 18, 0) 100%
+  );
+  align-items: flex-start;
+  justify-content: space-between;
+  z-index: 10;
+}
+
+.player-frame[data-variant="shorts"] .shorts-top-chrome {
+  display: flex;
+}
+
+.shorts-top-left,
+.shorts-top-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.shorts-top-chrome .ctrl-btn {
+  background: rgba(20, 24, 32, .52);
+  border-radius: var(--r-full);
+}
+
+@media (hover: hover) {
+  .shorts-top-chrome .ctrl-btn:hover {
+    background: rgba(20, 24, 32, .80);
+  }
+}
+
+.shorts-top-chrome .live-badge {
+  margin-left: 4px;
+  background: rgba(20, 24, 32, .72);
+}
+
+.shorts-bottom-meta {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 40px 16px 14px;
+  background: linear-gradient(
+    to top,
+    rgba(10, 13, 18, .88) 0%,
+    rgba(10, 13, 18, .38) 65%,
+    rgba(10, 13, 18, 0) 100%
+  );
+  z-index: 7;
+  pointer-events: none;
+}
+
+.player-frame[data-variant="shorts"] .shorts-bottom-meta {
+  display: block;
+}
+
+.shorts-channel {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.shorts-caption {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #C9D1DE;
+}
+
+.shorts-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, .20);
+}
+
+.shorts-progress-played {
+  width: 34%;
+  height: 100%;
+  background: #E7EBF2;
+}
+
+.player-frame[data-state="B8"] .shorts-progress-played {
+  width: 100%;
+}
+
+/* Shorts right-side vertical actions — outside column edge on desktop canvas */
+.shorts-actions {
+  display: none;
+  position: absolute;
+  left: 858px;
+  bottom: 24px;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  z-index: 10;
+}
+
+.player-frame[data-variant="shorts"] .shorts-actions {
+  display: flex;
+}
+
+.shorts-action-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.shorts-action-btn {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-full);
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .08);
+  color: #E7EBF2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--t-fast);
+}
+
+@media (hover: hover) {
+  .shorts-action-btn:hover {
+    background: rgba(255, 255, 255, .16);
+  }
+}
+
+.shorts-action-btn .od-icon {
+  --od-icon-size: 20px;
+}
+
+.shorts-action-count {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: #C9D1DE;
+}
+
+/* ==========================================================================
+   DubFlow 40x40 Toggle Button & Per-State Signals
+   ========================================================================== */
+.dubflow-btn-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.dubflow-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #FFFFFF;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--r-6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  flex: none;
+  transition: background-color var(--t-fast);
+}
+
+.shorts-top-chrome .dubflow-btn {
+  background: rgba(20, 24, 32, .52);
+  border-radius: var(--r-full);
+}
+
+@media (hover: hover) {
+  .dubflow-btn:hover {
+    background: rgba(255, 255, 255, .12);
+  }
+  .shorts-top-chrome .dubflow-btn:hover {
+    background: rgba(20, 24, 32, .80);
+  }
+}
+
+.dubflow-logo-svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  transition: opacity var(--t-fast);
+}
+
+/* Unsupported: icon dimmed yet clearly legible beneath the diagonal slash */
+.dubflow-btn[data-signal="unsupported"] .dubflow-logo-svg {
+  opacity: 0.45;
+}
+
+/* Signal 1: On / Separating — 3px primary-blue underline (#7FA8FF) */
+.dubflow-underline {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 3px;
+  border-radius: var(--r-full);
+  background: var(--player-card-accent);
+  pointer-events: none;
+}
+
+/* Signal 2: Preparing — determinate cobalt progress ring (~50%) */
+.dubflow-ring-svg {
+  position: absolute;
+  inset: 2px;
+  width: 36px;
+  height: 36px;
+  pointer-events: none;
+}
+
+/* Signal 3: Waiting — small amber dot (#F2B544) at top-right */
+.dubflow-wait-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-full);
+  background: var(--player-wait);
+  box-shadow: 0 0 0 2px rgba(20, 24, 32, .88);
+  pointer-events: none;
+}
+
+/* Signal 4: Error — outline-style "!" SVG badge in #FF8A80 (never red fill) */
+.dubflow-error-badge {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+
+/* Signal 5: Unsupported — diagonal slash SVG */
+.dubflow-slash-svg {
+  position: absolute;
+  inset: 0;
+  width: 40px;
+  height: 40px;
+  pointer-events: none;
+}
+
+/* Signal 6 (B4 only, paired with underline): small "Nền" pill */
+.dubflow-bg-tag {
+  position: absolute;
+  z-index: 1;
+  font-size: 11px;
+  line-height: 15px;
+  font-weight: 500;
+  color: #7FA8FF;
+  background: rgba(127, 168, 255, .16);
+  padding: 1px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Normal player: centred above DubFlow icon (6px gap above 22px icon), clear below progress bar */
+.normal-chrome .dubflow-bg-tag {
+  left: 50%;
+  bottom: calc(100% - 3px);
+  transform: translateX(-50%);
+}
+
+/* Shorts: directly left of DubFlow button inside the open top-bar gap */
+.shorts-top-chrome .dubflow-bg-tag {
+  right: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* ==========================================================================
+   YouTube-Style Hover Tooltip (B0, B1 — Shown Statically for Capture)
+   ========================================================================== */
+.dubflow-tooltip {
+  position: absolute;
+  z-index: 16;
+  padding: 6px 10px;
+  border-radius: var(--r-6);
+  background: rgba(20, 24, 32, .92);
+  border: 1px solid rgba(255, 255, 255, .12);
+  color: #FFFFFF;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .4);
+}
+
+/* Normal player: directly above DubFlow button and progress bar */
+.normal-chrome .dubflow-tooltip {
+  left: 50%;
+  bottom: calc(100% + 32px);
+  transform: translateX(-50%);
+}
+
+/* Shorts: directly below DubFlow button, aligned inside the 405px column */
+.shorts-top-chrome .dubflow-tooltip {
+  right: 0;
+  top: calc(100% + 10px);
+}
+
+/* ==========================================================================
+   Status Card (Fixed 320x184, Never Moves or Resizes Between States, Never Covers Subtitles)
+   ========================================================================== */
+.status-card {
+  position: absolute;
+  width: 320px;
+  height: 184px;
+  border-radius: var(--r-12);
+  background: var(--player-card-bg);
+  border: 1px solid var(--player-card-border);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 10px;
+  z-index: 15;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .5);
+}
+
+.status-card.is-guide-open {
+  height: auto;
+  min-height: 184px;
+}
+
+/* Normal player anchor: just above progress bar, right side above DubFlow cluster,
+   guaranteed clear of lower-centre subtitles (card x: 940..1260 vs subtitles x: ~420..860) */
+.player-frame[data-variant="normal"] .status-card {
+  right: 20px;
+  bottom: 80px;
+}
+
+/* Shorts anchor: directly under top cluster, centred inside the 405px column */
+.player-frame[data-variant="shorts"] .status-card {
+  top: 64px;
+  left: 42.5px;
+}
+
+.status-card-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.status-card-title {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--player-card-title);
+  text-wrap: balance;
+}
+
+.status-card-detail {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: var(--player-card-detail);
+  text-wrap: pretty;
+}
+
+.mono-addr {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, .10);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+/* Signal Path Signature ("Đường đi tín hiệu") — single compact line */
+.signal-path-wrap {
+  padding-top: 2px;
+}
+
+.signal-path-svg {
+  display: block;
+  width: 100%;
+  height: 34px;
+  overflow: visible;
+}
+
+/* Optional inline server command hint toggled by "Cách bật server" in B5 */
+.server-guide {
+  padding: 8px 10px;
+  border-radius: var(--r-6);
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .12);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.server-guide-label {
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--player-card-detail);
+}
+
+.server-guide-cmd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  color: #FFFFFF;
+  word-break: break-all;
+}
+
+/* Action buttons inside status card (at most two) */
+.status-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.card-btn {
+  appearance: none;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  padding: 7px 12px;
+  border-radius: var(--r-8);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+
+.card-btn-secondary {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, .30);
+  color: #FFFFFF;
+}
+
+@media (hover: hover) {
+  .card-btn-secondary:hover {
+    background: rgba(255, 255, 255, .10);
+    border-color: rgba(255, 255, 255, .52);
+  }
+}
+
+.card-btn-primary {
+  background: var(--player-card-accent);
+  border: 1px solid transparent;
+  color: var(--player-card-on-accent);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .card-btn-primary:hover {
+    background: var(--player-card-accent-hover);
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+</style>
+<script>
+/* Apply capture mode immediately before first paint so ?capture=1 shows only the 1280x720 frame at (0,0) */
+(function () {
+  try {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('capture') === '1') {
+      document.documentElement.classList.add('is-capture');
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<div class="preview-stage" id="preview-stage" data-theme="dark">
+
+  <!-- Preview Picker (outside the screen frame; hidden completely when ?capture=1) -->
+  <aside class="preview-picker" id="preview-picker" aria-label="Công cụ xem trước, không thuộc thiết kế">
+    <div class="preview-picker-top">
+      <span class="preview-picker-label">Công cụ xem trước, không thuộc thiết kế</span>
+      <div class="preview-picker-right">
+        <span class="preview-shortcut-hint">Phím tắt bật/tắt: <kbd class="preview-kbd">Alt+D</kbd></span>
+        <div class="preview-seg" role="group" aria-label="Chọn dạng trình phát">
+          <button type="button" class="preview-seg-btn" data-variant-pick="normal" aria-pressed="true">Trình phát thường</button>
+          <button type="button" class="preview-seg-btn" data-variant-pick="shorts" aria-pressed="false">Shorts</button>
+        </div>
+        <div class="preview-seg" role="group" aria-label="Giao diện khung ngoài">
+          <button type="button" class="preview-seg-btn" data-theme-pick="dark" aria-pressed="true">Tối</button>
+          <button type="button" class="preview-seg-btn" data-theme-pick="light" aria-pressed="false">Sáng</button>
+        </div>
+      </div>
+    </div>
+    <div class="preview-states" role="group" aria-label="Chọn trạng thái DubFlow">
+      <button type="button" class="preview-state-btn" data-state-pick="B0" aria-pressed="false"><span class="preview-state-code">B0</span>Tắt</button>
+      <button type="button" class="preview-state-btn" data-state-pick="B1" aria-pressed="true"><span class="preview-state-code">B1</span>Đang phát</button>
+      <button type="button" class="preview-state-btn" data-state-pick="B2" aria-pressed="false"><span class="preview-state-code">B2</span>Đang chuẩn bị</button>
+      <button type="button" class="preview-state-btn" data-state-pick="B3" aria-pressed="false"><span class="preview-state-code">B3</span>Chờ giọng</button>
+      <button type="button" class="preview-state-btn" data-state-pick="B4" aria-pressed="false"><span class="preview-state-code">B4</span>Tách âm nền</button>
+      <button type="button" class="preview-state-btn" data-state-pick="B5" aria-pressed="false"><span class="preview-state-code">B5</span>Lỗi server máy</button>
+      <button type="button" class="preview-state-btn" data-state-pick="B6" aria-pressed="false"><span class="preview-state-code">B6</span>Lỗi dịch 429</button>
+      <button type="button" class="preview-state-btn" data-state-pick="B7" aria-pressed="false"><span class="preview-state-code">B7</span>Không có phụ đề</button>
+      <button type="button" class="preview-state-btn" data-state-pick="B8" aria-pressed="false"><span class="preview-state-code">B8</span>Livestream</button>
+    </div>
+  </aside>
+
+  <!-- ======================================================================
+       1280 x 720 Player Frame
+       ====================================================================== -->
+  <main class="player-frame" id="player-frame" data-variant="normal" data-state="B1" data-theme="dark" aria-label="Trình phát video với DubFlow">
+
+    <!-- Video Stage (1280x720 in normal, 405x720 centred column in shorts) -->
+    <div class="video-stage" id="video-stage">
+
+      <!-- Self-drawn flat-vector garage workbench & car engine illustration (16:9 normal player) -->
+      <svg class="scene-svg scene-svg-normal" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Minh họa xưởng sửa xe với khoang động cơ ô tô và bàn dụng cụ">
+        <defs>
+          <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1E2430"/>
+            <stop offset="100%" stop-color="#151922"/>
+          </linearGradient>
+          <linearGradient id="lampGlow" x1="0.5" y1="0" x2="0.5" y2="1">
+            <stop offset="0%" stop-color="#F2B544" stop-opacity="0.16"/>
+            <stop offset="60%" stop-color="#C9D1DE" stop-opacity="0.05"/>
+            <stop offset="100%" stop-color="#151922" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="hoodGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#2D3646"/>
+            <stop offset="100%" stop-color="#1D2430"/>
+          </linearGradient>
+          <linearGradient id="engineMetal" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6F7B8F"/>
+            <stop offset="100%" stop-color="#485264"/>
+          </linearGradient>
+          <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1A1F29"/>
+            <stop offset="100%" stop-color="#10141C"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Back concrete wall -->
+        <rect x="0" y="0" width="1280" height="470" fill="url(#wallGrad)"/>
+        <!-- Subtle wall panel joints -->
+        <line x1="220" y1="0" x2="220" y2="470" stroke="#283040" stroke-width="1"/>
+        <line x1="640" y1="0" x2="640" y2="470" stroke="#283040" stroke-width="1"/>
+        <line x1="1060" y1="0" x2="1060" y2="470" stroke="#283040" stroke-width="1"/>
+        <line x1="0" y1="240" x2="1280" y2="240" stroke="#232B38" stroke-width="1"/>
+
+        <!-- Workshop floor -->
+        <rect x="0" y="470" width="1280" height="250" fill="url(#floorGrad)"/>
+        <line x1="0" y1="470" x2="1280" y2="470" stroke="#2C3545" stroke-width="2"/>
+
+        <!-- Overhead shop light fixture + soft light cone -->
+        <polygon points="480,44 800,44 960,470 320,470" fill="url(#lampGlow)"/>
+        <rect x="520" y="28" width="240" height="14" rx="4" fill="#323B4C"/>
+        <rect x="536" y="38" width="208" height="6" rx="3" fill="#E9EEF6" opacity="0.72"/>
+        <line x1="560" y1="0" x2="560" y2="28" stroke="#3F4A5E" stroke-width="2"/>
+        <line x1="720" y1="0" x2="720" y2="28" stroke="#3F4A5E" stroke-width="2"/>
+
+        <!-- Left wall tool pegboard -->
+        <rect x="76" y="136" width="276" height="176" rx="8" fill="#232A37" stroke="#333D4F" stroke-width="2"/>
+        <!-- Pegboard tool silhouettes (wrenches, screwdrivers, pliers in muted steel) -->
+        <g fill="#4E5B70">
+          <rect x="108" y="168" width="12" height="96" rx="4"/>
+          <circle cx="114" cy="166" r="10"/>
+          <circle cx="114" cy="166" r="4" fill="#232A37"/>
+          <rect x="142" y="180" width="10" height="84" rx="4"/>
+          <circle cx="147" cy="178" r="8"/>
+          <circle cx="147" cy="178" r="3" fill="#232A37"/>
+          <rect x="174" y="192" width="8" height="72" rx="3"/>
+          <circle cx="178" cy="190" r="7"/>
+          <circle cx="178" cy="190" r="2.5" fill="#232A37"/>
+        </g>
+        <!-- Screwdrivers with cobalt handles -->
+        <rect x="218" y="172" width="14" height="34" rx="5" fill="#2457D6"/>
+        <rect x="223" y="206" width="4" height="58" rx="2" fill="#8A96AA"/>
+        <rect x="248" y="182" width="12" height="28" rx="4" fill="#3B68D8"/>
+        <rect x="252" y="210" width="4" height="54" rx="2" fill="#8A96AA"/>
+        <!-- Socket tray -->
+        <rect x="284" y="236" width="46" height="28" rx="4" fill="#343E51"/>
+        <rect x="290" y="220" width="8" height="16" rx="2" fill="#7D8A9E"/>
+        <rect x="303" y="224" width="8" height="12" rx="2" fill="#7D8A9E"/>
+        <rect x="316" y="227" width="8" height="9" rx="2" fill="#7D8A9E"/>
+
+        <!-- Left workbench -->
+        <rect x="52" y="346" width="330" height="18" rx="4" fill="#5A5247"/>
+        <rect x="66" y="364" width="18" height="148" fill="#2B3342"/>
+        <rect x="348" y="364" width="18" height="148" fill="#2B3342"/>
+        <rect x="84" y="454" width="264" height="10" fill="#242C39"/>
+        <!-- Cobalt toolbox on bench -->
+        <rect x="100" y="294" width="128" height="52" rx="6" fill="#2457D6"/>
+        <rect x="100" y="314" width="128" height="4" fill="#1B46B4"/>
+        <rect x="148" y="284" width="32" height="10" rx="3" fill="none" stroke="#9AA5B8" stroke-width="3"/>
+        <rect x="156" y="311" width="16" height="10" rx="2" fill="#C9D1DE"/>
+        <!-- Oil jug on workbench -->
+        <rect x="262" y="284" width="52" height="62" rx="8" fill="#3A4354"/>
+        <rect x="274" y="272" width="18" height="12" rx="3" fill="#D99B38"/>
+        <rect x="272" y="302" width="32" height="24" rx="3" fill="#C9D1DE" opacity="0.22"/>
+
+        <!-- Right side shop shelving (keeps background balanced for 16:9) -->
+        <rect x="920" y="160" width="286" height="310" fill="#1B212C" stroke="#2B3444" stroke-width="2" rx="6"/>
+        <line x1="920" y1="252" x2="1206" y2="252" stroke="#2F384A" stroke-width="4"/>
+        <line x1="920" y1="354" x2="1206" y2="354" stroke="#2F384A" stroke-width="4"/>
+        <!-- Storage bins on shelves -->
+        <rect x="942" y="206" width="76" height="44" rx="4" fill="#2D3648"/>
+        <rect x="1032" y="206" width="76" height="44" rx="4" fill="#2D3648"/>
+        <rect x="1122" y="216" width="64" height="34" rx="4" fill="#384357"/>
+        <rect x="942" y="298" width="96" height="54" rx="5" fill="#2457D6" opacity="0.65"/>
+        <rect x="1054" y="306" width="60" height="46" rx="4" fill="#394458"/>
+        <rect x="1128" y="294" width="52" height="58" rx="4" fill="#465166"/>
+
+        <!-- ================================================================
+             CENTRE SUBJECT: Open Car Front & Engine Bay (centred for both 16:9 and 9:16 Shorts!)
+             ================================================================ -->
+        <!-- Raised hood silhouette at upper centre -->
+        <path d="M 426 116 L 854 116 L 892 260 L 388 260 Z" fill="url(#hoodGrad)" stroke="#3D485C" stroke-width="2"/>
+        <!-- Hood structural ribs -->
+        <path d="M 468 134 L 812 134 L 838 238 L 442 238 Z" fill="#222937"/>
+        <line x1="640" y1="134" x2="640" y2="238" stroke="#313B4E" stroke-width="3"/>
+        <!-- Hood support rod -->
+        <line x1="818" y1="224" x2="846" y2="342" stroke="#8C97AB" stroke-width="3.5" stroke-linecap="round"/>
+
+        <!-- Car front fenders & engine bay housing -->
+        <path d="M 340 278 Q 350 250 388 250 L 892 250 Q 930 250 940 278 L 962 496 Q 964 522 936 522 L 344 522 Q 316 522 318 496 Z" fill="#28303F" stroke="#3C475B" stroke-width="2"/>
+        <!-- Inner engine bay well -->
+        <rect x="386" y="268" width="508" height="214" rx="18" fill="#171C25" stroke="#30394A" stroke-width="2"/>
+
+        <!-- Radiator front bar -->
+        <rect x="434" y="454" width="412" height="20" rx="5" fill="#3A4457"/>
+        <line x1="454" y1="464" x2="826" y2="464" stroke="#57647B" stroke-width="2" stroke-dasharray="14 8"/>
+
+        <!-- Battery box (left side of engine bay) -->
+        <rect x="410" y="330" width="96" height="88" rx="8" fill="#252D3B" stroke="#424E64" stroke-width="2"/>
+        <rect x="424" y="344" width="68" height="22" rx="4" fill="#343F52"/>
+        <circle cx="436" cy="390" r="8" fill="#7D8A9E"/>
+        <circle cx="480" cy="390" r="8" fill="#525F75"/>
+
+        <!-- Coolant expansion tank (right side of engine bay) -->
+        <rect x="774" y="328" width="94" height="90" rx="16" fill="#465165" stroke="#66738A" stroke-width="2"/>
+        <rect x="782" y="370" width="78" height="40" rx="10" fill="#8A97AC" opacity="0.35"/>
+        <circle cx="821" cy="348" r="14" fill="#2C3545" stroke="#7A879C" stroke-width="2"/>
+
+        <!-- Engine block & valve cover (focal hero at dead centre x=640) -->
+        <rect x="530" y="294" width="218" height="142" rx="14" fill="url(#engineMetal)" stroke="#8B97AB" stroke-width="2"/>
+        <!-- Valve cover dark shroud -->
+        <rect x="546" y="308" width="186" height="72" rx="8" fill="#2A3241" stroke="#4D596E" stroke-width="1.5"/>
+        <!-- 4 intake manifold runners -->
+        <g fill="#5B677D" stroke="#7C889E" stroke-width="1.5">
+          <rect x="556" y="392" width="32" height="36" rx="6"/>
+          <rect x="600" y="392" width="32" height="36" rx="6"/>
+          <rect x="644" y="392" width="32" height="36" rx="6"/>
+          <rect x="688" y="392" width="32" height="36" rx="6"/>
+        </g>
+        <!-- Oil filler cap -->
+        <circle cx="584" cy="342" r="16" fill="#1D232E" stroke="#7D8A9E" stroke-width="2"/>
+        <rect x="572" y="338" width="24" height="8" rx="3" fill="#4E5B70"/>
+
+        <!-- Oil dipstick & bright amber pull ring (matches subtitle about checking oil level!) -->
+        <line x1="690" y1="366" x2="736" y2="306" stroke="#A6B2C6" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="744" cy="296" r="12" fill="none" stroke="#F2B544" stroke-width="4.5"/>
+        <circle cx="744" cy="296" r="3" fill="#F2B544"/>
+
+        <!-- Rubber hoses & air intake duct -->
+        <path d="M 530 354 C 498 354, 496 300, 444 300" fill="none" stroke="#303847" stroke-width="14" stroke-linecap="round"/>
+        <path d="M 530 354 C 498 354, 496 300, 444 300" fill="none" stroke="#475368" stroke-width="2" stroke-dasharray="6 8"/>
+        <path d="M 748 396 C 788 396, 804 434, 838 434" fill="none" stroke="#303847" stroke-width="10" stroke-linecap="round"/>
+
+        <!-- Front bumper & grille silhouette below engine bay -->
+        <rect x="352" y="500" width="576" height="32" rx="10" fill="#1E2531"/>
+        <rect x="464" y="508" width="352" height="16" rx="6" fill="#131822"/>
+        <!-- Headlight housings (neutral frosted silver) -->
+        <path d="M 346 474 L 412 486 L 404 514 L 342 504 Z" fill="#9AA6BA" opacity="0.45"/>
+        <path d="M 934 474 L 868 486 L 876 514 L 938 504 Z" fill="#9AA6BA" opacity="0.45"/>
+
+        <!-- Mechanic's cobalt rag resting on fender -->
+        <path d="M 886 382 Q 912 374 934 392 L 944 436 Q 918 446 894 432 Z" fill="#2457D6" opacity="0.82"/>
+      </svg>
+
+      <!-- Self-drawn vertical 9:16 Shorts scene: close-up of gloved hand checking engine oil dipstick -->
+      <svg class="scene-svg scene-svg-shorts" viewBox="0 0 405 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Cận cảnh bàn tay đeo găng cầm que thăm dầu động cơ ô tô">
+        <defs>
+          <linearGradient id="shortsWallGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#191F2A"/>
+            <stop offset="42%" stop-color="#141923"/>
+            <stop offset="100%" stop-color="#0F141C"/>
+          </linearGradient>
+          <linearGradient id="shortsEngineGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2E3748"/>
+            <stop offset="100%" stop-color="#1B222F"/>
+          </linearGradient>
+          <linearGradient id="shortsBladeGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#7F8CA1"/>
+            <stop offset="50%" stop-color="#B8C4D6"/>
+            <stop offset="100%" stop-color="#6A778C"/>
+          </linearGradient>
+          <linearGradient id="shortsOilGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F2B544" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#C9831B" stop-opacity="0.96"/>
+          </linearGradient>
+          <linearGradient id="shortsGloveGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#3566DE"/>
+            <stop offset="100%" stop-color="#1B46B4"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Clean dark upper backdrop (y: 0..260 kept calm for top controls, "Nền" pill, and status card) -->
+        <rect x="0" y="0" width="405" height="720" fill="url(#shortsWallGrad)"/>
+        <line x1="135" y1="0" x2="135" y2="275" stroke="#202838" stroke-width="1" opacity="0.6"/>
+        <line x1="270" y1="0" x2="270" y2="275" stroke="#202838" stroke-width="1" opacity="0.6"/>
+
+        <!-- Engine bay framing & open compartment filling mid and lower half (y: 265..720) -->
+        <path d="M -10 296 Q 68 272 186 276 L 415 288 L 415 720 L -10 720 Z" fill="#171D28"/>
+        <path d="M -10 296 Q 68 272 186 276 L 415 288" fill="none" stroke="#2A3446" stroke-width="2"/>
+
+        <!-- Background valve cover & intake manifold ribs -->
+        <rect x="18" y="318" width="236" height="196" rx="18" fill="url(#shortsEngineGrad)" stroke="#39455B" stroke-width="2"/>
+        <rect x="34" y="336" width="198" height="78" rx="10" fill="#1F2634" stroke="#364257" stroke-width="1.5"/>
+        <!-- Oil filler cap (upper-left engine detail) -->
+        <circle cx="80" cy="375" r="22" fill="#151A24" stroke="#5E6C84" stroke-width="2"/>
+        <rect x="64" y="370" width="32" height="10" rx="4" fill="#3D495E"/>
+        <!-- Intake runners -->
+        <g fill="#2C3648" stroke="#46536A" stroke-width="1.5">
+          <rect x="38" y="428" width="42" height="66" rx="8"/>
+          <rect x="92" y="428" width="42" height="66" rx="8"/>
+          <rect x="146" y="428" width="42" height="66" rx="8"/>
+          <rect x="200" y="428" width="42" height="66" rx="8"/>
+        </g>
+
+        <!-- Right-side engine bay hoses & coolant reservoir silhouette -->
+        <rect x="284" y="376" width="132" height="118" rx="18" fill="#232B3A" stroke="#384358" stroke-width="2"/>
+        <rect x="296" y="426" width="114" height="54" rx="12" fill="#4A576E" opacity="0.28"/>
+        <path d="M 254 446 C 282 446, 296 488, 342 496 L 415 504" fill="none" stroke="#222A38" stroke-width="18" stroke-linecap="round"/>
+        <path d="M 254 446 C 282 446, 296 488, 342 496 L 415 504" fill="none" stroke="#374358" stroke-width="2" stroke-dasharray="8 10"/>
+
+        <!-- Lower engine bay chassis, radiator crossbar & sump housing (fills lower half cleanly) -->
+        <rect x="0" y="534" width="405" height="186" fill="#131822"/>
+        <rect x="24" y="544" width="357" height="24" rx="6" fill="#232B3A" stroke="#333F54" stroke-width="1.5"/>
+        <line x1="42" y1="556" x2="363" y2="556" stroke="#3E4B63" stroke-width="2" stroke-dasharray="16 10"/>
+        <rect x="164" y="584" width="222" height="122" rx="14" fill="#1B2230" stroke="#2B3548" stroke-width="1.5"/>
+        <circle cx="204" cy="618" r="8" fill="#323D52"/>
+        <circle cx="346" cy="618" r="8" fill="#323D52"/>
+
+        <!-- Dipstick guide tube rising from lower-right engine block -->
+        <g transform="translate(274, 514) rotate(-22)">
+          <rect x="-10" y="0" width="20" height="196" rx="6" fill="#283142" stroke="#47546B" stroke-width="2"/>
+          <rect x="-15" y="-8" width="30" height="14" rx="5" fill="#3B465C" stroke="#62708A" stroke-width="1.5"/>
+          <ellipse cx="0" cy="-8" rx="9" ry="3.5" fill="#10141C"/>
+        </g>
+
+        <!-- Folded dark-slate shop rag held ready in lower-left -->
+        <path d="M -8 548 Q 52 526 112 544 L 154 636 Q 94 676 28 662 L -8 648 Z" fill="#253045" stroke="#394865" stroke-width="1.5"/>
+        <path d="M 14 576 Q 66 566 118 588 L 136 632 Q 78 652 24 636 Z" fill="#2D3A54"/>
+        <path d="M 48 594 Q 76 592 92 606 Q 74 616 52 608 Z" fill="#1A202C" opacity="0.55"/>
+
+        <!-- Back fingers of cobalt nitrile-gloved hand (behind pull-ring) -->
+        <g fill="#1A41A6" stroke="#133180" stroke-width="1.5">
+          <rect x="262" y="302" width="54" height="22" rx="11" transform="rotate(-10 289 313)"/>
+          <rect x="268" y="324" width="52" height="22" rx="11" transform="rotate(-6 294 335)"/>
+          <rect x="276" y="346" width="46" height="20" rx="10" transform="rotate(-2 299 356)"/>
+        </g>
+
+        <!-- HERO: Angled engine oil dipstick (bright amber pull-ring + steel blade + oil level tip) -->
+        <g transform="translate(248, 336) rotate(30)">
+          <!-- Subtle blade drop shadow -->
+          <rect x="-3" y="4" width="11" height="240" rx="4" fill="#0A0E15" opacity="0.45"/>
+          <!-- Bright amber pull-ring handle -->
+          <ellipse cx="0" cy="-42" rx="22" ry="24" fill="none" stroke="#C98820" stroke-width="9"/>
+          <ellipse cx="0" cy="-42" rx="22" ry="24" fill="none" stroke="#F2B544" stroke-width="6.5"/>
+          <path d="M -16 -56 A 21 23 0 0 1 16 -56" fill="none" stroke="#FBE09C" stroke-width="2" stroke-linecap="round"/>
+          <!-- Rubber seal & handle collar -->
+          <rect x="-9" y="-20" width="18" height="24" rx="4" fill="#232B3A" stroke="#4D5B73" stroke-width="1.5"/>
+          <line x1="-8" y1="-12" x2="8" y2="-12" stroke="#3E4B63" stroke-width="2"/>
+          <line x1="-8" y1="-5" x2="8" y2="-5" stroke="#3E4B63" stroke-width="2"/>
+          <!-- Brushed-steel dipstick blade -->
+          <rect x="-5" y="2" width="10" height="236" rx="3.5" fill="url(#shortsBladeGrad)" stroke="#C2CEE0" stroke-width="0.8"/>
+          <rect x="-1.5" y="10" width="2.4" height="170" rx="1" fill="#E3EBF7" opacity="0.45"/>
+          <!-- Measurement notches (MAX / MIN zone) -->
+          <line x1="-5" y1="184" x2="5" y2="184" stroke="#252E3D" stroke-width="1.5"/>
+          <line x1="-5" y1="218" x2="5" y2="218" stroke="#252E3D" stroke-width="1.5"/>
+          <g stroke="#39455B" stroke-width="1" opacity="0.65">
+            <line x1="-3.5" y1="191" x2="3.5" y2="195"/>
+            <line x1="-3.5" y1="199" x2="3.5" y2="203"/>
+            <line x1="-3.5" y1="207" x2="3.5" y2="211"/>
+          </g>
+          <!-- Warm golden oil coating on lower tip (between MIN and MAX) -->
+          <rect x="-5" y="193" width="10" height="45" rx="3.5" fill="url(#shortsOilGrad)"/>
+          <rect x="-2" y="198" width="2.2" height="32" rx="1" fill="#FDE4A6" opacity="0.6"/>
+          <!-- Clean oil droplet suspended at tip -->
+          <path d="M 0 241 C 3.8 247, 4.5 251, 0 254 C -4.5 251, -3.8 247, 0 241 Z" fill="#F2B544"/>
+          <circle cx="-1" cy="249" r="1.1" fill="#FDE4A6"/>
+        </g>
+
+        <!-- Foreground of cobalt nitrile-gloved hand gripping pull-ring from right edge -->
+        <!-- Sleeve cuff entering from right -->
+        <path d="M 358 286 L 415 280 L 415 392 L 352 384 Z" fill="#202736" stroke="#343F54" stroke-width="2"/>
+        <!-- Glove wrist & palm -->
+        <path d="M 294 282 Q 332 278 362 290 L 356 378 Q 318 378 292 364 Q 278 352 282 326 Z" fill="url(#shortsGloveGrad)" stroke="#5382EA" stroke-width="1.5"/>
+        <!-- Thumb pinching across the top of the amber pull-ring -->
+        <path d="M 252 284 Q 254 270 272 270 L 318 274 Q 332 276 330 292 Q 328 304 312 304 L 268 300 Q 250 298 252 284 Z" fill="#2E60DC" stroke="#6290F2" stroke-width="1.5"/>
+        <!-- Subtle glove crease highlights -->
+        <path d="M 306 312 Q 326 314 342 322" fill="none" stroke="#6290F2" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>
+        <path d="M 302 336 Q 322 338 338 344" fill="none" stroke="#15358A" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+      </svg>
+
+      <!-- B3 Pause Veil & Big Centre Pause Indicator -->
+      <div class="pause-veil" id="pause-veil" hidden>
+        <div class="pause-centre-badge" aria-label="Video đang tạm dừng">
+          <svg class="pause-centre-svg" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="6" y="4" width="5.5" height="20" rx="1.8" fill="#FFFFFF"/>
+            <rect x="16.5" y="4" width="5.5" height="20" rx="1.8" fill="#FFFFFF"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Bilingual Subtitles (Visible in B1 and B4) — Vietnamese translation on top ("Bản dịch ở trên") -->
+      <div class="subtitles-layer" id="subtitles-layer" aria-live="polite">
+        <div class="subtitles-box">
+          <span class="subtitles-vi">Việc đầu tiên bạn cần kiểm tra là mức dầu.</span>
+          <span class="subtitles-orig">So the first thing you want to check is the oil level.</span>
+        </div>
+      </div>
+
+      <!-- Fixed-Position Status Card (Visible in B2–B8) -->
+      <section class="status-card" id="status-card" role="status" aria-live="polite" aria-label="Trạng thái DubFlow" hidden>
+        <div class="status-card-header">
+          <h2 class="status-card-title tabular" id="card-title">Đang chuẩn bị</h2>
+          <p class="status-card-detail tabular" id="card-detail"></p>
+        </div>
+
+        <!-- Signal Path Signature ("Đường đi tín hiệu") -->
+        <div class="signal-path-wrap" id="signal-path-wrap">
+          <svg class="signal-path-svg" id="signal-path-svg" viewBox="0 0 288 34" role="img" aria-label="Đường đi tín hiệu: Phụ đề, Dịch, Giọng (máy bạn), Nền, Loa"></svg>
+        </div>
+
+        <!-- Expandable local server command guide (B5 secondary button) -->
+        <div class="server-guide" id="server-guide" hidden>
+          <span class="server-guide-label">Chạy lệnh sau trên máy bạn để khởi động server giọng nói:</span>
+          <code class="server-guide-cmd">vieneu-server --host 127.0.0.1 --port 8765</code>
+        </div>
+
+        <!-- Card action buttons (at most two; rendered per state) -->
+        <div class="status-card-actions" id="card-actions" hidden></div>
+      </section>
+
+      <!-- ================================================================
+           SHORTS TOP CONTROL CLUSTER (Variant "shorts")
+           ================================================================ -->
+      <div class="shorts-top-chrome" aria-label="Điều khiển video Shorts">
+        <div class="shorts-top-left">
+          <button type="button" class="ctrl-btn js-play-btn" aria-label="Tạm dừng">
+            <svg class="od-icon js-play-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+          </button>
+          <button type="button" class="ctrl-btn" aria-label="Âm lượng">
+            <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5L6 9H3v6h3l5 4V5z"/>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+              <path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+            </svg>
+          </button>
+          <span class="live-badge js-live-badge" hidden>
+            <svg class="live-dot-svg" viewBox="0 0 6 6" aria-hidden="true"><circle cx="3" cy="3" r="3" fill="#FF8A80"/></svg>
+            TRỰC TIẾP
+          </span>
+        </div>
+
+        <div class="shorts-top-right">
+          <!-- DubFlow Toggle Button (Shorts top cluster) -->
+          <div class="dubflow-btn-wrap">
+            <span class="dubflow-bg-tag js-bg-tag" hidden>Nền</span>
+            <button type="button" class="dubflow-btn js-dubflow-btn" data-signal="on" aria-label="Bật hoặc tắt lồng tiếng DubFlow">
+              <svg class="dubflow-ring-svg js-ring" viewBox="0 0 36 36" fill="none" hidden aria-hidden="true">
+                <circle cx="18" cy="18" r="15" stroke="rgba(127,168,255,0.24)" stroke-width="2"/>
+                <circle cx="18" cy="18" r="15" stroke="#7FA8FF" stroke-width="2" stroke-linecap="round" stroke-dasharray="47.12 94.25" transform="rotate(-90 18 18)"/>
+              </svg>
+              <svg class="dubflow-logo-svg" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="27" height="27" rx="7.5" fill="rgba(255,255,255,0.10)" stroke="#FFFFFF" stroke-width="1.8"/>
+                <rect x="12" y="10.8" width="12.5" height="2.6" rx="1.3" fill="#FFFFFF" fill-opacity="0.45"/>
+                <circle cx="8.6" cy="19.3" r="1.7" fill="#FFFFFF"/>
+                <rect x="12" y="18" width="13.5" height="2.6" rx="1.3" fill="#FFFFFF"/>
+              </svg>
+              <span class="dubflow-underline js-underline"></span>
+              <span class="dubflow-wait-dot js-wait-dot" hidden></span>
+              <svg class="dubflow-error-badge js-error-badge" viewBox="0 0 14 14" fill="none" hidden aria-hidden="true">
+                <circle cx="7" cy="7" r="5.5" fill="rgba(20,24,32,0.92)" stroke="#FF8A80" stroke-width="1.5"/>
+                <line x1="7" y1="4.1" x2="7" y2="7.5" stroke="#FF8A80" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="7" cy="9.9" r="0.85" fill="#FF8A80"/>
+              </svg>
+              <svg class="dubflow-slash-svg js-slash" viewBox="0 0 40 40" fill="none" hidden aria-hidden="true">
+                <line x1="8" y1="8" x2="32" y2="32" stroke="rgba(15,19,26,0.88)" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="8" y1="8" x2="32" y2="32" stroke="rgba(255,255,255,0.70)" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <div class="dubflow-tooltip js-tooltip" role="tooltip" hidden>Tắt lồng tiếng (Alt+D)</div>
+          </div>
+
+          <button type="button" class="ctrl-btn" aria-label="Tùy chọn khác">
+            <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="5.5" r="1.2" fill="currentColor"/>
+              <circle cx="12" cy="12" r="1.2" fill="currentColor"/>
+              <circle cx="12" cy="18.5" r="1.2" fill="currentColor"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Shorts Bottom Video Metadata & Progress Line -->
+      <div class="shorts-bottom-meta">
+        <div class="shorts-channel">@GaraCoKhi</div>
+        <div class="shorts-caption">Cách kiểm tra mức dầu động cơ tại nhà trong 60 giây</div>
+        <div class="shorts-progress" aria-hidden="true">
+          <div class="shorts-progress-played"></div>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           NORMAL PLAYER CHROME (Variant "normal")
+           ================================================================ -->
+      <div class="normal-chrome" aria-label="Thanh điều khiển trình phát">
+        <!-- Neutral Progress Bar (White/Grey, never red) -->
+        <div class="progress-wrap" aria-hidden="true">
+          <div class="progress-track">
+            <div class="progress-buffered"></div>
+            <div class="progress-played"></div>
+            <div class="progress-thumb"></div>
+          </div>
+        </div>
+
+        <!-- 48px Bottom Control Bar -->
+        <div class="controls-bar">
+          <!-- Left Cluster: Play, Next, Volume, Timecode (or neutral TRỰC TIẾP in B8) -->
+          <div class="controls-left">
+            <button type="button" class="ctrl-btn js-play-btn" aria-label="Tạm dừng">
+              <svg class="od-icon js-play-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+            </button>
+            <button type="button" class="ctrl-btn" aria-label="Video tiếp theo">
+              <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="5,6 15,12 5,18"/>
+                <line x1="18" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+            <button type="button" class="ctrl-btn" aria-label="Âm lượng">
+              <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 5L6 9H3v6h3l5 4V5z"/>
+                <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+                <path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+              </svg>
+            </button>
+            <div class="volume-slider" aria-hidden="true">
+              <div class="volume-fill"></div>
+              <div class="volume-knob"></div>
+            </div>
+            <span class="timecode tabular" id="normal-timecode">04:12 <span class="timecode-sep">/</span> <span class="timecode-total">18:47</span></span>
+            <span class="live-badge js-live-badge" hidden>
+              <svg class="live-dot-svg" viewBox="0 0 6 6" aria-hidden="true"><circle cx="3" cy="3" r="3" fill="#FF8A80"/></svg>
+              TRỰC TIẾP
+            </span>
+          </div>
+
+          <!-- Right Cluster: [DubFlow] immediately left of Autoplay, CC, Settings, Miniplayer, Theatre, Fullscreen -->
+          <div class="controls-right">
+            <!-- DubFlow 40x40 Button -->
+            <div class="dubflow-btn-wrap">
+              <span class="dubflow-bg-tag js-bg-tag" hidden>Nền</span>
+              <button type="button" class="dubflow-btn js-dubflow-btn" data-signal="on" aria-label="Bật hoặc tắt lồng tiếng DubFlow">
+                <svg class="dubflow-ring-svg js-ring" viewBox="0 0 36 36" fill="none" hidden aria-hidden="true">
+                  <circle cx="18" cy="18" r="15" stroke="rgba(127,168,255,0.24)" stroke-width="2"/>
+                  <circle cx="18" cy="18" r="15" stroke="#7FA8FF" stroke-width="2" stroke-linecap="round" stroke-dasharray="47.12 94.25" transform="rotate(-90 18 18)"/>
+                </svg>
+                <svg class="dubflow-logo-svg" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                  <rect x="2.5" y="2.5" width="27" height="27" rx="7.5" fill="rgba(255,255,255,0.10)" stroke="#FFFFFF" stroke-width="1.8"/>
+                  <rect x="12" y="10.8" width="12.5" height="2.6" rx="1.3" fill="#FFFFFF" fill-opacity="0.45"/>
+                  <circle cx="8.6" cy="19.3" r="1.7" fill="#FFFFFF"/>
+                  <rect x="12" y="18" width="13.5" height="2.6" rx="1.3" fill="#FFFFFF"/>
+                </svg>
+                <span class="dubflow-underline js-underline"></span>
+                <span class="dubflow-wait-dot js-wait-dot" hidden></span>
+                <svg class="dubflow-error-badge js-error-badge" viewBox="0 0 14 14" fill="none" hidden aria-hidden="true">
+                  <circle cx="7" cy="7" r="5.5" fill="rgba(20,24,32,0.92)" stroke="#FF8A80" stroke-width="1.5"/>
+                  <line x1="7" y1="4.1" x2="7" y2="7.5" stroke="#FF8A80" stroke-width="1.5" stroke-linecap="round"/>
+                  <circle cx="7" cy="9.9" r="0.85" fill="#FF8A80"/>
+                </svg>
+                <svg class="dubflow-slash-svg js-slash" viewBox="0 0 40 40" fill="none" hidden aria-hidden="true">
+                  <line x1="8" y1="8" x2="32" y2="32" stroke="rgba(15,19,26,0.88)" stroke-width="3.5" stroke-linecap="round"/>
+                  <line x1="8" y1="8" x2="32" y2="32" stroke="rgba(255,255,255,0.70)" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </button>
+              <div class="dubflow-tooltip js-tooltip" role="tooltip" hidden>Tắt lồng tiếng (Alt+D)</div>
+            </div>
+
+            <!-- Autoplay Switch -->
+            <button type="button" class="ctrl-btn" aria-label="Tự động phát" aria-pressed="true">
+              <span class="autoplay-track" aria-hidden="true"><span class="autoplay-knob"></span></span>
+            </button>
+
+            <!-- CC (Subtitles) -->
+            <button type="button" class="ctrl-btn" aria-label="Phụ đề">
+              <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+                <path d="M10.5 10a2 2 0 0 0-3.2 1.6v.8a2 2 0 0 0 3.2 1.6"/>
+                <path d="M16.7 10a2 2 0 0 0-3.2 1.6v.8a2 2 0 0 0 3.2 1.6"/>
+              </svg>
+            </button>
+
+            <!-- Settings Gear -->
+            <button type="button" class="ctrl-btn" aria-label="Cài đặt trình phát">
+              <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </button>
+
+            <!-- Miniplayer -->
+            <button type="button" class="ctrl-btn" aria-label="Trình phát thu nhỏ">
+              <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                <rect x="12" y="11" width="6.5" height="5.5" rx="1"/>
+              </svg>
+            </button>
+
+            <!-- Theatre Mode -->
+            <button type="button" class="ctrl-btn" aria-label="Chế độ rạp chiếu phim">
+              <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="6.5" width="19" height="11" rx="2"/>
+              </svg>
+            </button>
+
+            <!-- Fullscreen -->
+            <button type="button" class="ctrl-btn" aria-label="Toàn màn hình">
+              <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 9V5h4"/>
+                <path d="M20 9V5h-4"/>
+                <path d="M4 15v4h4"/>
+                <path d="M20 15v4h-4"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shorts Right-Side Vertical Actions (Neutral icons + Vietnamese counts) -->
+    <div class="shorts-actions" aria-label="Tương tác video Shorts">
+      <div class="shorts-action-item">
+        <button type="button" class="shorts-action-btn" aria-label="Thích">
+          <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3z"/>
+            <path d="M7 11l4.2-6.3A1.5 1.5 0 0 1 13.7 5.5L13 10h5.4a2 2 0 0 1 1.96 2.38l-1.1 5.6A2 2 0 0 1 17.3 20H7"/>
+          </svg>
+        </button>
+        <span class="shorts-action-count tabular">12,4 N</span>
+      </div>
+      <div class="shorts-action-item">
+        <button type="button" class="shorts-action-btn" aria-label="Bình luận">
+          <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a8 8 0 0 1-8 8H7l-4 2 1.2-4.2A8 8 0 1 1 21 12z"/>
+          </svg>
+        </button>
+        <span class="shorts-action-count tabular">418</span>
+      </div>
+      <div class="shorts-action-item">
+        <button type="button" class="shorts-action-btn" aria-label="Chia sẻ">
+          <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 5l7 6-7 6v-4c-5 0-8.5 1.6-11 5 1-5 4-9 11-10V5z"/>
+          </svg>
+        </button>
+        <span class="shorts-action-count">Chia sẻ</span>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  /* Five fixed stages of "Đường đi tín hiệu" */
+  var STAGES = [
+    { key: 'captions', label: 'Phụ đề',          x: 20  },
+    { key: 'translate', label: 'Dịch',           x: 74  },
+    { key: 'voice',    label: 'Giọng (máy bạn)', x: 152 },
+    { key: 'bg',       label: 'Nền',             x: 224 },
+    { key: 'speaker',  label: 'Loa',             x: 268 }
+  ];
+
+  /* Complete specification of states B0 through B8 */
+  var STATES = {
+    B0: {
+      signal: 'off',
+      tooltip: 'Bật lồng tiếng (Alt+D)',
+      subtitles: false,
+      paused: false,
+      live: false,
+      card: null
+    },
+    B1: {
+      signal: 'on',
+      tooltip: 'Tắt lồng tiếng (Alt+D)',
+      subtitles: true,
+      paused: false,
+      live: false,
+      card: null
+    },
+    B2: {
+      signal: 'preparing',
+      tooltip: null,
+      subtitles: false,
+      paused: false,
+      live: false,
+      card: {
+        title: 'Đang chuẩn bị',
+        detailParts: [{ text: 'Đã dịch 48/148 câu · sinh giọng 3/6 câu đầu' }],
+        path: { captions: 'idle', translate: 'running', voice: 'running', bg: 'idle', speaker: 'idle' },
+        actions: []
+      }
+    },
+    B3: {
+      signal: 'waiting',
+      tooltip: null,
+      subtitles: false,
+      paused: true,
+      live: false,
+      card: {
+        title: 'Đang chờ giọng câu 37',
+        detailParts: [{ text: 'Video tạm dừng, sẽ tự phát tiếp khi xong' }],
+        path: { captions: 'idle', translate: 'idle', voice: 'waiting', bg: 'idle', speaker: 'idle' },
+        actions: []
+      }
+    },
+    B4: {
+      signal: 'separating',
+      tooltip: null,
+      subtitles: true,
+      paused: false,
+      live: false,
+      card: {
+        title: 'Đang tách âm nền',
+        detailParts: [{ text: 'Tạm dùng tiếng gốc hạ nhỏ · nền xong tới 02:10' }],
+        path: { captions: 'idle', translate: 'idle', voice: 'idle', bg: 'running', speaker: 'idle' },
+        actions: []
+      }
+    },
+    B5: {
+      signal: 'error',
+      tooltip: null,
+      subtitles: false,
+      paused: false,
+      live: false,
+      card: {
+        title: 'Không nối được server',
+        detailParts: [
+          { text: 'Server trên máy bạn ' },
+          { monoParen: '127.0.0.1:8765' },
+          { text: ' không phản hồi' }
+        ],
+        path: { captions: 'idle', translate: 'idle', voice: 'error', bg: 'idle', speaker: 'idle' },
+        actions: [
+          { id: 'server-help', label: 'Cách bật server', style: 'secondary' },
+          { id: 'retry',       label: 'Thử lại',         style: 'primary'   }
+        ]
+      }
+    },
+    B6: {
+      signal: 'error',
+      tooltip: null,
+      subtitles: false,
+      paused: false,
+      live: false,
+      card: {
+        title: 'Google Translate tạm từ chối (429)',
+        detailParts: [{ text: 'Gửi quá nhiều yêu cầu. Tự thử lại sau 30 giây' }],
+        path: { captions: 'idle', translate: 'error', voice: 'idle', bg: 'idle', speaker: 'idle' },
+        actions: [
+          { id: 'retry', label: 'Thử lại ngay', style: 'primary' }
+        ]
+      }
+    },
+    B7: {
+      signal: 'unsupported',
+      tooltip: null,
+      subtitles: false,
+      paused: false,
+      live: false,
+      card: {
+        title: 'Video này không có phụ đề nên chưa lồng tiếng được',
+        detailParts: [],
+        path: { captions: 'skipped', translate: 'idle', voice: 'idle', bg: 'idle', speaker: 'idle' },
+        actions: []
+      }
+    },
+    B8: {
+      signal: 'unsupported',
+      tooltip: null,
+      subtitles: false,
+      paused: false,
+      live: true,
+      card: {
+        title: 'DubFlow chưa hỗ trợ livestream',
+        detailParts: [{ text: 'Chỉ hỗ trợ video đã đăng tải có sẵn phụ đề' }],
+        path: { captions: 'idle', translate: 'idle', voice: 'idle', bg: 'idle', speaker: 'idle' },
+        actions: []
+      }
+    }
+  };
+
+  /* Local UI state */
+  var currentState = 'B1';
+  var currentVariant = 'normal';
+  var currentTheme = 'dark';
+  var showServerGuide = false;
+
+  /* DOM refs */
+  var stageEl = document.getElementById('preview-stage');
+  var frameEl = document.getElementById('player-frame');
+  var pauseVeilEl = document.getElementById('pause-veil');
+  var subtitlesEl = document.getElementById('subtitles-layer');
+  var cardEl = document.getElementById('status-card');
+  var cardTitleEl = document.getElementById('card-title');
+  var cardDetailEl = document.getElementById('card-detail');
+  var signalPathSvg = document.getElementById('signal-path-svg');
+  var serverGuideEl = document.getElementById('server-guide');
+  var cardActionsEl = document.getElementById('card-actions');
+  var normalTimecodeEl = document.getElementById('normal-timecode');
+
+  var playBtns = Array.prototype.slice.call(document.querySelectorAll('.js-play-btn'));
+  var liveBadges = Array.prototype.slice.call(document.querySelectorAll('.js-live-badge'));
+  var dubflowBtns = Array.prototype.slice.call(document.querySelectorAll('.js-dubflow-btn'));
+  var tooltips = Array.prototype.slice.call(document.querySelectorAll('.js-tooltip'));
+  var bgTags = Array.prototype.slice.call(document.querySelectorAll('.js-bg-tag'));
+
+  var variantPickBtns = Array.prototype.slice.call(document.querySelectorAll('[data-variant-pick]'));
+  var themePickBtns = Array.prototype.slice.call(document.querySelectorAll('[data-theme-pick]'));
+  var statePickBtns = Array.prototype.slice.call(document.querySelectorAll('[data-state-pick]'));
+
+  function svgEl(tag, attrs) {
+    var node = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        node.setAttribute(k, String(attrs[k]));
+      });
+    }
+    return node;
+  }
+
+  /* Render Play/Pause icon (1.5px stroke) */
+  function renderPlayIcons(isPaused) {
+    playBtns.forEach(function (btn) {
+      var icon = btn.querySelector('.js-play-icon');
+      if (!icon) return;
+      while (icon.firstChild) icon.removeChild(icon.firstChild);
+      if (isPaused) {
+        btn.setAttribute('aria-label', 'Phát');
+        icon.appendChild(svgEl('polygon', { points: '7,5 19,12 7,19', fill: 'none' }));
+      } else {
+        btn.setAttribute('aria-label', 'Tạm dừng');
+        icon.appendChild(svgEl('line', { x1: '8', y1: '5.5', x2: '8', y2: '18.5' }));
+        icon.appendChild(svgEl('line', { x1: '16', y1: '5.5', x2: '16', y2: '18.5' }));
+      }
+    });
+  }
+
+  /* Render "Đường đi tín hiệu" compact single-line SVG (strictly 6px and 8px nodes) */
+  function renderSignalPath(pathMap) {
+    while (signalPathSvg.firstChild) {
+      signalPathSvg.removeChild(signalPathSvg.firstChild);
+    }
+
+    var yNode = 8;
+    var yLabel = 28;
+    var summaryParts = [];
+
+    /* Thin 1px horizontal connecting line */
+    signalPathSvg.appendChild(svgEl('line', {
+      x1: STAGES[0].x,
+      y1: yNode,
+      x2: STAGES[STAGES.length - 1].x,
+      y2: yNode,
+      stroke: 'rgba(255, 255, 255, 0.24)',
+      'stroke-width': '1'
+    }));
+
+    STAGES.forEach(function (stage) {
+      var status = (pathMap && pathMap[stage.key]) || 'idle';
+      var labelColor = '#A9B4C7';
+      var labelWeight = '400';
+
+      if (status === 'idle') {
+        /* 6px node (r=3) with 1px outline */
+        signalPathSvg.appendChild(svgEl('circle', {
+          cx: stage.x,
+          cy: yNode,
+          r: '3',
+          fill: '#141820',
+          stroke: 'rgba(255, 255, 255, 0.48)',
+          'stroke-width': '1'
+        }));
+        summaryParts.push(stage.label + ': chờ');
+      } else if (status === 'running') {
+        /* 8px filled primary (#7FA8FF) */
+        signalPathSvg.appendChild(svgEl('circle', {
+          cx: stage.x,
+          cy: yNode,
+          r: '4',
+          fill: '#7FA8FF'
+        }));
+        labelColor = '#7FA8FF';
+        labelWeight = '600';
+        summaryParts.push(stage.label + ': đang chạy');
+      } else if (status === 'waiting') {
+        /* 8px filled amber (#F2B544) */
+        signalPathSvg.appendChild(svgEl('circle', {
+          cx: stage.x,
+          cy: yNode,
+          r: '4',
+          fill: '#F2B544'
+        }));
+        labelColor = '#F2B544';
+        labelWeight = '600';
+        summaryParts.push(stage.label + ': đang chờ');
+      } else if (status === 'error') {
+        /* 8px dashed outline in error colour (#FF8A80) */
+        signalPathSvg.appendChild(svgEl('circle', {
+          cx: stage.x,
+          cy: yNode,
+          r: '4',
+          fill: '#141820',
+          stroke: '#FF8A80',
+          'stroke-width': '1.25',
+          'stroke-dasharray': '2.4 1.6'
+        }));
+        labelColor = '#FF8A80';
+        labelWeight = '600';
+        summaryParts.push(stage.label + ': lỗi');
+      } else if (status === 'skipped') {
+        /* 6px node with a horizontal strike */
+        signalPathSvg.appendChild(svgEl('circle', {
+          cx: stage.x,
+          cy: yNode,
+          r: '3',
+          fill: '#141820',
+          stroke: 'rgba(255, 255, 255, 0.45)',
+          'stroke-width': '1'
+        }));
+        signalPathSvg.appendChild(svgEl('line', {
+          x1: stage.x - 5.5,
+          y1: yNode,
+          x2: stage.x + 5.5,
+          y2: yNode,
+          stroke: '#E7EBF2',
+          'stroke-width': '1.25',
+          'stroke-linecap': 'round'
+        }));
+        labelColor = '#C9D1DE';
+        labelWeight = '500';
+        summaryParts.push(stage.label + ': bỏ qua');
+      }
+
+      var textNode = svgEl('text', {
+        x: stage.x,
+        y: yLabel,
+        'text-anchor': 'middle',
+        fill: labelColor,
+        'font-size': '11',
+        'font-weight': labelWeight,
+        'font-family': 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif'
+      });
+      textNode.textContent = stage.label;
+      signalPathSvg.appendChild(textNode);
+    });
+
+    signalPathSvg.setAttribute('aria-label', 'Đường đi tín hiệu — ' + summaryParts.join(', '));
+  }
+
+  /* Update DubFlow button signal indicators (mutually exclusive except B4 underline + Nền) */
+  function renderDubFlowButtons(spec) {
+    var sig = spec.signal;
+    dubflowBtns.forEach(function (btn) {
+      btn.setAttribute('data-signal', sig);
+      btn.setAttribute('aria-pressed', (sig === 'on' || sig === 'separating' || sig === 'preparing' || sig === 'waiting') ? 'true' : 'false');
+
+      var underline = btn.querySelector('.js-underline');
+      var ring = btn.querySelector('.js-ring');
+      var waitDot = btn.querySelector('.js-wait-dot');
+      var errorBadge = btn.querySelector('.js-error-badge');
+      var slash = btn.querySelector('.js-slash');
+
+      if (underline) underline.hidden = !(sig === 'on' || sig === 'separating');
+      if (ring) ring.hidden = (sig !== 'preparing');
+      if (waitDot) waitDot.hidden = (sig !== 'waiting');
+      if (errorBadge) errorBadge.hidden = (sig !== 'error');
+      if (slash) slash.hidden = (sig !== 'unsupported');
+    });
+
+    bgTags.forEach(function (tag) {
+      tag.hidden = (sig !== 'separating');
+    });
+
+    tooltips.forEach(function (tip) {
+      if (spec.tooltip) {
+        tip.textContent = spec.tooltip;
+        tip.hidden = false;
+      } else {
+        tip.hidden = true;
+      }
+    });
+  }
+
+  /* Render fixed-position status card */
+  function renderStatusCard(spec) {
+    if (!spec.card) {
+      cardEl.hidden = true;
+      cardEl.classList.remove('is-guide-open');
+      serverGuideEl.hidden = true;
+      return;
+    }
+
+    cardEl.hidden = false;
+    cardTitleEl.textContent = spec.card.title;
+
+    while (cardDetailEl.firstChild) {
+      cardDetailEl.removeChild(cardDetailEl.firstChild);
+    }
+
+    if (spec.card.detailParts && spec.card.detailParts.length > 0) {
+      cardDetailEl.hidden = false;
+      spec.card.detailParts.forEach(function (part) {
+        if (part.monoParen) {
+          var wrap = document.createElement('span');
+          wrap.className = 'od-nowrap';
+          wrap.appendChild(document.createTextNode('('));
+          var codeParen = document.createElement('code');
+          codeParen.className = 'mono-addr';
+          codeParen.textContent = part.monoParen;
+          wrap.appendChild(codeParen);
+          wrap.appendChild(document.createTextNode(')'));
+          cardDetailEl.appendChild(wrap);
+        } else if (part.mono) {
+          var code = document.createElement('code');
+          code.className = 'mono-addr';
+          code.textContent = part.mono;
+          cardDetailEl.appendChild(code);
+        } else if (part.text) {
+          cardDetailEl.appendChild(document.createTextNode(part.text));
+        }
+      });
+    } else {
+      cardDetailEl.hidden = true;
+    }
+
+    renderSignalPath(spec.card.path);
+
+    /* Inline server guide only shown when user toggles "Cách bật server" in B5 */
+    var guideOpen = (currentState === 'B5' && showServerGuide);
+    serverGuideEl.hidden = !guideOpen;
+    cardEl.classList.toggle('is-guide-open', guideOpen);
+
+    /* Action buttons (at most two) */
+    while (cardActionsEl.firstChild) {
+      cardActionsEl.removeChild(cardActionsEl.firstChild);
+    }
+
+    if (spec.card.actions && spec.card.actions.length > 0) {
+      cardActionsEl.hidden = false;
+      spec.card.actions.forEach(function (act) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'card-btn ' + (act.style === 'primary' ? 'card-btn-primary' : 'card-btn-secondary');
+        btn.textContent = act.label;
+        btn.setAttribute('data-card-action', act.id);
+        if (act.id === 'server-help') {
+          btn.setAttribute('aria-expanded', showServerGuide ? 'true' : 'false');
+        }
+        cardActionsEl.appendChild(btn);
+      });
+    } else {
+      cardActionsEl.hidden = true;
+    }
+  }
+
+  /* Sync preview picker controls */
+  function syncPicker() {
+    variantPickBtns.forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-variant-pick') === currentVariant ? 'true' : 'false');
+    });
+    themePickBtns.forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-theme-pick') === currentTheme ? 'true' : 'false');
+    });
+    statePickBtns.forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-state-pick') === currentState ? 'true' : 'false');
+    });
+  }
+
+  /* Main render */
+  function render() {
+    var spec = STATES[currentState] || STATES.B1;
+
+    stageEl.setAttribute('data-theme', currentTheme);
+    frameEl.setAttribute('data-variant', currentVariant);
+    frameEl.setAttribute('data-state', currentState);
+    frameEl.setAttribute('data-theme', currentTheme);
+
+    pauseVeilEl.hidden = !spec.paused;
+    subtitlesEl.hidden = !spec.subtitles;
+    normalTimecodeEl.hidden = spec.live;
+    liveBadges.forEach(function (badge) {
+      badge.hidden = !spec.live;
+    });
+
+    renderPlayIcons(spec.paused);
+    renderDubFlowButtons(spec);
+    renderStatusCard(spec);
+    syncPicker();
+  }
+
+  /* Safe URL hash update (never blocks rendering in sandboxed previews or file://) */
+  function syncHash() {
+    var target = '#' + currentState + '-' + currentVariant;
+    try {
+      if (window.location.hash !== target) {
+        window.history.replaceState(null, '', target);
+      }
+    } catch (e) {
+      try {
+        window.location.hash = target;
+      } catch (e2) {}
+    }
+  }
+
+  /* Parse hash like #B3-normal, #B3-shorts, #B5-dark, etc. Default: B1-normal */
+  function parseHash() {
+    var raw = (window.location.hash || '').replace(/^#/, '').trim();
+    if (!raw) {
+      currentState = 'B1';
+      currentVariant = 'normal';
+      return;
+    }
+    var match = raw.match(/^(B[0-8])(?:-(normal|shorts))?(?:-(light|dark))?$/i);
+    if (match) {
+      currentState = match[1].toUpperCase();
+      currentVariant = match[2] ? match[2].toLowerCase() : 'normal';
+      if (match[3]) {
+        currentTheme = match[3].toLowerCase();
+      }
+    } else {
+      currentState = 'B1';
+      currentVariant = 'normal';
+    }
+  }
+
+  function setState(nextState, nextVariant) {
+    if (nextState && STATES[nextState]) {
+      if (nextState !== currentState) {
+        showServerGuide = false;
+      }
+      currentState = nextState;
+    }
+    if (nextVariant === 'normal' || nextVariant === 'shorts') {
+      currentVariant = nextVariant;
+    }
+    render();
+    syncHash();
+  }
+
+  /* Toggle off/on (Alt+D or DubFlow button click) */
+  function toggleDubFlow() {
+    if (currentState === 'B7' || currentState === 'B8') {
+      return;
+    }
+    if (currentState === 'B0') {
+      setState('B1', currentVariant);
+    } else {
+      setState('B0', currentVariant);
+    }
+  }
+
+  /* Wire DubFlow buttons */
+  dubflowBtns.forEach(function (btn) {
+    btn.addEventListener('click', toggleDubFlow);
+  });
+
+  /* Delegate status card action clicks */
+  cardActionsEl.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-card-action]');
+    if (!btn) return;
+    var action = btn.getAttribute('data-card-action');
+    if (action === 'retry') {
+      setState('B2', currentVariant);
+    } else if (action === 'server-help') {
+      showServerGuide = !showServerGuide;
+      render();
+    }
+  });
+
+  /* Wire preview picker buttons */
+  variantPickBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      setState(currentState, btn.getAttribute('data-variant-pick'));
+    });
+  });
+
+  themePickBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      currentTheme = btn.getAttribute('data-theme-pick') || 'dark';
+      render();
+    });
+  });
+
+  statePickBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      setState(btn.getAttribute('data-state-pick'), currentVariant);
+    });
+  });
+
+  /* Keyboard shortcut: Alt+D toggles B0 <-> B1 */
+  document.addEventListener('keydown', function (ev) {
+    if (ev.altKey && !ev.ctrlKey && !ev.metaKey && (ev.key === 'd' || ev.key === 'D' || ev.code === 'KeyD')) {
+      ev.preventDefault();
+      toggleDubFlow();
+    }
+  });
+
+  /* React to external hash changes */
+  window.addEventListener('hashchange', function () {
+    showServerGuide = false;
+    parseHash();
+    render();
+  });
+
+  /* Initial boot */
+  parseHash();
+  render();
+})();
+</script>
+</body>
+</html>
