@@ -103,9 +103,9 @@ Tìm bởi: opus.
 
 **IPv6.** Lệnh:
 ```
-YD_BIND=:: YD_PUBLIC_URLS="http://[fd7a:115c:a1e0::6701:4a57]:19304" srv6.py
+YD_BIND=:: YD_PUBLIC_URLS="http://[fd7a:115c:a1e0::10]:19304" srv6.py
 ```
-Server lưu mục `fd7a:…:4a57:19304`, nhưng nhận Host `[fd7a:…]:19304`. Kết quả là 403, dù URL đã có trong danh sách. Lời nhắc "thêm URL vào `YD_PUBLIC_URLS`" vì vậy không bao giờ giải được. Installer không in IPv6, nên chỉ ai tự đặt mới gặp.
+Server lưu mục `fd7a:…:10:19304`, nhưng nhận Host `[fd7a:…]:19304`. Kết quả là 403, dù URL đã có trong danh sách. Lời nhắc "thêm URL vào `YD_PUBLIC_URLS`" vì vậy không bao giờ giải được. Installer không in IPv6, nên chỉ ai tự đặt mới gặp.
 
 **Chữ hoa.** Chrome đổi Host sang chữ thường: gọi `http://MYHOST:19302` thì log ghi `host=myhost:19302`. Plan chỉ nói cắt dấu chấm cuối, không nói so không phân biệt hoa thường. HostName trên tailnet này có chữ hoa (`LAP-330`).
 

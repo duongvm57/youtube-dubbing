@@ -1,0 +1,5 @@
+#!/bin/sh
+root="$(git rev-parse --show-toplevel)"
+python3 -I "$root/scripts/check_doc_codes.py" --staged; codes=$?
+python3 -I "$root/scripts/check_public_safety.py" --staged; safety=$?
+[ "$codes" -eq 0 ] && [ "$safety" -eq 0 ]

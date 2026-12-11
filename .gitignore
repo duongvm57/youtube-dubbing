@@ -16,4 +16,4 @@ dist/
 .DS_Store
 
 # Prototype bằng chứng của kế hoạch (chỉ giữ local)
-prototypes/
+docs/archive/prototypes/
