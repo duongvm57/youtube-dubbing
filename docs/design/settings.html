@@ -1,0 +1,2750 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DubFlow — Cài đặt</title>
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('capture') === '1') {
+          document.documentElement.classList.add('is-capture');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    /* OD-LAYOUT-PRIMITIVES v1 — structure only: display, flex/grid, overflow, wrapping, ratio, geometry.
+       Put this @layer first; product CSS outside the layer wins ordinary layout rules.
+       Native hidden and closed-dialog states take precedence over component display rules. */
+    @layer od-layout {
+      [hidden]:not([hidden="until-found" i]) { display: none !important; }
+      dialog:not([open]) { display: none !important; }
+
+      :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+
+      /* containers */
+      .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+      .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+      .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+      .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+      .od-fill    { flex: 1 1 0; min-width: 0; }
+      .od-fixed   { flex: none; }
+      .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+
+      /* stacked information: each piece is its own line — never sibling inline spans */
+      .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+      :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+      .od-tile { display: grid; grid-template-rows: auto 1fr; }
+      :where(.od-tile) > :where(*) { display: block; }
+
+      /* media keeps its intrinsic ratio by default */
+      .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+      .od-media-cover { object-fit: cover; }
+
+      /* functional inline SVG icons opt into bounded geometry; content SVGs keep their own */
+      .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+
+      /* data text only — authored copy is rewritten to its budget instead */
+      .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+      .od-clamp-2 { -webkit-line-clamp: 2; }
+      .od-clamp-3 { -webkit-line-clamp: 3; }
+      .od-lines-2 { min-height: calc(2 * 1.4em); }
+      .od-nowrap  { white-space: nowrap; }
+      .od-keep    { word-break: keep-all; overflow-wrap: anywhere; }
+
+      /* screen skeleton */
+      .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+      .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+
+      /* horizontal rail */
+      .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+                 padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+      .od-rail::-webkit-scrollbar { display: none; }
+      :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+      :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+
+      .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+      .od-touch  { min-width: 44px; min-height: 44px; }
+    }
+    :root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+    /* /OD-LAYOUT-PRIMITIVES v1 */
+
+    :root {
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+
+      --bg: #F4F6FA;
+      --surface: #FFFFFF;
+      --surface-2: #ECF0F6;
+      --border: #D8DEE8;
+      --text: #141A24;
+      --text-muted: #5A6578;
+      --primary: #2457D6;
+      --primary-hover: #1B46B4;
+      --primary-soft: #E6EEFE;
+      --on-primary: #FFFFFF;
+      --wait: #A85F00;
+      --error: #C2352B;
+      --focus: #2457D6;
+      --shadow-float: 0 4px 16px rgba(15, 19, 26, 0.16);
+      --stage-bg: #E8EDF5;
+      --hover-subtle: rgba(20, 26, 36, 0.045);
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-pill: 999px;
+
+      --t-fast: 160ms ease-out;
+      --t-base: 180ms ease-out;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0F131A;
+      --surface: #171C25;
+      --surface-2: #1F2531;
+      --border: #2B3341;
+      --text: #E7EBF2;
+      --text-muted: #9AA5B8;
+      --primary: #6B9BFF;
+      --primary-hover: #8DB2FF;
+      --primary-soft: #1C2B4D;
+      --on-primary: #0B1020;
+      --wait: #F2B544;
+      --error: #FF8A80;
+      --focus: #8DB2FF;
+      --shadow-float: 0 4px 16px rgba(0, 0, 0, 0.5);
+      --stage-bg: #090C11;
+      --hover-subtle: rgba(231, 235, 242, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text);
+      background: var(--stage-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       PREVIEW STAGE & EXTERNAL PICKER (hidden when ?capture=1)
+       ============================================================ */
+    .stage {
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .preview-bar {
+      width: 100%;
+      max-width: 1280px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preview-bar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .preview-bar-title {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .preview-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preview-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .preview-btn:hover {
+        border-color: var(--primary);
+      }
+    }
+
+    .preview-btn[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .preview-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Capture mode: ONLY the 1280x800 frame at top-left (0, 0) */
+    html.is-capture,
+    html.is-capture body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      width: 1280px;
+      height: 800px;
+      overflow: hidden;
+    }
+
+    html.is-capture .preview-bar {
+      display: none !important;
+    }
+
+    html.is-capture .stage {
+      min-height: 0;
+      padding: 0;
+      margin: 0;
+      display: block;
+      width: 1280px;
+      height: 800px;
+    }
+
+    html.is-capture .settings-frame {
+      width: 1280px;
+      height: 800px;
+      max-width: none;
+      outline: none;
+      box-shadow: none;
+    }
+
+    /* ============================================================
+       DUBFLOW SETTINGS FRAME (1280 x 800)
+       ============================================================ */
+    .settings-frame {
+      width: min(1280px, 100%);
+      height: 800px;
+      background: var(--bg);
+      color: var(--text);
+      display: grid;
+      grid-template-rows: 56px minmax(0, 1fr);
+      position: relative;
+      overflow: hidden;
+      outline: 1px solid var(--border);
+    }
+
+    /* 1. TOP BAR (56px) */
+    .topbar {
+      height: 56px;
+      padding: 0 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex: none;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      display: block;
+      width: 28px;
+      height: 28px;
+      flex: none;
+    }
+
+    .brand-text {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-name {
+      margin: 0;
+      font-size: 20px;
+      line-height: 28px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.015em;
+    }
+
+    .brand-version {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 400;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Segmented theme switch (Sáng / Tối / Theo hệ thống) */
+    .theme-segmented {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      gap: 2px;
+    }
+
+    .theme-seg-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .theme-seg-btn:hover {
+        color: var(--text);
+      }
+    }
+
+    .theme-seg-btn[aria-checked="true"] {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .theme-seg-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* 2. WORKSPACE SHELL (220px sidebar + centred content) */
+    .shell-body {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      min-height: 0;
+      height: 100%;
+    }
+
+    .sidebar {
+      width: 220px;
+      background: var(--surface-2);
+      border-right: 1px solid var(--border);
+      padding: 16px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      appearance: none;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 20px;
+      font-weight: 400;
+      padding: 8px 8px 8px 12px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color var(--t-fast), color var(--t-fast);
+    }
+
+    .nav-item .od-icon {
+      color: var(--text-muted);
+      transition: color var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .nav-item:hover:not([aria-current="page"]) {
+        background: var(--hover-subtle);
+      }
+    }
+
+    .nav-item[aria-current="page"] {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .nav-item[aria-current="page"] .od-icon {
+      color: var(--primary);
+    }
+
+    .nav-item:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* 3. MAIN CONTENT CANVAS */
+    .content-scroll {
+      background: var(--bg);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      min-height: 0;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .content-column {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .page-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 24px;
+      font-weight: 600;
+      color: var(--text);
+      text-wrap: balance;
+    }
+
+    .page-subtitle {
+      margin: 0;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 400;
+      color: var(--text-muted);
+      text-wrap: pretty;
+    }
+
+    /* ============================================================
+       CARDS & ROWS (radius 12, 1px border, 16x20 row padding)
+       ============================================================ */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .card-row {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .card-row + .card-row {
+      border-top: 1px solid var(--border);
+    }
+
+    .card-row-top {
+      align-items: flex-start;
+    }
+
+    .card-row-stack {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+
+    .row-info {
+      flex: 1 1 0;
+      min-width: 0;
+      display: grid;
+      gap: 2px;
+    }
+
+    .row-info > * {
+      display: block;
+    }
+
+    .row-label {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .row-title {
+      margin: 0;
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 600;
+      color: var(--text);
+      text-wrap: balance;
+    }
+
+    .row-desc {
+      margin: 0;
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 400;
+      color: var(--text-muted);
+      text-wrap: pretty;
+    }
+
+    .row-value {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 400;
+      color: var(--text);
+      text-align: right;
+      flex: none;
+    }
+
+    .row-control {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Status row & Signal path ("Đường đi tín hiệu") */
+    .status-summary {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .status-indicator {
+      width: 16px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+
+    .status-body {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .status-dot-connected {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      flex: none;
+    }
+
+    .status-error-icon {
+      color: var(--error);
+    }
+
+    .status-heading {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--text);
+      text-wrap: balance;
+    }
+
+    .status-heading.is-error {
+      color: var(--error);
+    }
+
+    .status-meta {
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--text-muted);
+      text-wrap: pretty;
+    }
+
+    /* Compact single-line signal path (~20px tall, exact 6px/8px nodes) */
+    .signal-strip {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      max-width: 100%;
+      flex: none;
+    }
+
+    .signal-node-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 20px;
+    }
+
+    .signal-node-svg {
+      display: block;
+      width: 10px;
+      height: 10px;
+      flex: none;
+    }
+
+    .signal-node-label {
+      font-size: 11px;
+      line-height: 16px;
+      font-weight: 400;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .signal-node-group[data-stage-state="running"] .signal-node-label {
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .signal-node-group[data-stage-state="waiting"] .signal-node-label {
+      color: var(--wait);
+      font-weight: 500;
+    }
+
+    .signal-node-group[data-stage-state="error"] .signal-node-label {
+      color: var(--error);
+      font-weight: 500;
+    }
+
+    .signal-node-group[data-stage-state="skipped"] .signal-node-label {
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .signal-wire {
+      width: 14px;
+      height: 1px;
+      background: var(--border);
+      margin: 0 5px;
+      flex: none;
+    }
+
+    .signal-circle-idle {
+      fill: var(--surface);
+      stroke: var(--text-muted);
+      stroke-width: 1;
+    }
+
+    .signal-circle-running {
+      fill: var(--primary);
+      stroke: none;
+    }
+
+    .signal-circle-waiting {
+      fill: var(--wait);
+      stroke: none;
+    }
+
+    .signal-circle-error {
+      fill: var(--surface);
+      stroke: var(--error);
+      stroke-width: 1.2;
+      stroke-dasharray: 2.2 1.5;
+    }
+
+    .signal-strike {
+      stroke: var(--text-muted);
+      stroke-width: 1;
+    }
+
+    /* ============================================================
+       FORM CONTROLS (radius 6 inputs/small btns, radius 8 primary)
+       ============================================================ */
+    .text-input {
+      appearance: none;
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 20px;
+      transition: border-color var(--t-fast);
+    }
+
+    .text-input.mono {
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    .text-input::placeholder {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text-muted);
+      opacity: 1;
+    }
+
+    @media (hover: hover) {
+      .text-input:hover:not(:disabled):not(.is-error) {
+        border-color: var(--text-muted);
+      }
+    }
+
+    .text-input:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+      border-color: var(--primary);
+    }
+
+    .text-input.is-error {
+      border-color: var(--error);
+    }
+
+    .text-input.is-error:focus-visible {
+      outline: 2px solid var(--error);
+      outline-offset: 1px;
+      border-color: var(--error);
+    }
+
+    .input-host {
+      width: 184px;
+    }
+
+    .input-port {
+      width: 100px;
+    }
+
+    .input-wide {
+      width: 340px;
+      max-width: 100%;
+    }
+
+    .field-stack-right {
+      width: 340px;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .password-wrap .text-input {
+      width: 100%;
+      padding-right: 40px;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 4px;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color var(--t-fast), color var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .eye-btn:hover {
+        background: var(--surface-2);
+        color: var(--text);
+      }
+    }
+
+    .eye-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .field-error {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 400;
+      color: var(--error);
+      margin: 0;
+      text-wrap: pretty;
+    }
+
+    .field-error .od-icon {
+      margin-top: 1px;
+      color: var(--error);
+    }
+
+    /* Number input with unit suffix (GB) */
+    .unit-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 96px;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      overflow: hidden;
+      transition: border-color var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .unit-input-wrap:hover {
+        border-color: var(--text-muted);
+      }
+    }
+
+    .unit-input-wrap:focus-within {
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+      border-color: var(--primary);
+    }
+
+    .unit-input {
+      appearance: textfield;
+      -moz-appearance: textfield;
+      flex: 1 1 0;
+      min-width: 0;
+      width: 100%;
+      height: 100%;
+      padding: 0 4px 0 12px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 20px;
+      font-variant-numeric: tabular-nums;
+      text-align: left;
+    }
+
+    .unit-input::-webkit-inner-spin-button,
+    .unit-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .unit-input:focus {
+      outline: none;
+    }
+
+    .unit-suffix {
+      flex: none;
+      padding: 0 10px 0 4px;
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      color: var(--text-muted);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast), opacity var(--t-fast);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    @media (hover: hover) {
+      .btn-primary:hover:not(:disabled) {
+        background: var(--primary-hover);
+      }
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+      border-radius: var(--radius-sm);
+      height: 32px;
+      padding: 0 12px;
+      font-size: 12px;
+      line-height: 16px;
+    }
+
+    @media (hover: hover) {
+      .btn-secondary:hover:not(:disabled) {
+        background: var(--surface-2);
+        border-color: var(--text-muted);
+      }
+    }
+
+    .btn-secondary.is-copied {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Destructive-but-neutral button: outlined, error text colour, NO red fill */
+    .btn-destructive-outline {
+      background: transparent;
+      color: var(--error);
+      border-color: var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    @media (hover: hover) {
+      .btn-destructive-outline:hover:not(:disabled) {
+        border-color: var(--error);
+        background: var(--surface-2);
+      }
+    }
+
+    .btn-cancel {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    @media (hover: hover) {
+      .btn-cancel:hover:not(:disabled) {
+        background: var(--surface-2);
+      }
+    }
+
+    .inline-link {
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      text-decoration: none;
+      border-radius: 3px;
+      transition: color var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .inline-link:hover {
+        color: var(--primary-hover);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+    }
+
+    .inline-link:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Pill Switch (radius 999) */
+    .switch-btn {
+      appearance: none;
+      position: relative;
+      width: 40px;
+      height: 22px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      background: var(--surface-2);
+      cursor: pointer;
+      flex: none;
+      transition: background-color var(--t-base), border-color var(--t-base);
+    }
+
+    .switch-btn[aria-checked="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .switch-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      transition: transform var(--t-base);
+    }
+
+    [data-theme="dark"] .switch-btn[aria-checked="true"] .switch-knob {
+      background: var(--on-primary);
+    }
+
+    .switch-btn[aria-checked="true"] .switch-knob {
+      transform: translateX(18px);
+    }
+
+    /* ============================================================
+       COMMAND BLOCKS & ORDERED STEPS (C2 & C6)
+       ============================================================ */
+    .step-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text);
+    }
+
+    .step-index {
+      width: 20px;
+      height: 20px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 18px;
+      font-weight: 600;
+      text-align: center;
+      flex: none;
+      margin-top: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-body {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cmd-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 8px 8px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      min-width: 0;
+    }
+
+    .cmd-code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .cmd-code::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* ============================================================
+       TABS (C6 Install platforms)
+       ============================================================ */
+    .tab-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-tag {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 2px 10px;
+      white-space: nowrap;
+    }
+
+    .tablist {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      align-self: flex-start;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .tab-btn:hover {
+        color: var(--text);
+      }
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .tab-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* ============================================================
+       CACHE USAGE BAR (C5)
+       ============================================================ */
+    .usage-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .usage-numbers {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .usage-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .usage-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: var(--radius-pill);
+      transition: transform var(--t-base);
+      transform-origin: left center;
+    }
+
+    .usage-breakdown {
+      margin: 0;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      text-wrap: pretty;
+    }
+
+    /* Neutral info line (C3 / C4) */
+    .neutral-note {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--text-muted);
+      margin: 0;
+      text-wrap: pretty;
+    }
+
+    .neutral-note .od-icon {
+      color: var(--text-muted);
+    }
+
+    .feedback-inline {
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--text-muted);
+      margin: 0;
+      text-wrap: pretty;
+    }
+
+    .feedback-inline.is-primary {
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .feedback-inline.is-error {
+      color: var(--error);
+      font-weight: 500;
+    }
+
+    /* ============================================================
+       CONFIRMATION DIALOG (native <dialog>, floating shadow)
+       ============================================================ */
+    dialog.confirm-dialog {
+      margin: auto;
+      padding: 0;
+      width: min(400px, calc(100% - 32px));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-float);
+      overflow: hidden;
+    }
+
+    dialog.confirm-dialog::backdrop {
+      background: rgba(15, 19, 26, 0.42);
+    }
+
+    .dialog-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dialog-title {
+      margin: 0;
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 600;
+      color: var(--text);
+      text-wrap: balance;
+    }
+
+    .dialog-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text-muted);
+      text-wrap: pretty;
+    }
+
+    .dialog-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Responsive adaptation when viewed outside ?capture=1 on narrow screens */
+    @media (max-width: 900px) {
+      html:not(.is-capture) .settings-frame {
+        height: auto;
+        min-height: 680px;
+      }
+
+      html:not(.is-capture) .shell-body {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+      }
+
+      html:not(.is-capture) .sidebar {
+        width: 100%;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+        padding: 10px 12px;
+      }
+
+      html:not(.is-capture) .nav-list {
+        flex-direction: row;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      html:not(.is-capture) .nav-item {
+        width: auto;
+        white-space: nowrap;
+        padding: 8px 12px;
+      }
+
+      html:not(.is-capture) .content-column {
+        padding: 20px 16px;
+      }
+
+      html:not(.is-capture) .card-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+
+      html:not(.is-capture) .row-value {
+        text-align: left;
+      }
+
+      html:not(.is-capture) .input-wide,
+      html:not(.is-capture) .field-stack-right,
+      html:not(.is-capture) .input-host {
+        width: 100%;
+      }
+
+      html:not(.is-capture) .signal-strip {
+        overflow-x: auto;
+        max-width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage" data-theme="light">
+    <!-- External preview picker: sits OUTSIDE the 1280x800 frame, hidden when ?capture=1 -->
+    <aside class="preview-bar" aria-label="Công cụ xem trước, không thuộc thiết kế">
+      <div class="preview-bar-head">
+        <span class="preview-bar-title">Công cụ xem trước, không thuộc thiết kế</span>
+        <div class="preview-controls" role="group" aria-label="Chọn giao diện sáng hoặc tối">
+          <button type="button" class="preview-btn" data-preview-theme="light" aria-pressed="true">Sáng</button>
+          <button type="button" class="preview-btn" data-preview-theme="dark" aria-pressed="false">Tối</button>
+        </div>
+      </div>
+      <div class="preview-controls" role="group" aria-label="Chọn trạng thái mẫu">
+        <button type="button" class="preview-btn" data-preview-state="C1" aria-pressed="true">C1 · Kết nối server (Đã nối)</button>
+        <button type="button" class="preview-btn" data-preview-state="C2" aria-pressed="false">C2 · Server chưa bật</button>
+        <button type="button" class="preview-btn" data-preview-state="C3" aria-pressed="false">C3 · Dịch AI (Chưa cấu hình)</button>
+        <button type="button" class="preview-btn" data-preview-state="C4" aria-pressed="false">C4 · Dịch AI (Lỗi khoá 401)</button>
+        <button type="button" class="preview-btn" data-preview-state="C5" aria-pressed="false">C5 · Bộ nhớ đệm</button>
+        <button type="button" class="preview-btn" data-preview-state="C6" aria-pressed="false">C6 · Cài đặt và gỡ</button>
+      </div>
+    </aside>
+
+    <!-- SETTINGS FRAME: 1280 x 800 -->
+    <div class="settings-frame" id="settings-frame" data-theme="light" role="application" aria-label="Trang cài đặt DubFlow">
+      <!-- 1. TOP BAR (56px) -->
+      <header class="topbar">
+        <div class="brand-lockup">
+          <svg class="brand-logo" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+            <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--primary)"></rect>
+            <rect x="6" y="8.5" width="10" height="3" rx="1.5" fill="var(--on-primary)" opacity="0.48"></rect>
+            <circle cx="7.5" cy="17.5" r="1.75" fill="var(--on-primary)"></circle>
+            <rect x="11.5" y="16" width="10.5" height="3" rx="1.5" fill="var(--on-primary)"></rect>
+          </svg>
+          <div class="brand-text">
+            <h1 class="brand-name">DubFlow</h1>
+            <span class="brand-version tabular">0.1.0</span>
+          </div>
+        </div>
+
+        <div class="theme-segmented" role="radiogroup" aria-label="Chế độ giao diện">
+          <button type="button" class="theme-seg-btn" role="radio" data-theme-choice="light" aria-checked="true">
+            <svg class="od-icon" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="8" cy="8" r="3"></circle>
+              <path d="M8 1.75V3M8 13v1.25M1.75 8H3M13 8h1.25M3.58 3.58l.88.88M11.54 11.54l.88.88M12.42 3.58l-.88.88M4.46 11.54l-.88.88"></path>
+            </svg>
+            <span>Sáng</span>
+          </button>
+          <button type="button" class="theme-seg-btn" role="radio" data-theme-choice="dark" aria-checked="false">
+            <svg class="od-icon" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13.25 9.9A5.5 5.5 0 0 1 6.1 2.75a5.5 5.5 0 1 0 7.15 7.15Z"></path>
+            </svg>
+            <span>Tối</span>
+          </button>
+          <button type="button" class="theme-seg-btn" role="radio" data-theme-choice="system" aria-checked="false">
+            <svg class="od-icon" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2.75" width="12" height="8.5" rx="1.5"></rect>
+              <path d="M5.5 13.25h5M8 11.25v2"></path>
+            </svg>
+            <span>Theo hệ thống</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 2. SHELL BODY: 220px sidebar + centred content -->
+      <div class="shell-body">
+        <nav class="sidebar" aria-label="Danh mục cài đặt">
+          <ul class="nav-list">
+            <li>
+              <button type="button" class="nav-item" data-nav="server" aria-current="page">
+                <svg class="od-icon" style="--od-icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="2.5" width="12" height="4.5" rx="1.25"></rect>
+                  <rect x="2" y="9" width="12" height="4.5" rx="1.25"></rect>
+                  <circle cx="4.75" cy="4.75" r="0.6" fill="currentColor"></circle>
+                  <circle cx="4.75" cy="11.25" r="0.6" fill="currentColor"></circle>
+                </svg>
+                <span>Kết nối server</span>
+              </button>
+            </li>
+            <li>
+              <a class="nav-item" id="nav-subtitles-link" href="subtitles.html#S1-light">
+                <svg class="od-icon" style="--od-icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="1.75" y="3" width="12.5" height="10" rx="1.75"></rect>
+                  <path d="M4.5 8.75h4M10.5 8.75h1M4.5 10.75h2.25M8.75 10.75h2.75"></path>
+                </svg>
+                <span>Kiểu phụ đề</span>
+              </a>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-nav="ai">
+                <svg class="od-icon" style="--od-icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.5 4.25h6.5M5.75 2.5v1.75M7.5 4.25c-.55 2.55-2.1 4.45-4.5 5.4"></path>
+                  <path d="M4.25 6.4c.75 1.15 1.85 2.2 3.25 2.95"></path>
+                  <path d="M8.75 13.25l2.25-5.75 2.25 5.75M9.55 11.35h2.9"></path>
+                </svg>
+                <span>Dịch bằng AI · nâng cao</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-nav="cache">
+                <svg class="od-icon" style="--od-icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <ellipse cx="8" cy="4" rx="5.25" ry="1.85"></ellipse>
+                  <path d="M2.75 4v8c0 1.02 2.35 1.85 5.25 1.85s5.25-.83 5.25-1.85V4"></path>
+                  <path d="M2.75 8c0 1.02 2.35 1.85 5.25 1.85s5.25-.83 5.25-1.85"></path>
+                </svg>
+                <span>Bộ nhớ đệm</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-nav="install">
+                <svg class="od-icon" style="--od-icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 2.5v7.25M5.25 7.25L8 10l2.75-2.75"></path>
+                  <path d="M2.75 11.25v1.25a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1v-1.25"></path>
+                </svg>
+                <span>Cài đặt và gỡ</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- 3. CENTRED CONTENT AREA -->
+        <main class="content-scroll" id="content-scroll">
+          <div class="content-column">
+
+            <!-- ====================================================
+                 SECTION: KẾT NỐI SERVER (C1 Connected / C2 Offline)
+                 ==================================================== -->
+            <section id="section-server" class="od-stack" style="--od-gap: 20px;" aria-labelledby="title-server">
+              <header class="page-header">
+                <h2 class="page-title" id="title-server">Kết nối server</h2>
+                <p class="page-subtitle">Server chạy trực tiếp trên máy bạn để tổng hợp giọng Việt và tách âm nền.</p>
+              </header>
+
+              <!-- C1 CONNECTED VIEW -->
+              <div id="server-view-connected" class="od-stack" style="--od-gap: 16px;">
+                <div class="card">
+                  <!-- Status row with blue dot "Đã nối" + Signal path -->
+                  <div class="card-row">
+                    <div class="status-summary">
+                      <span class="status-indicator" aria-hidden="true">
+                        <span class="status-dot-connected"></span>
+                      </span>
+                      <div class="status-body">
+                        <div class="row-info">
+                          <span class="status-heading" id="c1-status-label">Đã nối</span>
+                          <span class="status-meta mono tabular" id="c1-status-addr">127.0.0.1:8765</span>
+                        </div>
+                        <div class="signal-strip" id="c1-signal-path" role="img" aria-label="Đường đi tín hiệu: Phụ đề, Dịch, Giọng (máy bạn) đang chạy, Nền, Loa"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Địa chỉ -->
+                  <div class="card-row">
+                    <div class="row-info">
+                      <label class="row-label" for="input-server-host">Địa chỉ</label>
+                      <span class="row-desc">Máy cục bộ chạy server tổng hợp giọng đọc.</span>
+                    </div>
+                    <div class="row-control">
+                      <input type="text" class="text-input mono tabular input-host" id="input-server-host" value="127.0.0.1" autocomplete="off" spellcheck="false">
+                    </div>
+                  </div>
+
+                  <!-- Cổng -->
+                  <div class="card-row">
+                    <div class="row-info">
+                      <label class="row-label" for="input-server-port">Cổng</label>
+                      <span class="row-desc">Cổng kết nối mặc định là 8765.</span>
+                    </div>
+                    <div class="row-control">
+                      <input type="text" inputmode="numeric" class="text-input mono tabular input-port" id="input-server-port" value="8765" autocomplete="off" spellcheck="false">
+                    </div>
+                  </div>
+
+                  <!-- Phiên bản server -->
+                  <div class="card-row">
+                    <div class="row-info">
+                      <span class="row-label">Phiên bản server</span>
+                    </div>
+                    <span class="row-value tabular">0.3.2</span>
+                  </div>
+
+                  <!-- Model giọng đang nạp -->
+                  <div class="card-row">
+                    <div class="row-info">
+                      <span class="row-label">Model giọng đang nạp</span>
+                    </div>
+                    <span class="row-value">VieNeu-TTS (mẫu)</span>
+                  </div>
+
+                  <!-- Thiết bị -->
+                  <div class="card-row">
+                    <div class="row-info">
+                      <span class="row-label">Thiết bị</span>
+                    </div>
+                    <span class="row-value">Apple Silicon</span>
+                  </div>
+
+                  <!-- Check action -->
+                  <div class="card-row">
+                    <div class="row-info">
+                      <p class="feedback-inline" id="c1-check-feedback" aria-live="polite">Sẵn sàng tổng hợp giọng đọc trên máy bạn.</p>
+                      <span class="status-meta tabular" id="c1-last-checked">Kiểm tra lúc 14:32</span>
+                    </div>
+                    <div class="row-control">
+                      <button type="button" class="btn btn-primary" id="btn-c1-recheck">Kiểm tra lại</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Second card: Âm nền -->
+                <div class="card">
+                  <div class="card-row">
+                    <div class="row-info">
+                      <span class="row-label" id="label-bg-audio">Âm nền</span>
+                      <span class="row-desc">Tách nhạc nền để giữ lại khi lồng tiếng. Tắt để máy đỡ tải.</span>
+                    </div>
+                    <div class="row-control">
+                      <button type="button" class="switch-btn" id="switch-bg-audio" role="switch" aria-checked="true" aria-labelledby="label-bg-audio">
+                        <span class="switch-knob" aria-hidden="true"></span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- C2 SERVER NOT RUNNING VIEW -->
+              <div id="server-view-offline" class="od-stack" style="--od-gap: 16px;" hidden>
+                <div class="card">
+                  <!-- Error status row + signal path with Giọng dashed error -->
+                  <div class="card-row">
+                    <div class="status-summary">
+                      <span class="status-indicator" aria-hidden="true">
+                        <svg class="od-icon status-error-icon" style="--od-icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <circle cx="8" cy="8" r="6"></circle>
+                          <path d="M8 5.25v3.25M8 10.75h.01"></path>
+                        </svg>
+                      </span>
+                      <div class="status-body">
+                        <div class="row-info">
+                          <span class="status-heading is-error">Không nối được server trên máy bạn</span>
+                          <span class="status-meta"><span class="mono tabular" id="c2-offline-addr">127.0.0.1:8765</span> không phản hồi</span>
+                        </div>
+                        <div class="signal-strip" id="c2-signal-path" role="img" aria-label="Đường đi tín hiệu: Phụ đề, Dịch, Giọng (máy bạn) lỗi kết nối, Nền, Loa"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Cách bật server -->
+                  <div class="card-row card-row-stack">
+                    <h3 class="row-title">Cách bật server</h3>
+                    <ol class="step-list">
+                      <li class="step-item">
+                        <span class="step-index" aria-hidden="true">1</span>
+                        <div class="step-body">
+                          <span>Mở Terminal</span>
+                        </div>
+                      </li>
+                      <li class="step-item">
+                        <span class="step-index" aria-hidden="true">2</span>
+                        <div class="step-body">
+                          <span>Chạy lệnh</span>
+                          <div class="cmd-box">
+                            <code class="cmd-code" id="cmd-server-start">dubflow-server start</code>
+                            <button type="button" class="btn btn-secondary" data-copy-target="cmd-server-start">
+                              <svg class="od-icon" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="5.5" y="5.5" width="8" height="8" rx="1.25"></rect>
+                                <path d="M3.5 10.5H3a1.25 1.25 0 0 1-1.25-1.25v-6A1.25 1.25 0 0 1 3 2h6a1.25 1.25 0 0 1 1.25 1.25v.5"></path>
+                              </svg>
+                              <span>Sao chép</span>
+                            </button>
+                          </div>
+                        </div>
+                      </li>
+                      <li class="step-item">
+                        <span class="step-index" aria-hidden="true">3</span>
+                        <div class="step-body">
+                          <span>Bấm &ldquo;Kiểm tra lại&rdquo;</span>
+                        </div>
+                      </li>
+                    </ol>
+                  </div>
+
+                  <!-- Footer: Kiểm tra lại + Link to C6 -->
+                  <div class="card-row">
+                    <div class="row-control">
+                      <button type="button" class="btn btn-primary" id="btn-c2-recheck">Kiểm tra lại</button>
+                      <span class="feedback-inline" id="c2-check-feedback" aria-live="polite"></span>
+                    </div>
+                    <button type="button" class="inline-link" id="link-goto-install">
+                      <span>Chưa cài? Xem Cài đặt và gỡ</span>
+                      <svg class="od-icon" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 3.5L10.5 8L6 12.5"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Editable address card in C2 so user can correct host/port -->
+                <div class="card">
+                  <div class="card-row">
+                    <div class="row-info">
+                      <label class="row-label" for="input-c2-host">Địa chỉ</label>
+                      <span class="row-desc">Kiểm tra lại nếu server chạy ở địa chỉ khác.</span>
+                    </div>
+                    <div class="row-control">
+                      <input type="text" class="text-input mono tabular input-host" id="input-c2-host" value="127.0.0.1" autocomplete="off" spellcheck="false">
+                    </div>
+                  </div>
+                  <div class="card-row">
+                    <div class="row-info">
+                      <label class="row-label" for="input-c2-port">Cổng</label>
+                    </div>
+                    <div class="row-control">
+                      <input type="text" inputmode="numeric" class="text-input mono tabular input-port" id="input-c2-port" value="8765" autocomplete="off" spellcheck="false">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ====================================================
+                 SECTION: DỊCH BẰNG AI · NÂNG CAO (C3 / C4)
+                 ==================================================== -->
+            <section id="section-ai" class="od-stack" style="--od-gap: 20px;" aria-labelledby="title-ai" hidden>
+              <header class="page-header">
+                <h2 class="page-title" id="title-ai">Dịch bằng AI · nâng cao</h2>
+                <p class="page-subtitle">Không bắt buộc. Khi chưa cấu hình, DubFlow dịch bằng Google Translate.</p>
+              </header>
+
+              <div class="card">
+                <!-- Địa chỉ API -->
+                <div class="card-row">
+                  <div class="row-info">
+                    <label class="row-label" for="input-ai-url">Địa chỉ API</label>
+                    <span class="row-desc">Đường dẫn tương thích chuẩn OpenAI.</span>
+                  </div>
+                  <div class="field-stack-right">
+                    <input type="url" class="text-input mono" id="input-ai-url" placeholder="https://api.openai.com/v1" autocomplete="off" spellcheck="false">
+                  </div>
+                </div>
+
+                <!-- Khoá API -->
+                <div class="card-row card-row-top">
+                  <div class="row-info">
+                    <label class="row-label" for="input-ai-key">Khoá API</label>
+                    <span class="row-desc">Chỉ lưu cục bộ trên máy của bạn.</span>
+                  </div>
+                  <div class="field-stack-right">
+                    <div class="password-wrap">
+                      <input type="password" class="text-input mono" id="input-ai-key" placeholder="sk-..." autocomplete="off" spellcheck="false">
+                      <button type="button" class="eye-btn" id="btn-toggle-ai-key" aria-label="Hiện khoá API" aria-pressed="false" title="Hiện khoá API">
+                        <svg class="od-icon" id="icon-eye-open" style="--od-icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M1.75 8s2.25-4 6.25-4 6.25 4 6.25 4-2.25 4-6.25 4-6.25-4-6.25-4Z"></path>
+                          <circle cx="8" cy="8" r="1.75"></circle>
+                        </svg>
+                        <svg class="od-icon" id="icon-eye-closed" style="--od-icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                          <path d="M2.25 2.25l11.5 11.5"></path>
+                          <path d="M6.4 6.53A1.75 1.75 0 0 0 9.47 9.6"></path>
+                          <path d="M4.1 4.45A7.6 7.6 0 0 0 1.75 8s2.25 4 6.25 4c1.3 0 2.45-.38 3.4-.95"></path>
+                          <path d="M6.55 4.18A5.7 5.7 0 0 1 8 4c4 0 6.25 4 6.25 4a9.2 9.2 0 0 1-1.35 1.75"></path>
+                        </svg>
+                      </button>
+                    </div>
+                    <p class="field-error" id="ai-key-error" role="alert" hidden>
+                      <svg class="od-icon" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="8" cy="8" r="6"></circle>
+                        <path d="M8 5.25v3.25M8 10.75h.01"></path>
+                      </svg>
+                      <span id="ai-key-error-text">401: khoá không hợp lệ. Kiểm tra lại khoá trong trang của nhà cung cấp.</span>
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Mô hình -->
+                <div class="card-row">
+                  <div class="row-info">
+                    <label class="row-label" for="input-ai-model">Mô hình</label>
+                    <span class="row-desc">Tên model dùng để dịch phụ đề video.</span>
+                  </div>
+                  <div class="field-stack-right">
+                    <input type="text" class="text-input mono" id="input-ai-model" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false">
+                  </div>
+                </div>
+
+                <!-- Neutral privacy line + Kiểm tra button -->
+                <div class="card-row">
+                  <div class="od-stack" style="--od-gap: 4px; flex: 1 1 0;">
+                    <p class="neutral-note">
+                      <svg class="od-icon" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="8" cy="8" r="6"></circle>
+                        <path d="M8 7.25v3.5M8 5.25h.01"></path>
+                      </svg>
+                      <span>Phụ đề của video sẽ được gửi tới nhà cung cấp này để dịch.</span>
+                    </p>
+                    <p class="feedback-inline" id="ai-check-feedback" aria-live="polite" hidden></p>
+                  </div>
+                  <div class="row-control">
+                    <button type="button" class="btn btn-primary" id="btn-ai-check">Kiểm tra</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ====================================================
+                 SECTION: BỘ NHỚ ĐỆM (C5)
+                 ==================================================== -->
+            <section id="section-cache" class="od-stack" style="--od-gap: 20px;" aria-labelledby="title-cache" hidden>
+              <header class="page-header">
+                <h2 class="page-title" id="title-cache">Bộ nhớ đệm</h2>
+                <p class="page-subtitle">Lưu tạm giọng đọc đã sinh, âm nền và bản dịch để phát lại không cần chờ.</p>
+              </header>
+
+              <div class="card">
+                <!-- Usage bar + breakdown -->
+                <div class="card-row card-row-stack">
+                  <div class="usage-head">
+                    <span class="row-label">Dung lượng đang dùng</span>
+                    <span class="usage-numbers od-nowrap" id="cache-usage-label">2,1 GB / 5 GB</span>
+                  </div>
+                  <div class="usage-track" role="progressbar" id="cache-progress" aria-label="Dung lượng bộ nhớ đệm đang dùng" aria-valuemin="0" aria-valuemax="5" aria-valuenow="2.1">
+                    <div class="usage-fill" id="cache-usage-fill" style="transform: scaleX(0.42);"></div>
+                  </div>
+                  <p class="usage-breakdown" id="cache-breakdown">Giọng đã sinh 1,6 GB · Âm nền 0,4 GB · Bản dịch 0,1 GB</p>
+                </div>
+
+                <!-- Giới hạn (GB) -->
+                <div class="card-row">
+                  <div class="row-info">
+                    <label class="row-label" for="input-cache-limit">Giới hạn</label>
+                    <span class="row-desc">Đầy thì tự xoá video lâu không xem.</span>
+                  </div>
+                  <div class="row-control">
+                    <div class="unit-input-wrap">
+                      <input type="number" class="unit-input" id="input-cache-limit" value="5" min="1" max="100" step="1">
+                      <span class="unit-suffix" aria-hidden="true">GB</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Xoá bộ nhớ đệm (destructive-but-neutral outlined) -->
+                <div class="card-row">
+                  <div class="row-info">
+                    <span class="row-label">Xoá dữ liệu lưu tạm</span>
+                    <span class="row-desc" id="cache-clear-desc">Xoá các bản lồng tiếng đã lưu trên máy. Cài đặt và model giọng được giữ nguyên.</span>
+                  </div>
+                  <div class="row-control">
+                    <button type="button" class="btn btn-destructive-outline" id="btn-clear-cache">Xoá bộ nhớ đệm</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ====================================================
+                 SECTION: CÀI ĐẶT VÀ GỠ (C6)
+                 ==================================================== -->
+            <section id="section-install" class="od-stack" style="--od-gap: 20px;" aria-labelledby="title-install" hidden>
+              <header class="page-header">
+                <h2 class="page-title" id="title-install">Cài đặt và gỡ</h2>
+                <p class="page-subtitle">Cài server giọng đọc cục bộ trên máy bạn hoặc gỡ bỏ sạch khi không còn dùng.</p>
+              </header>
+
+              <!-- Install card -->
+              <div class="card">
+                <div class="card-row card-row-stack">
+                  <div class="tab-header-row">
+                    <h3 class="row-title">Cài đặt server</h3>
+                    <span class="sample-tag">Lệnh mẫu</span>
+                  </div>
+
+                  <div class="tablist" role="tablist" aria-label="Chọn nền tảng cài đặt">
+                    <button type="button" class="tab-btn" role="tab" id="tab-mac" data-platform="mac" aria-selected="true" aria-controls="panel-install-cmd">Mac (Apple Silicon)</button>
+                    <button type="button" class="tab-btn" role="tab" id="tab-linux" data-platform="linux" aria-selected="false" aria-controls="panel-install-cmd">Windows · WSL · Linux</button>
+                    <button type="button" class="tab-btn" role="tab" id="tab-docker" data-platform="docker" aria-selected="false" aria-controls="panel-install-cmd">Docker</button>
+                  </div>
+
+                  <div id="panel-install-cmd" role="tabpanel" aria-labelledby="tab-mac" class="od-stack" style="--od-gap: 10px;">
+                    <div class="cmd-box">
+                      <code class="cmd-code" id="cmd-install">curl -fsSL https://dubflow.example/install.sh | sh</code>
+                      <button type="button" class="btn btn-secondary" data-copy-target="cmd-install">
+                        <svg class="od-icon" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="5.5" y="5.5" width="8" height="8" rx="1.25"></rect>
+                          <path d="M3.5 10.5H3a1.25 1.25 0 0 1-1.25-1.25v-6A1.25 1.25 0 0 1 3 2h6a1.25 1.25 0 0 1 1.25 1.25v.5"></path>
+                        </svg>
+                        <span>Sao chép</span>
+                      </button>
+                    </div>
+                    <p class="row-desc" id="install-platform-note">Lệnh mẫu cho macOS Apple Silicon. Sau khi cài xong, mở mục <button type="button" class="inline-link" id="link-back-server" style="font-size: 12px; line-height: 16px;">Kết nối server</button> để kiểm tra.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Uninstall card -->
+              <div class="card">
+                <div class="card-row card-row-stack">
+                  <div class="row-info">
+                    <h3 class="row-title">Gỡ cài đặt</h3>
+                    <p class="row-desc">Chỉ xoá thư mục model và bộ nhớ đệm của DubFlow, không đụng model dùng chung của ứng dụng khác.</p>
+                  </div>
+
+                  <div class="cmd-box">
+                    <code class="cmd-code" id="cmd-uninstall">dubflow-server uninstall</code>
+                    <button type="button" class="btn btn-secondary" data-copy-target="cmd-uninstall">
+                      <svg class="od-icon" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="5.5" y="5.5" width="8" height="8" rx="1.25"></rect>
+                        <path d="M3.5 10.5H3a1.25 1.25 0 0 1-1.25-1.25v-6A1.25 1.25 0 0 1 3 2h6a1.25 1.25 0 0 1 1.25 1.25v.5"></path>
+                      </svg>
+                      <span>Sao chép</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+          </div>
+        </main>
+      </div>
+
+      <!-- Native confirmation dialog for clearing cache -->
+      <dialog class="confirm-dialog" id="dialog-clear-cache" aria-labelledby="dialog-clear-title" aria-describedby="dialog-clear-desc">
+        <div class="dialog-body">
+          <h3 class="dialog-title" id="dialog-clear-title">Xoá bộ nhớ đệm?</h3>
+          <p class="dialog-desc" id="dialog-clear-desc">Thao tác này sẽ xoá toàn bộ 2,1 GB giọng đã sinh, âm nền và bản dịch lưu tạm. Cài đặt và model giọng vẫn được giữ nguyên.</p>
+        </div>
+        <div class="dialog-footer">
+          <button type="button" class="btn btn-cancel" id="btn-cancel-clear">Huỷ</button>
+          <button type="button" class="btn btn-destructive-outline" id="btn-confirm-clear">Xoá bộ nhớ đệm</button>
+        </div>
+      </dialog>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var INSTALL_COMMANDS = {
+        mac: {
+          cmd: 'curl -fsSL https://dubflow.example/install.sh | sh',
+          note: 'Lệnh mẫu cho macOS Apple Silicon. Sau khi cài xong, mở mục ',
+          tabId: 'tab-mac'
+        },
+        linux: {
+          cmd: 'curl -fsSL https://dubflow.example/install-linux.sh | sh',
+          note: 'Lệnh mẫu cho Windows (WSL2) và Linux. Sau khi cài xong, mở mục ',
+          tabId: 'tab-linux'
+        },
+        docker: {
+          cmd: 'docker run -d -p 8765:8765 dubflow/server',
+          note: 'Lệnh mẫu chạy bằng Docker ở cổng 8765. Sau khi khởi chạy, mở mục ',
+          tabId: 'tab-docker'
+        }
+      };
+
+      var COPY_ICON_SVG =
+        '<svg class="od-icon" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="5.5" y="5.5" width="8" height="8" rx="1.25"></rect>' +
+        '<path d="M3.5 10.5H3a1.25 1.25 0 0 1-1.25-1.25v-6A1.25 1.25 0 0 1 3 2h6a1.25 1.25 0 0 1 1.25 1.25v.5"></path>' +
+        '</svg>';
+
+      var CHECK_ICON_SVG =
+        '<svg class="od-icon" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M3.25 8.25L6.5 11.5L12.75 4.75"></path>' +
+        '</svg>';
+
+      var state = {
+        preset: 'C1',           // C1 | C2 | C3 | C4 | C5 | C6
+        themeMode: 'light',     // light | dark | system
+        resolvedTheme: 'light', // light | dark
+        serverHost: '127.0.0.1',
+        serverPort: '8765',
+        bgAudioEnabled: true,
+        serverChecking: false,
+        aiUrl: '',
+        aiKey: '',
+        aiModel: '',
+        aiKeyVisible: false,
+        aiKeyError: '',
+        cacheUsedGb: 2.1,
+        cacheVoiceGb: 1.6,
+        cacheBgGb: 0.4,
+        cacheSubGb: 0.1,
+        cacheLimitGb: 5,
+        installPlatform: 'mac'
+      };
+
+      /* DOM references */
+      var stageEl = document.getElementById('stage');
+      var frameEl = document.getElementById('settings-frame');
+      var contentScrollEl = document.getElementById('content-scroll');
+
+      var sections = {
+        server: document.getElementById('section-server'),
+        ai: document.getElementById('section-ai'),
+        cache: document.getElementById('section-cache'),
+        install: document.getElementById('section-install')
+      };
+
+      var serverConnectedEl = document.getElementById('server-view-connected');
+      var serverOfflineEl = document.getElementById('server-view-offline');
+      var c1SignalEl = document.getElementById('c1-signal-path');
+      var c2SignalEl = document.getElementById('c2-signal-path');
+      var c1StatusAddrEl = document.getElementById('c1-status-addr');
+      var c2OfflineAddrEl = document.getElementById('c2-offline-addr');
+      var inputServerHostEl = document.getElementById('input-server-host');
+      var inputServerPortEl = document.getElementById('input-server-port');
+      var inputC2HostEl = document.getElementById('input-c2-host');
+      var inputC2PortEl = document.getElementById('input-c2-port');
+      var btnC1RecheckEl = document.getElementById('btn-c1-recheck');
+      var btnC2RecheckEl = document.getElementById('btn-c2-recheck');
+      var c1FeedbackEl = document.getElementById('c1-check-feedback');
+      var c1LastCheckedEl = document.getElementById('c1-last-checked');
+      var c2FeedbackEl = document.getElementById('c2-check-feedback');
+      var switchBgAudioEl = document.getElementById('switch-bg-audio');
+
+      var inputAiUrlEl = document.getElementById('input-ai-url');
+      var inputAiKeyEl = document.getElementById('input-ai-key');
+      var inputAiModelEl = document.getElementById('input-ai-model');
+      var btnToggleAiKeyEl = document.getElementById('btn-toggle-ai-key');
+      var iconEyeOpenEl = document.getElementById('icon-eye-open');
+      var iconEyeClosedEl = document.getElementById('icon-eye-closed');
+      var aiKeyErrorEl = document.getElementById('ai-key-error');
+      var aiKeyErrorTextEl = document.getElementById('ai-key-error-text');
+      var aiFeedbackEl = document.getElementById('ai-check-feedback');
+      var btnAiCheckEl = document.getElementById('btn-ai-check');
+
+      var cacheUsageLabelEl = document.getElementById('cache-usage-label');
+      var cacheProgressEl = document.getElementById('cache-progress');
+      var cacheUsageFillEl = document.getElementById('cache-usage-fill');
+      var cacheBreakdownEl = document.getElementById('cache-breakdown');
+      var inputCacheLimitEl = document.getElementById('input-cache-limit');
+      var btnClearCacheEl = document.getElementById('btn-clear-cache');
+      var dialogClearCacheEl = document.getElementById('dialog-clear-cache');
+      var dialogClearDescEl = document.getElementById('dialog-clear-desc');
+      var btnCancelClearEl = document.getElementById('btn-cancel-clear');
+      var btnConfirmClearEl = document.getElementById('btn-confirm-clear');
+
+      var cmdInstallEl = document.getElementById('cmd-install');
+      var panelInstallCmdEl = document.getElementById('panel-install-cmd');
+      var installPlatformNoteEl = document.getElementById('install-platform-note');
+
+      var navSubtitlesLinkEl = document.getElementById('nav-subtitles-link');
+
+      var navButtons = document.querySelectorAll('.nav-item[data-nav]');
+      var themeSegButtons = document.querySelectorAll('.theme-seg-btn');
+      var previewStateButtons = document.querySelectorAll('[data-preview-state]');
+      var previewThemeButtons = document.querySelectorAll('[data-preview-theme]');
+      var installTabButtons = document.querySelectorAll('.tab-btn');
+
+      /* Utilities */
+      function setHidden(el, hide) {
+        if (el) el.toggleAttribute('hidden', !!hide);
+      }
+      function formatViDecimal(num) {
+        if (Math.abs(num - Math.round(num)) < 0.001) {
+          return String(Math.round(num));
+        }
+        return num.toFixed(1).replace('.', ',');
+      }
+
+      function getSystemTheme() {
+        try {
+          if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            return 'dark';
+          }
+        } catch (e) {}
+        return 'light';
+      }
+
+      function safeUpdateHash(preset, theme) {
+        if (!/^C[1-6]$/.test(preset)) {
+          return;
+        }
+        var target = '#' + preset + '-' + theme;
+        try {
+          if (window.location.hash !== target) {
+            window.history.replaceState(null, '', target + window.location.search.replace(/^$/, ''));
+          }
+        } catch (e) {}
+      }
+
+      /* Render the compact 20px-tall 5-node signal path */
+      function buildSignalNodeSvg(nodeState) {
+        if (nodeState === 'running') {
+          return (
+            '<svg class="signal-node-svg" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">' +
+            '<circle class="signal-circle-running" cx="5" cy="5" r="4"></circle>' +
+            '</svg>'
+          );
+        }
+        if (nodeState === 'waiting') {
+          return (
+            '<svg class="signal-node-svg" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">' +
+            '<circle class="signal-circle-waiting" cx="5" cy="5" r="4"></circle>' +
+            '</svg>'
+          );
+        }
+        if (nodeState === 'error') {
+          return (
+            '<svg class="signal-node-svg" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">' +
+            '<circle class="signal-circle-error" cx="5" cy="5" r="3.4"></circle>' +
+            '</svg>'
+          );
+        }
+        if (nodeState === 'skipped') {
+          return (
+            '<svg class="signal-node-svg" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">' +
+            '<circle class="signal-circle-idle" cx="5" cy="5" r="2.5"></circle>' +
+            '<line class="signal-strike" x1="1" y1="5" x2="9" y2="5"></line>' +
+            '</svg>'
+          );
+        }
+        return (
+          '<svg class="signal-node-svg" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">' +
+          '<circle class="signal-circle-idle" cx="5" cy="5" r="2.5"></circle>' +
+          '</svg>'
+        );
+      }
+
+      function renderSignalPath(containerEl, voiceState, bgState) {
+        if (!containerEl) return;
+        var stages = [
+          { label: 'Phụ đề', state: 'idle' },
+          { label: 'Dịch', state: 'idle' },
+          { label: 'Giọng (máy bạn)', state: voiceState },
+          { label: 'Nền', state: bgState },
+          { label: 'Loa', state: 'idle' }
+        ];
+
+        var html = '';
+        for (var i = 0; i < stages.length; i++) {
+          if (i > 0) {
+            html += '<span class="signal-wire" aria-hidden="true"></span>';
+          }
+          html +=
+            '<span class="signal-node-group" data-stage-state="' + stages[i].state + '">' +
+            buildSignalNodeSvg(stages[i].state) +
+            '<span class="signal-node-label">' + stages[i].label + '</span>' +
+            '</span>';
+        }
+        containerEl.innerHTML = html;
+      }
+
+      /* Theme application */
+      function applyTheme(mode, syncUrl) {
+        state.themeMode = mode;
+        state.resolvedTheme = mode === 'system' ? getSystemTheme() : mode;
+
+        if (frameEl) {
+          frameEl.setAttribute('data-theme', state.resolvedTheme);
+        }
+        if (stageEl) {
+          stageEl.setAttribute('data-theme', state.resolvedTheme);
+        }
+        if (navSubtitlesLinkEl) {
+          navSubtitlesLinkEl.setAttribute('href', state.resolvedTheme === 'dark' ? 'subtitles.html#S1-dark' : 'subtitles.html#S1-light');
+        }
+
+        themeSegButtons.forEach(function (btn) {
+          btn.setAttribute('aria-checked', btn.getAttribute('data-theme-choice') === state.themeMode ? 'true' : 'false');
+        });
+
+        previewThemeButtons.forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.getAttribute('data-preview-theme') === state.resolvedTheme ? 'true' : 'false');
+        });
+
+        if (syncUrl) {
+          safeUpdateHash(state.preset, state.resolvedTheme);
+        }
+      }
+
+      /* Render active section & controls */
+      function renderServerSection() {
+        var isConnected = state.preset === 'C1';
+        setHidden(serverConnectedEl, !isConnected);
+        setHidden(serverOfflineEl, isConnected);
+
+        var addr = (state.serverHost || '127.0.0.1') + ':' + (state.serverPort || '8765');
+        c1StatusAddrEl.textContent = addr;
+        c2OfflineAddrEl.textContent = addr;
+
+        if (inputServerHostEl.value !== state.serverHost) {
+          inputServerHostEl.value = state.serverHost;
+        }
+        if (inputServerPortEl.value !== state.serverPort) {
+          inputServerPortEl.value = state.serverPort;
+        }
+        if (inputC2HostEl.value !== state.serverHost) {
+          inputC2HostEl.value = state.serverHost;
+        }
+        if (inputC2PortEl.value !== state.serverPort) {
+          inputC2PortEl.value = state.serverPort;
+        }
+
+        switchBgAudioEl.setAttribute('aria-checked', state.bgAudioEnabled ? 'true' : 'false');
+
+        var bgNodeState = state.bgAudioEnabled ? 'idle' : 'skipped';
+        var c1VoiceState = state.serverChecking ? 'waiting' : 'running';
+        var c2VoiceState = state.serverChecking ? 'waiting' : 'error';
+
+        renderSignalPath(c1SignalEl, c1VoiceState, bgNodeState);
+        renderSignalPath(c2SignalEl, c2VoiceState, 'idle');
+      }
+
+      function renderAiSection() {
+        inputAiUrlEl.value = state.aiUrl;
+        inputAiKeyEl.value = state.aiKey;
+        inputAiModelEl.value = state.aiModel;
+
+        inputAiKeyEl.type = state.aiKeyVisible ? 'text' : 'password';
+        btnToggleAiKeyEl.setAttribute('aria-pressed', state.aiKeyVisible ? 'true' : 'false');
+        btnToggleAiKeyEl.setAttribute('aria-label', state.aiKeyVisible ? 'Ẩn khoá API' : 'Hiện khoá API');
+        btnToggleAiKeyEl.setAttribute('title', state.aiKeyVisible ? 'Ẩn khoá API' : 'Hiện khoá API');
+        setHidden(iconEyeOpenEl, state.aiKeyVisible);
+        setHidden(iconEyeClosedEl, !state.aiKeyVisible);
+
+        var hasError = Boolean(state.aiKeyError);
+        inputAiKeyEl.classList.toggle('is-error', hasError);
+        if (hasError) {
+          inputAiKeyEl.setAttribute('aria-invalid', 'true');
+          inputAiKeyEl.setAttribute('aria-describedby', 'ai-key-error');
+          aiKeyErrorTextEl.textContent = state.aiKeyError;
+          setHidden(aiKeyErrorEl, false);
+        } else {
+          inputAiKeyEl.removeAttribute('aria-invalid');
+          inputAiKeyEl.removeAttribute('aria-describedby');
+          setHidden(aiKeyErrorEl, true);
+        }
+      }
+
+      function renderCacheSection() {
+        var limit = Math.max(1, Number(state.cacheLimitGb) || 5);
+        var used = Math.max(0, Number(state.cacheUsedGb) || 0);
+        var ratio = Math.min(1, used / limit);
+
+        cacheUsageLabelEl.textContent = formatViDecimal(used) + ' GB / ' + formatViDecimal(limit) + ' GB';
+        cacheProgressEl.setAttribute('aria-valuemax', String(limit));
+        cacheProgressEl.setAttribute('aria-valuenow', String(used));
+        cacheUsageFillEl.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+
+        if (used <= 0.001) {
+          cacheBreakdownEl.textContent = 'Chưa có dữ liệu lưu tạm.';
+          btnClearCacheEl.disabled = true;
+        } else {
+          cacheBreakdownEl.textContent =
+            'Giọng đã sinh ' + formatViDecimal(state.cacheVoiceGb) + ' GB · ' +
+            'Âm nền ' + formatViDecimal(state.cacheBgGb) + ' GB · ' +
+            'Bản dịch ' + formatViDecimal(state.cacheSubGb) + ' GB';
+          btnClearCacheEl.disabled = false;
+        }
+
+        if (String(inputCacheLimitEl.value) !== String(limit)) {
+          inputCacheLimitEl.value = String(limit);
+        }
+      }
+
+      function renderInstallSection() {
+        var config = INSTALL_COMMANDS[state.installPlatform] || INSTALL_COMMANDS.mac;
+        cmdInstallEl.textContent = config.cmd;
+        panelInstallCmdEl.setAttribute('aria-labelledby', config.tabId);
+
+        installTabButtons.forEach(function (tab) {
+          tab.setAttribute('aria-selected', tab.getAttribute('data-platform') === state.installPlatform ? 'true' : 'false');
+        });
+
+        installPlatformNoteEl.innerHTML =
+          config.note +
+          '<button type="button" class="inline-link" id="link-back-server" style="font-size: 12px; line-height: 16px;">Kết nối server</button> để kiểm tra.';
+
+        var backLink = document.getElementById('link-back-server');
+        if (backLink) {
+          backLink.addEventListener('click', function () {
+            selectPreset('C1', true);
+          });
+        }
+      }
+
+      function getNavKeyForPreset(preset) {
+        if (preset === 'C1' || preset === 'C2') return 'server';
+        if (preset === 'C3' || preset === 'C4') return 'ai';
+        if (preset === 'C5') return 'cache';
+        if (preset === 'C6') return 'install';
+        return 'server';
+      }
+
+      function renderActiveView() {
+        var activeNav = getNavKeyForPreset(state.preset);
+
+        Object.keys(sections).forEach(function (key) {
+          setHidden(sections[key], key !== activeNav);
+        });
+
+        navButtons.forEach(function (btn) {
+          if (btn.getAttribute('data-nav') === activeNav) {
+            btn.setAttribute('aria-current', 'page');
+          } else {
+            btn.removeAttribute('aria-current');
+          }
+        });
+
+        previewStateButtons.forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.getAttribute('data-preview-state') === state.preset ? 'true' : 'false');
+        });
+
+        if (activeNav === 'server') {
+          renderServerSection();
+        } else if (activeNav === 'ai') {
+          renderAiSection();
+        } else if (activeNav === 'cache') {
+          renderCacheSection();
+        } else if (activeNav === 'install') {
+          renderInstallSection();
+        }
+
+        if (contentScrollEl) {
+          contentScrollEl.scrollTop = 0;
+        }
+      }
+
+      /* Preset seeding (C1–C6) */
+      function selectPreset(preset, syncUrl) {
+        state.preset = preset;
+        state.serverChecking = false;
+
+        if (preset === 'C1') {
+          state.serverHost = '127.0.0.1';
+          state.serverPort = '8765';
+          state.bgAudioEnabled = true;
+          c1FeedbackEl.textContent = 'Sẵn sàng tổng hợp giọng đọc trên máy bạn.';
+          c1FeedbackEl.className = 'feedback-inline';
+          if (c1LastCheckedEl) {
+            c1LastCheckedEl.textContent = 'Kiểm tra lúc 14:32';
+          }
+        } else if (preset === 'C2') {
+          state.serverHost = '127.0.0.1';
+          state.serverPort = '8765';
+          c2FeedbackEl.textContent = '';
+          c2FeedbackEl.className = 'feedback-inline';
+        } else if (preset === 'C3') {
+          state.aiUrl = '';
+          state.aiKey = '';
+          state.aiModel = '';
+          state.aiKeyVisible = false;
+          state.aiKeyError = '';
+          setHidden(aiFeedbackEl, true);
+          aiFeedbackEl.textContent = '';
+        } else if (preset === 'C4') {
+          state.aiUrl = 'https://api.openai.com/v1';
+          state.aiKey = 'sk-proj-dubflow-9k2m7x4q';
+          state.aiModel = 'gpt-4o-mini';
+          state.aiKeyVisible = false;
+          state.aiKeyError = '401: khoá không hợp lệ. Kiểm tra lại khoá trong trang của nhà cung cấp.';
+          setHidden(aiFeedbackEl, true);
+          aiFeedbackEl.textContent = '';
+        } else if (preset === 'C5') {
+          state.cacheUsedGb = 2.1;
+          state.cacheVoiceGb = 1.6;
+          state.cacheBgGb = 0.4;
+          state.cacheSubGb = 0.1;
+          state.cacheLimitGb = 5;
+        } else if (preset === 'C6') {
+          state.installPlatform = 'mac';
+        }
+
+        renderActiveView();
+
+        if (syncUrl) {
+          safeUpdateHash(state.preset, state.resolvedTheme);
+        }
+      }
+
+      /* Parse URL hash (#C1-light .. #C6-dark) */
+      function parseAndApplyHash() {
+        var raw = (window.location.hash || '').replace(/^#/, '').trim();
+        if (!raw) {
+          applyTheme('light', false);
+          selectPreset('C1', false);
+          return;
+        }
+
+        var match = raw.match(/^(C[1-6])(?:-(light|dark))?$/i);
+        if (match) {
+          var preset = match[1].toUpperCase();
+          var theme = match[2] ? match[2].toLowerCase() : 'light';
+          applyTheme(theme, false);
+          selectPreset(preset, false);
+          return;
+        }
+
+        applyTheme('light', false);
+        selectPreset('C1', false);
+      }
+
+      /* Copy helper with offline fallback */
+      function copyTextToClipboard(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          return navigator.clipboard.writeText(text).catch(function () {
+            fallbackCopy(text);
+          });
+        }
+        fallbackCopy(text);
+        return Promise.resolve();
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.pointerEvents = 'none';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function bindCopyButtons() {
+        var copyButtons = document.querySelectorAll('[data-copy-target]');
+        copyButtons.forEach(function (btn) {
+          var timerId = null;
+          btn.addEventListener('click', function () {
+            var targetId = btn.getAttribute('data-copy-target');
+            var codeEl = targetId ? document.getElementById(targetId) : null;
+            if (!codeEl) return;
+
+            var text = (codeEl.textContent || '').trim();
+            copyTextToClipboard(text).then(function () {
+              if (timerId) {
+                window.clearTimeout(timerId);
+              }
+              btn.classList.add('is-copied');
+              btn.innerHTML = CHECK_ICON_SVG + '<span>Đã sao chép</span>';
+
+              timerId = window.setTimeout(function () {
+                btn.classList.remove('is-copied');
+                btn.innerHTML = COPY_ICON_SVG + '<span>Sao chép</span>';
+                timerId = null;
+              }, 2000);
+            });
+          });
+        });
+      }
+
+      /* Event bindings */
+      navButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var nav = btn.getAttribute('data-nav');
+          if (nav === 'server') {
+            selectPreset('C1', true);
+          } else if (nav === 'ai') {
+            selectPreset('C3', true);
+          } else if (nav === 'cache') {
+            selectPreset('C5', true);
+          } else if (nav === 'install') {
+            selectPreset('C6', true);
+          }
+        });
+      });
+
+      themeSegButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var choice = btn.getAttribute('data-theme-choice');
+          if (choice) {
+            applyTheme(choice, true);
+          }
+        });
+      });
+
+      previewStateButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetPreset = btn.getAttribute('data-preview-state');
+          if (targetPreset) {
+            selectPreset(targetPreset, true);
+          }
+        });
+      });
+
+      previewThemeButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetTheme = btn.getAttribute('data-preview-theme');
+          if (targetTheme) {
+            applyTheme(targetTheme, true);
+          }
+        });
+      });
+
+      /* Server C1 & C2 interactions */
+      function syncServerInputs(host, port) {
+        state.serverHost = host;
+        state.serverPort = port;
+        var addr = (host || '127.0.0.1') + ':' + (port || '8765');
+        c1StatusAddrEl.textContent = addr;
+        c2OfflineAddrEl.textContent = addr;
+      }
+
+      inputServerHostEl.addEventListener('input', function () {
+        syncServerInputs(inputServerHostEl.value.trim(), state.serverPort);
+      });
+
+      inputServerPortEl.addEventListener('input', function () {
+        syncServerInputs(state.serverHost, inputServerPortEl.value.trim());
+      });
+
+      inputC2HostEl.addEventListener('input', function () {
+        syncServerInputs(inputC2HostEl.value.trim(), state.serverPort);
+      });
+
+      inputC2PortEl.addEventListener('input', function () {
+        syncServerInputs(state.serverHost, inputC2PortEl.value.trim());
+      });
+
+      switchBgAudioEl.addEventListener('click', function () {
+        state.bgAudioEnabled = !state.bgAudioEnabled;
+        renderServerSection();
+      });
+
+      btnC1RecheckEl.addEventListener('click', function () {
+        if (state.serverChecking) return;
+        state.serverChecking = true;
+        btnC1RecheckEl.disabled = true;
+        btnC1RecheckEl.textContent = 'Đang kiểm tra…';
+        c1FeedbackEl.textContent = 'Đang gửi tín hiệu tới ' + state.serverHost + ':' + state.serverPort + '…';
+        c1FeedbackEl.className = 'feedback-inline';
+        renderServerSection();
+
+        window.setTimeout(function () {
+          state.serverChecking = false;
+          btnC1RecheckEl.disabled = false;
+          btnC1RecheckEl.textContent = 'Kiểm tra lại';
+
+          var hostOk = state.serverHost === '127.0.0.1' || state.serverHost === 'localhost';
+          var portOk = state.serverPort === '8765';
+          if (hostOk && portOk) {
+            c1FeedbackEl.textContent = 'Đã nối · phản hồi 14 ms.';
+            c1FeedbackEl.className = 'feedback-inline is-primary';
+            if (c1LastCheckedEl) {
+              var now = new Date();
+              var hh = String(now.getHours()).padStart(2, '0');
+              var mm = String(now.getMinutes()).padStart(2, '0');
+              c1LastCheckedEl.textContent = 'Kiểm tra lúc ' + hh + ':' + mm;
+            }
+            renderServerSection();
+          } else {
+            state.preset = 'C2';
+            renderActiveView();
+            safeUpdateHash('C2', state.resolvedTheme);
+          }
+        }, 420);
+      });
+
+      btnC2RecheckEl.addEventListener('click', function () {
+        if (state.serverChecking) return;
+        state.serverChecking = true;
+        btnC2RecheckEl.disabled = true;
+        btnC2RecheckEl.textContent = 'Đang kiểm tra…';
+        c2FeedbackEl.textContent = 'Đang thử nối lại…';
+        c2FeedbackEl.className = 'feedback-inline';
+        renderServerSection();
+
+        window.setTimeout(function () {
+          state.serverChecking = false;
+          btnC2RecheckEl.disabled = false;
+          btnC2RecheckEl.textContent = 'Kiểm tra lại';
+          c2FeedbackEl.textContent = 'Chưa thấy phản hồi từ ' + (state.serverHost || '127.0.0.1') + ':' + (state.serverPort || '8765') + '.';
+          c2FeedbackEl.className = 'feedback-inline is-error';
+          renderServerSection();
+        }, 420);
+      });
+
+      var linkGotoInstallEl = document.getElementById('link-goto-install');
+      if (linkGotoInstallEl) {
+        linkGotoInstallEl.addEventListener('click', function () {
+          selectPreset('C6', true);
+        });
+      }
+
+      /* AI C3 & C4 interactions */
+      inputAiUrlEl.addEventListener('input', function () {
+        state.aiUrl = inputAiUrlEl.value;
+      });
+
+      inputAiKeyEl.addEventListener('input', function () {
+        state.aiKey = inputAiKeyEl.value;
+        if (state.aiKeyError) {
+          state.aiKeyError = '';
+          renderAiSection();
+        }
+      });
+
+      inputAiModelEl.addEventListener('input', function () {
+        state.aiModel = inputAiModelEl.value;
+      });
+
+      btnToggleAiKeyEl.addEventListener('click', function () {
+        state.aiKeyVisible = !state.aiKeyVisible;
+        renderAiSection();
+      });
+
+      btnAiCheckEl.addEventListener('click', function () {
+        var url = inputAiUrlEl.value.trim();
+        var key = inputAiKeyEl.value.trim();
+        var model = inputAiModelEl.value.trim();
+
+        state.aiUrl = url;
+        state.aiKey = key;
+        state.aiModel = model;
+
+        if (!key) {
+          state.aiKeyError = 'Nhập khoá API trước khi kiểm tra kết nối.';
+          setHidden(aiFeedbackEl, true);
+          renderAiSection();
+          inputAiKeyEl.focus();
+          return;
+        }
+
+        btnAiCheckEl.disabled = true;
+        btnAiCheckEl.textContent = 'Đang kiểm tra…';
+        state.aiKeyError = '';
+        renderAiSection();
+        setHidden(aiFeedbackEl, false);
+        aiFeedbackEl.className = 'feedback-inline';
+        aiFeedbackEl.textContent = 'Đang xác thực với điểm cuối API…';
+
+        window.setTimeout(function () {
+          btnAiCheckEl.disabled = false;
+          btnAiCheckEl.textContent = 'Kiểm tra';
+
+          if (key === 'sk-proj-dubflow-9k2m7x4q' || key.length < 10) {
+            state.aiKeyError = '401: khoá không hợp lệ. Kiểm tra lại khoá trong trang của nhà cung cấp.';
+            setHidden(aiFeedbackEl, true);
+            state.preset = 'C4';
+            renderActiveView();
+            safeUpdateHash('C4', state.resolvedTheme);
+          } else {
+            state.aiKeyError = '';
+            setHidden(aiFeedbackEl, false);
+            aiFeedbackEl.className = 'feedback-inline is-primary';
+            aiFeedbackEl.textContent = 'Kết nối hợp lệ · đã sẵn sàng dịch bằng ' + (model || 'gpt-4o-mini') + '.';
+            renderAiSection();
+          }
+        }, 420);
+      });
+
+      /* Cache C5 interactions */
+      inputCacheLimitEl.addEventListener('input', function () {
+        var val = parseInt(inputCacheLimitEl.value, 10);
+        if (!isNaN(val) && val >= 1 && val <= 100) {
+          state.cacheLimitGb = val;
+          renderCacheSection();
+        }
+      });
+
+      inputCacheLimitEl.addEventListener('blur', function () {
+        var val = parseInt(inputCacheLimitEl.value, 10);
+        if (isNaN(val) || val < 1) val = 1;
+        if (val > 100) val = 100;
+        state.cacheLimitGb = val;
+        renderCacheSection();
+      });
+
+      btnClearCacheEl.addEventListener('click', function () {
+        if (state.cacheUsedGb <= 0.001) return;
+        dialogClearDescEl.textContent =
+          'Thao tác này sẽ xoá toàn bộ ' + formatViDecimal(state.cacheUsedGb) +
+          ' GB giọng đã sinh, âm nền và bản dịch lưu tạm. Cài đặt và model giọng vẫn được giữ nguyên.';
+        if (typeof dialogClearCacheEl.showModal === 'function') {
+          dialogClearCacheEl.showModal();
+          btnCancelClearEl.focus();
+        } else {
+          state.cacheUsedGb = 0;
+          state.cacheVoiceGb = 0;
+          state.cacheBgGb = 0;
+          state.cacheSubGb = 0;
+          renderCacheSection();
+        }
+      });
+
+      btnCancelClearEl.addEventListener('click', function () {
+        dialogClearCacheEl.close();
+        btnClearCacheEl.focus();
+      });
+
+      btnConfirmClearEl.addEventListener('click', function () {
+        state.cacheUsedGb = 0;
+        state.cacheVoiceGb = 0;
+        state.cacheBgGb = 0;
+        state.cacheSubGb = 0;
+        dialogClearCacheEl.close();
+        renderCacheSection();
+        inputCacheLimitEl.focus();
+      });
+
+      dialogClearCacheEl.addEventListener('cancel', function () {
+        btnClearCacheEl.focus();
+      });
+
+      /* Install C6 tab interactions */
+      installTabButtons.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var platform = tab.getAttribute('data-platform');
+          if (platform && INSTALL_COMMANDS[platform]) {
+            state.installPlatform = platform;
+            renderInstallSection();
+          }
+        });
+      });
+
+      /* System theme change listener */
+      try {
+        if (window.matchMedia) {
+          var mq = window.matchMedia('(prefers-color-scheme: dark)');
+          if (typeof mq.addEventListener === 'function') {
+            mq.addEventListener('change', function () {
+              if (state.themeMode === 'system') {
+                applyTheme('system', false);
+              }
+            });
+          }
+        }
+      } catch (e) {}
+
+      window.addEventListener('hashchange', parseAndApplyHash);
+
+      bindCopyButtons();
+      parseAndApplyHash();
+    })();
+  </script>
+</body>
+</html>

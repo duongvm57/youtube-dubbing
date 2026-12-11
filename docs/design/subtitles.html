@@ -1,0 +1,2797 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DubFlow — Kiểu phụ đề</title>
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('capture') === '1') {
+          document.documentElement.classList.add('is-capture');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    /* OD-LAYOUT-PRIMITIVES v1 — structure only: display, flex/grid, overflow, wrapping, ratio, geometry.
+       Put this @layer first; product CSS outside the layer wins ordinary layout rules.
+       Native hidden and closed-dialog states take precedence over component display rules. */
+    @layer od-layout {
+      [hidden]:not([hidden="until-found" i]) { display: none !important; }
+      dialog:not([open]) { display: none !important; }
+
+      :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+
+      /* containers */
+      .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+      .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+      .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+      .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+      .od-fill    { flex: 1 1 0; min-width: 0; }
+      .od-fixed   { flex: none; }
+      .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+
+      /* stacked information: each piece is its own line — never sibling inline spans */
+      .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+      :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+      .od-tile { display: grid; grid-template-rows: auto 1fr; }
+      :where(.od-tile) > :where(*) { display: block; }
+
+      .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+      .od-media-cover { object-fit: cover; }
+
+      /* functional inline SVG icons opt into bounded geometry; content SVGs keep their own */
+      .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+
+      /* data text only — authored copy is rewritten to its budget instead */
+      .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+      .od-clamp-2 { -webkit-line-clamp: 2; }
+      .od-clamp-3 { -webkit-line-clamp: 3; }
+      .od-lines-2 { min-height: calc(2 * 1.4em); }
+      .od-nowrap  { white-space: nowrap; }
+      .od-keep    { word-break: keep-all; overflow-wrap: anywhere; }
+
+      /* screen skeleton (optional): bars take their own space, the middle scrolls */
+      .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+      .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+
+      .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+                 padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+      .od-rail::-webkit-scrollbar { display: none; }
+      :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+      :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+
+      .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+      .od-touch  { min-width: 44px; min-height: 44px; }
+    }
+    :root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+    /* /OD-LAYOUT-PRIMITIVES v1 */
+
+    :root {
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+
+      --bg: #F4F6FA;
+      --surface: #FFFFFF;
+      --surface-2: #ECF0F6;
+      --border: #D8DEE8;
+      --text: #141A24;
+      --text-muted: #5A6578;
+      --primary: #2457D6;
+      --primary-hover: #1B46B4;
+      --primary-soft: #E6EEFE;
+      --on-primary: #FFFFFF;
+      --wait: #A85F00;
+      --error: #C2352B;
+      --focus: #2457D6;
+      --shadow-float: 0 4px 16px rgba(15, 19, 26, 0.16);
+      --stage-bg: #E5EAF2;
+
+      --player-card-bg: rgba(20, 24, 32, 0.88);
+      --player-card-title: #FFFFFF;
+      --player-card-detail: #C9D1DE;
+      --player-card-accent: #7FA8FF;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-pill: 999px;
+
+      --t-fast: 150ms ease-out;
+      --t-base: 180ms ease-out;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0F131A;
+      --surface: #171C25;
+      --surface-2: #1F2531;
+      --border: #2B3341;
+      --text: #E7EBF2;
+      --text-muted: #9AA5B8;
+      --primary: #6B9BFF;
+      --primary-hover: #8DB2FF;
+      --primary-soft: #1C2B4D;
+      --on-primary: #0B1020;
+      --wait: #F2B544;
+      --error: #FF8A80;
+      --focus: #8DB2FF;
+      --shadow-float: 0 4px 16px rgba(0, 0, 0, 0.5);
+      --stage-bg: #090C11;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text);
+      background: var(--stage-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+
+    p {
+      text-wrap: pretty;
+    }
+
+    /* ======================================================================
+       PREVIEW STAGE & EXTERNAL PICKER (outside screen frame; hidden on ?capture=1)
+       ====================================================================== */
+    .stage {
+      min-height: 100vh;
+      padding: 20px 24px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .preview-bar {
+      width: 1280px;
+      max-width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .preview-bar-label {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-wrap: pretty;
+    }
+
+    .preview-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preview-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+    }
+
+    .preview-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .preview-btn[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .frame-host {
+      display: flex;
+      justify-content: center;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Capture mode: ONLY the active screen frame at real size at (0,0) */
+    html.is-capture,
+    html.is-capture body {
+      margin: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+      overflow: hidden !important;
+      width: auto !important;
+      height: auto !important;
+    }
+
+    html.is-capture .stage {
+      min-height: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      gap: 0 !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+    }
+
+    html.is-capture .preview-bar {
+      display: none !important;
+    }
+
+    html.is-capture .frame-host {
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: visible !important;
+      display: block !important;
+    }
+
+    html.is-capture .screen-frame {
+      position: fixed;
+      top: 0;
+      left: 0;
+      margin: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+
+    /* ======================================================================
+       PART 1 — STYLE PANEL (1280 × 800)
+       ====================================================================== */
+    .panel-frame {
+      width: 1280px;
+      height: 800px;
+      flex: none;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-float);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Top bar: 56px */
+    .shell-topbar {
+      height: 56px;
+      flex: none;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      display: block;
+      width: 28px;
+      height: 28px;
+      flex: none;
+    }
+
+    .brand-name {
+      font-size: 20px;
+      line-height: 28px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .brand-version {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    /* Segmented theme switch (matches settings.html: Sáng / Tối / Theo hệ thống) */
+    .theme-segmented {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      gap: 2px;
+    }
+
+    .theme-seg-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .theme-seg-btn:hover {
+        color: var(--text);
+      }
+    }
+
+    .theme-seg-btn[aria-checked="true"] {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .theme-seg-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Segmented control (shared for mode tabs, line order) */
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .segmented-btn {
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+    }
+
+    .segmented-btn:hover {
+      color: var(--text);
+    }
+
+    .segmented-btn[aria-selected="true"],
+    .segmented-btn[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--primary);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+
+    [data-theme="dark"] .segmented-btn[aria-selected="true"],
+    [data-theme="dark"] .segmented-btn[aria-pressed="true"] {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: rgba(107, 155, 255, 0.35);
+    }
+
+    .segmented--full {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+    }
+
+    .segmented--tabs {
+      display: inline-grid;
+      grid-template-columns: repeat(2, minmax(140px, 1fr));
+    }
+
+    .segmented--tabs .segmented-btn {
+      height: 34px;
+      font-size: 14px;
+      line-height: 20px;
+      padding: 0 16px;
+    }
+
+    /* Shell body: sidebar 220px + scrollable content */
+    .shell-body {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+    }
+
+    .shell-sidebar {
+      width: 220px;
+      flex: none;
+      background: var(--surface-2);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 10px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 400;
+      text-align: left;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color var(--t-fast), color var(--t-fast);
+    }
+
+    .nav-item .od-icon {
+      color: var(--text-muted);
+      transition: color var(--t-fast);
+    }
+
+    .nav-item:hover:not([aria-current="page"]) {
+      background: rgba(20, 26, 36, 0.045);
+      color: var(--text);
+    }
+
+    [data-theme="dark"] .nav-item:hover:not([aria-current="page"]) {
+      background: rgba(231, 235, 242, 0.06);
+      color: var(--text);
+    }
+
+    .nav-item[aria-current="page"] {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .nav-item[aria-current="page"] .od-icon {
+      color: var(--primary);
+    }
+
+    /* Scrollable content pane */
+    .shell-main {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--bg);
+      scroll-behavior: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .content-column {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 24px;
+      font-weight: 600;
+      color: var(--text);
+      text-wrap: balance;
+    }
+
+    /* Sticky live preview dock — full content-column width with opaque page background */
+    .preview-dock {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      margin: 0 -32px -16px;
+      padding: 0 32px 16px;
+      overflow: hidden;
+      transition: padding var(--t-base);
+    }
+
+    .preview-dock.is-compact {
+      padding: 10px 32px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .preview-dock.is-instant,
+    .preview-dock.is-instant .preview-viewport {
+      transition: none !important;
+    }
+
+    .preview-viewport {
+      width: 100%;
+      max-width: 100%;
+      aspect-ratio: 16 / 9;
+      margin: 0 auto;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+      background: #141A24;
+      background-clip: padding-box;
+      transition: width var(--t-base);
+    }
+
+    .preview-dock.is-compact .preview-viewport {
+      width: min(384px, 100%);
+    }
+
+    .scene-slot {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .preview-scene-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .preview-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 3;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--player-card-bg);
+      color: var(--player-card-title);
+      font-size: 11px;
+      line-height: 16px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      pointer-events: none;
+    }
+
+    /* Settings cards */
+    .settings-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 24px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 600;
+      color: var(--text);
+      text-wrap: balance;
+    }
+
+    .fields-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 20px;
+      transition: opacity var(--t-fast);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field-group.is-disabled {
+      opacity: 0.48;
+      pointer-events: none;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-wrap: pretty;
+    }
+
+    .field-value {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Inputs & selects */
+    .select-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .control-select {
+      width: 100%;
+      height: 36px;
+      padding: 0 32px 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 20px;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      transition: border-color var(--t-fast), background-color var(--t-fast);
+    }
+
+    .control-select:hover:not(:disabled) {
+      border-color: var(--primary);
+    }
+
+    .control-select:disabled {
+      cursor: not-allowed;
+      background: var(--surface-2);
+    }
+
+    .select-chevron {
+      position: absolute;
+      right: 10px;
+      pointer-events: none;
+      color: var(--text-muted);
+      --od-icon-size: 14px;
+    }
+
+    .number-box {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      overflow: hidden;
+      transition: border-color var(--t-fast);
+    }
+
+    .number-box:hover {
+      border-color: var(--primary);
+    }
+
+    .number-box:focus-within {
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+      border-color: var(--focus);
+    }
+
+    .control-number {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 100%;
+      padding: 0 10px 0 12px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      line-height: 20px;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .number-unit {
+      flex: none;
+      height: 100%;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-2);
+      border-left: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Range sliders (24px hit area, 6px visual track) */
+    .slider-wrap {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .control-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 24px;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .control-range::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(
+        to right,
+        var(--primary) 0%,
+        var(--primary) var(--range-pct, 0%),
+        var(--surface-2) var(--range-pct, 0%),
+        var(--surface-2) 100%
+      );
+    }
+
+    .control-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      margin-top: -5px;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 1px var(--primary);
+      cursor: pointer;
+      transition: transform var(--t-fast), background-color var(--t-fast);
+    }
+
+    .control-range::-webkit-slider-thumb:hover {
+      background: var(--primary-hover);
+      transform: scale(1.08);
+    }
+
+    .control-range::-moz-range-track {
+      width: 100%;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(
+        to right,
+        var(--primary) 0%,
+        var(--primary) var(--range-pct, 0%),
+        var(--surface-2) var(--range-pct, 0%),
+        var(--surface-2) 100%
+      );
+    }
+
+    .control-range::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 1px var(--primary);
+      cursor: pointer;
+      transition: transform var(--t-fast), background-color var(--t-fast);
+    }
+
+    .control-range:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Colour swatches + custom input */
+    .swatch-row {
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .swatch-btn {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-clip: padding-box;
+      position: relative;
+      flex: none;
+      transition: transform var(--t-fast), box-shadow var(--t-fast), border-color var(--t-fast);
+    }
+
+    [data-theme="dark"] .swatch-btn {
+      border: 1px solid var(--border);
+      box-shadow: inset 0 0 0 1px rgba(231, 235, 242, 0.18);
+    }
+
+    .swatch-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .swatch-btn[aria-pressed="true"] {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary);
+    }
+
+    [data-theme="dark"] .swatch-btn[aria-pressed="true"] {
+      border-color: var(--primary);
+      box-shadow: inset 0 0 0 1px rgba(231, 235, 242, 0.18), 0 0 0 2px var(--surface), 0 0 0 4px var(--primary);
+    }
+
+    .color-custom-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 8px 0 6px;
+      gap: 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: border-color var(--t-fast);
+    }
+
+    .color-custom-wrap:hover {
+      border-color: var(--primary);
+    }
+
+    .color-custom-wrap:focus-within {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .color-native {
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    [data-theme="dark"] .color-native {
+      border: 1px solid var(--border);
+      box-shadow: inset 0 0 0 1px rgba(231, 235, 242, 0.18);
+    }
+
+    .color-native::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    .color-native::-webkit-color-swatch {
+      border: none;
+      border-radius: 2px;
+    }
+
+    .color-hex {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 16px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      text-transform: uppercase;
+    }
+
+    /* Toggle switch */
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 500;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .switch-btn {
+      width: 38px;
+      height: 22px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      background: var(--surface-2);
+      display: inline-flex;
+      align-items: center;
+      transition: background-color var(--t-fast), border-color var(--t-fast);
+      flex: none;
+    }
+
+    .switch-btn[aria-checked="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .switch-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid rgba(15, 19, 26, 0.14);
+      transform: translateX(0);
+      transition: transform var(--t-fast);
+    }
+
+    .switch-btn[aria-checked="true"] .switch-thumb {
+      background: var(--on-primary);
+      border-color: transparent;
+      transform: translateX(16px);
+    }
+
+    /* Panel footer reset action */
+    .panel-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      margin-top: -12px;
+    }
+
+    .text-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--primary);
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 500;
+      padding: 5px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color var(--t-fast), color var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .text-btn:hover {
+        background: var(--primary-soft);
+        color: var(--primary-hover);
+      }
+    }
+
+    /* Restrained inline notice when clicking other sidebar items */
+    .shell-toast {
+      position: absolute;
+      right: 24px;
+      bottom: 20px;
+      z-index: 20;
+      max-width: 340px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-float);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 18px;
+      text-wrap: pretty;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .shell-toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      flex: none;
+    }
+
+    /* ======================================================================
+       SHARED SUBTITLE OVERLAY ENGINE (Panel Preview & 1280×720 Video Player)
+       ====================================================================== */
+    .subtitle-stage {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      container-type: inline-size;
+    }
+
+    .subtitle-anchor {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 88%;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      transition: top var(--t-fast), bottom var(--t-fast);
+    }
+
+    .subtitle-anchor[data-pos="bottom"] {
+      bottom: var(--sub-edge, 10%);
+      top: auto;
+    }
+
+    .subtitle-anchor[data-pos="top"] {
+      top: var(--sub-edge, 10%);
+      bottom: auto;
+    }
+
+    .subtitle-anchor[data-pos="middle"] {
+      top: 50%;
+      bottom: auto;
+      transform: translate(-50%, -50%);
+    }
+
+    .subtitle-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.32cqi;
+      max-width: 100%;
+      padding: 0.85cqi 1.5cqi;
+      border-radius: 0.7cqi;
+      background-color: var(--sub-bg, rgba(0, 0, 0, 0.75));
+      text-align: center;
+      transition: background-color var(--t-fast);
+    }
+
+    .subtitle-line {
+      display: block;
+      margin: 0;
+      line-height: 1.35;
+      max-width: 100%;
+      overflow-wrap: break-word;
+    }
+
+    /* Edge treatments: crisp, broadcast-ready */
+    .subtitle-line[data-edge="none"] {
+      text-shadow: none;
+    }
+
+    .subtitle-line[data-edge="shadow"] {
+      text-shadow:
+        0 0.08em 0.16em rgba(0, 0, 0, 0.92),
+        0 0.03em 0.06em rgba(0, 0, 0, 0.96);
+    }
+
+    .subtitle-line[data-edge="outline"] {
+      text-shadow:
+        -0.06em -0.06em 0 #000000,
+         0.06em -0.06em 0 #000000,
+        -0.06em  0.06em 0 #000000,
+         0.06em  0.06em 0 #000000,
+         0em    -0.075em 0 #000000,
+         0em     0.075em 0 #000000,
+        -0.075em 0em     0 #000000,
+         0.075em 0em     0 #000000,
+         0em     0.09em  0.14em rgba(0, 0, 0, 0.78);
+    }
+
+    .subtitle-line[data-edge="raised"] {
+      text-shadow:
+        0 0.04em 0 rgba(0, 0, 0, 0.92),
+        0 0.08em 0 rgba(0, 0, 0, 0.78),
+        0 0.12em 0.14em rgba(0, 0, 0, 0.68);
+    }
+
+    .subtitle-line[data-edge="depressed"] {
+      text-shadow:
+        0 -0.045em 0 rgba(0, 0, 0, 0.88),
+        0  0.045em 0.04em rgba(255, 255, 255, 0.34);
+    }
+
+    /* ======================================================================
+       PART 2 — VIDEO PLAYER OVERLAY (1280 × 720)
+       ====================================================================== */
+    .player-frame {
+      width: 1280px;
+      height: 720px;
+      flex: none;
+      position: relative;
+      overflow: hidden;
+      background: #0C1017;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-float);
+      user-select: none;
+    }
+
+    .player-scene-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Ensure player bottom subtitles always sit cleanly above the 64px controls bar */
+    .player-frame .subtitle-anchor[data-pos="bottom"] {
+      bottom: max(76px, var(--sub-edge, 10%));
+    }
+
+    .player-frame .subtitle-anchor[data-pos="top"] {
+      top: max(28px, var(--sub-edge, 10%));
+    }
+
+    /* Bottom player controls overlay */
+    .player-chrome-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 4;
+      padding: 28px 20px 12px;
+      background: linear-gradient(
+        to top,
+        rgba(10, 14, 22, 0.92) 0%,
+        rgba(10, 14, 22, 0.56) 62%,
+        rgba(10, 14, 22, 0) 100%
+      );
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .player-scrubber {
+      position: relative;
+      height: 14px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .player-track {
+      position: relative;
+      width: 100%;
+      height: 4px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.22);
+      overflow: visible;
+      transition: height var(--t-fast);
+    }
+
+    .player-scrubber:hover .player-track {
+      height: 6px;
+    }
+
+    .player-buffered {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 58%;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .player-played {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 34%;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .player-thumb {
+      position: absolute;
+      top: 50%;
+      left: 34%;
+      width: 12px;
+      height: 12px;
+      border-radius: var(--radius-pill);
+      background: #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .player-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 36px;
+    }
+
+    .player-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .player-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: background-color var(--t-fast);
+    }
+
+    .player-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .player-btn:focus-visible {
+      outline: 2px solid #8DB2FF;
+      outline-offset: 2px;
+    }
+
+    .player-btn .od-icon {
+      --od-icon-size: 20px;
+    }
+
+    .player-volume-bar {
+      width: 60px;
+      height: 4px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.25);
+      overflow: hidden;
+      margin-right: 10px;
+    }
+
+    .player-volume-fill {
+      width: 72%;
+      height: 100%;
+      background: #FFFFFF;
+      border-radius: var(--radius-pill);
+      transition: width var(--t-fast);
+    }
+
+    .player-time {
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 500;
+      color: #E7EBF2;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+
+    .player-time-sep,
+    .player-time-total {
+      color: #9AA5B8;
+    }
+
+    /* Monochrome white DubFlow button with 3px cobalt blue active underline */
+    .player-dubflow-btn {
+      width: 40px;
+      height: 36px;
+    }
+
+    .player-dubflow-logo {
+      display: block;
+      width: 22px;
+      height: 22px;
+    }
+
+    .player-dubflow-underline {
+      position: absolute;
+      left: 7px;
+      right: 7px;
+      bottom: 2px;
+      height: 3px;
+      border-radius: 2px;
+      background: #6B9BFF;
+      opacity: 1;
+      transition: opacity var(--t-fast);
+    }
+
+    .player-dubflow-btn[aria-pressed="false"] .player-dubflow-underline {
+      opacity: 0;
+    }
+
+    .player-dubflow-btn[aria-pressed="false"] .player-dubflow-logo {
+      opacity: 0.65;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage" data-theme="light">
+    <!-- External Preview Switcher — sits OUTSIDE the screen frame; hidden on ?capture=1 -->
+    <aside class="preview-bar" aria-label="Công cụ xem trước, không thuộc thiết kế">
+      <span class="preview-bar-label">Công cụ xem trước, không thuộc thiết kế</span>
+      <div class="preview-controls" role="group" aria-label="Chọn trạng thái xem trước">
+        <button type="button" class="preview-btn" data-preset="S1-light" aria-pressed="true">S1 · Sáng</button>
+        <button type="button" class="preview-btn" data-preset="S1-dark" aria-pressed="false">S1 · Tối</button>
+        <button type="button" class="preview-btn" data-preset="S1b-light" aria-pressed="false">S1b · Cuộn · Sáng</button>
+        <button type="button" class="preview-btn" data-preset="S1b-dark" aria-pressed="false">S1b · Cuộn · Tối</button>
+        <button type="button" class="preview-btn" data-preset="S2-light" aria-pressed="false">S2 · Song ngữ · Sáng</button>
+        <button type="button" class="preview-btn" data-preset="S2-dark" aria-pressed="false">S2 · Song ngữ · Tối</button>
+        <button type="button" class="preview-btn" data-preset="S2b-light" aria-pressed="false">S2b · Song ngữ cuộn · Sáng</button>
+        <button type="button" class="preview-btn" data-preset="S2b-dark" aria-pressed="false">S2b · Song ngữ cuộn · Tối</button>
+        <button type="button" class="preview-btn" data-preset="S3" aria-pressed="false">S3 · Trình phát song ngữ</button>
+        <button type="button" class="preview-btn" data-preset="S4" aria-pressed="false">S4 · Trình phát dịch</button>
+        <button type="button" class="preview-btn" data-preset="S5" aria-pressed="false">S5 · Trên 130% Viền</button>
+      </div>
+    </aside>
+
+    <div class="frame-host">
+      <!-- ====================================================================
+           PART 1: DUBFLOW STYLE PANEL (1280 × 800, light + dark)
+           ==================================================================== -->
+      <div class="screen-frame panel-frame" id="panel-frame" data-theme="light" role="application" aria-label="Cài đặt DubFlow — Kiểu phụ đề">
+        <!-- Top Bar (56px) -->
+        <header class="shell-topbar">
+          <div class="brand-lockup">
+            <svg class="brand-logo" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+              <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--primary)"></rect>
+              <rect x="6" y="8.5" width="10" height="3" rx="1.5" fill="var(--on-primary)" opacity="0.48"></rect>
+              <circle cx="7.5" cy="17.5" r="1.75" fill="var(--on-primary)"></circle>
+              <rect x="11.5" y="16" width="10.5" height="3" rx="1.5" fill="var(--on-primary)"></rect>
+            </svg>
+            <span class="brand-name">DubFlow</span>
+            <span class="brand-version tabular">0.1.0</span>
+          </div>
+
+          <div class="theme-segmented" role="radiogroup" aria-label="Chế độ giao diện">
+            <button type="button" class="theme-seg-btn" role="radio" data-theme-choice="light" aria-checked="true">
+              <svg class="od-icon" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="8" cy="8" r="3"></circle>
+                <path d="M8 1.75V3M8 13v1.25M1.75 8H3M13 8h1.25M3.58 3.58l.88.88M11.54 11.54l.88.88M12.42 3.58l-.88.88M4.46 11.54l-.88.88"></path>
+              </svg>
+              <span>Sáng</span>
+            </button>
+            <button type="button" class="theme-seg-btn" role="radio" data-theme-choice="dark" aria-checked="false">
+              <svg class="od-icon" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M13.25 9.9A5.5 5.5 0 0 1 6.1 2.75a5.5 5.5 0 1 0 7.15 7.15Z"></path>
+              </svg>
+              <span>Tối</span>
+            </button>
+            <button type="button" class="theme-seg-btn" role="radio" data-theme-choice="system" aria-checked="false">
+              <svg class="od-icon" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2.75" width="12" height="8.5" rx="1.5"></rect>
+                <path d="M5.5 13.25h5M8 11.25v2"></path>
+              </svg>
+              <span>Theo hệ thống</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Body: Sidebar 220px + Content Column -->
+        <div class="shell-body">
+          <nav class="shell-sidebar" aria-label="Danh mục cài đặt">
+            <button type="button" class="nav-item" data-nav="server">
+              <svg class="od-icon" style="--od-icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2.5" width="12" height="4.5" rx="1.25"></rect>
+                <rect x="2" y="9" width="12" height="4.5" rx="1.25"></rect>
+                <circle cx="4.75" cy="4.75" r="0.6" fill="currentColor"></circle>
+                <circle cx="4.75" cy="11.25" r="0.6" fill="currentColor"></circle>
+              </svg>
+              <span>Kết nối server</span>
+            </button>
+
+            <button type="button" class="nav-item" data-nav="subtitles" aria-current="page">
+              <svg class="od-icon" style="--od-icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="1.75" y="3" width="12.5" height="10" rx="1.75"></rect>
+                <path d="M4.5 8.75h4M10.5 8.75h1M4.5 10.75h2.25M8.75 10.75h2.75"></path>
+              </svg>
+              <span>Kiểu phụ đề</span>
+            </button>
+
+            <button type="button" class="nav-item" data-nav="ai">
+              <svg class="od-icon" style="--od-icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 4.25h6.5M5.75 2.5v1.75M7.5 4.25c-.55 2.55-2.1 4.45-4.5 5.4"></path>
+                <path d="M4.25 6.4c.75 1.15 1.85 2.2 3.25 2.95"></path>
+                <path d="M8.75 13.25l2.25-5.75 2.25 5.75M9.55 11.35h2.9"></path>
+              </svg>
+              <span>Dịch bằng AI · nâng cao</span>
+            </button>
+
+            <button type="button" class="nav-item" data-nav="cache">
+              <svg class="od-icon" style="--od-icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <ellipse cx="8" cy="4" rx="5.25" ry="1.85"></ellipse>
+                <path d="M2.75 4v8c0 1.02 2.35 1.85 5.25 1.85s5.25-.83 5.25-1.85V4"></path>
+                <path d="M2.75 8c0 1.02 2.35 1.85 5.25 1.85s5.25-.83 5.25-1.85"></path>
+              </svg>
+              <span>Bộ nhớ đệm</span>
+            </button>
+
+            <button type="button" class="nav-item" data-nav="setup">
+              <svg class="od-icon" style="--od-icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 2.5v7.25M5.25 7.25L8 10l2.75-2.75"></path>
+                <path d="M2.75 11.25v1.25a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1v-1.25"></path>
+              </svg>
+              <span>Cài đặt và gỡ</span>
+            </button>
+          </nav>
+
+          <main class="shell-main" id="panel-scroll">
+            <div class="content-column">
+              <!-- Page Title & Mode Tabs -->
+              <div class="page-header">
+                <h1 class="page-title">Kiểu phụ đề</h1>
+                <div class="segmented segmented--tabs" role="tablist" aria-label="Chế độ hiển thị phụ đề">
+                  <button type="button" class="segmented-btn" role="tab" id="tab-translated" data-mode="translated" aria-selected="true">Chỉ bản dịch</button>
+                  <button type="button" class="segmented-btn" role="tab" id="tab-bilingual" data-mode="bilingual" aria-selected="false">Song ngữ</button>
+                </div>
+              </div>
+
+              <!-- Sticky 16:9 Live Preview -->
+              <div class="preview-dock" id="preview-dock">
+                <div class="preview-viewport" id="panel-preview" aria-label="Khung xem trước phụ đề trực tiếp">
+                  <span class="preview-tag">Xem trước</span>
+                  <div class="scene-slot" id="panel-scene-slot"></div>
+                  <div class="subtitle-stage">
+                    <div class="subtitle-anchor" id="panel-sub-anchor" data-pos="bottom">
+                      <div class="subtitle-box" id="panel-sub-box"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 1: Vị trí -->
+              <section class="settings-card" aria-labelledby="card-title-position">
+                <div class="card-header">
+                  <h2 class="card-title" id="card-title-position">Vị trí</h2>
+                </div>
+                <div class="fields-grid">
+                  <div class="field-group">
+                    <div class="field-label-row">
+                      <label class="field-label" for="pos-select">Vị trí trên video</label>
+                    </div>
+                    <div class="select-wrap">
+                      <select class="control-select" id="pos-select">
+                        <option value="bottom">Dưới</option>
+                        <option value="middle">Giữa</option>
+                        <option value="top">Trên</option>
+                      </select>
+                      <svg class="od-icon select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 6l4 4 4-4"></path>
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <div class="field-label-row">
+                      <label class="field-label" for="edge-input">Cách mép</label>
+                    </div>
+                    <div class="number-box">
+                      <input type="number" class="control-number" id="edge-input" min="0" max="30" step="1" value="10" aria-label="Cách mép tính theo phần trăm">
+                      <span class="number-unit">%</span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Card 2: Kiểu bản dịch -->
+              <section class="settings-card" id="card-translated" aria-labelledby="card-title-translated">
+                <div class="card-header">
+                  <h2 class="card-title" id="card-title-translated">Kiểu bản dịch</h2>
+                </div>
+                <div class="fields-grid">
+                  <div class="field-group">
+                    <div class="field-label-row">
+                      <label class="field-label" for="tr-font">Phông chữ</label>
+                    </div>
+                    <div class="select-wrap">
+                      <select class="control-select" id="tr-font">
+                        <option value="default">Mặc định</option>
+                        <option value="system-sans">Sans hệ thống</option>
+                        <option value="serif">Có chân (Serif)</option>
+                        <option value="mono">Đơn cách</option>
+                        <option value="rounded">Tròn</option>
+                      </select>
+                      <svg class="od-icon select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 6l4 4 4-4"></path>
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <div class="field-label-row">
+                      <label class="field-label" for="tr-size">Cỡ chữ</label>
+                      <span class="field-value" id="tr-size-val">100%</span>
+                    </div>
+                    <div class="slider-wrap">
+                      <input type="range" class="control-range" id="tr-size" min="50" max="200" step="10" value="100">
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <div class="field-label-row">
+                      <span class="field-label" id="tr-color-label">Màu chữ</span>
+                    </div>
+                    <div class="swatch-row" role="group" aria-labelledby="tr-color-label" data-swatch-group="tr">
+                      <button type="button" class="swatch-btn" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="Màu trắng #FFFFFF" aria-pressed="true"></button>
+                      <button type="button" class="swatch-btn" data-color="#D1D5DB" style="background:#D1D5DB" aria-label="Màu xám sáng #D1D5DB" aria-pressed="false"></button>
+                      <button type="button" class="swatch-btn" data-color="#FFD27A" style="background:#FFD27A" aria-label="Màu vàng hổ phách #FFD27A" aria-pressed="false"></button>
+                      <button type="button" class="swatch-btn" data-color="#A8C5FF" style="background:#A8C5FF" aria-label="Màu xanh nhạt #A8C5FF" aria-pressed="false"></button>
+                      <button type="button" class="swatch-btn" data-color="#F3E4C6" style="background:#F3E4C6" aria-label="Màu vàng nhạt #F3E4C6" aria-pressed="false"></button>
+                      <button type="button" class="swatch-btn" data-color="#141A24" style="background:#141A24" aria-label="Màu đen than #141A24" aria-pressed="false"></button>
+                      <label class="color-custom-wrap" title="Chọn màu tùy chỉnh">
+                        <input type="color" class="color-native" id="tr-color-custom" value="#ffffff" aria-label="Màu chữ bản dịch tùy chỉnh">
+                        <span class="color-hex" id="tr-color-hex">#FFFFFF</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <div class="field-label-row">
+                      <label class="field-label" for="tr-weight">Độ dày phông chữ</label>
+                    </div>
+                    <div class="select-wrap">
+                      <select class="control-select" id="tr-weight">
+                        <option value="300">Mảnh (300)</option>
+                        <option value="400" selected>Thường (400)</option>
+                        <option value="500">Vừa (500)</option>
+                        <option value="700">Đậm (700)</option>
+                      </select>
+                      <svg class="od-icon select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 6l4 4 4-4"></path>
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <div class="field-label-row">
+                      <label class="field-label" for="tr-edge">Kiểu viền</label>
+                    </div>
+                    <div class="select-wrap">
+                      <select class="control-select" id="tr-edge">
+                        <option value="none" selected>Không</option>
+                        <option value="shadow">Bóng đổ</option>
+                        <option value="outline">Viền</option>
+                        <option value="raised">Nổi</option>
+                        <option value="depressed">Chìm</option>
+                      </select>
+                      <svg class="od-icon select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 6l4 4 4-4"></path>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Card 3: Kiểu dòng gốc (visible only on Song ngữ tab) -->
+              <section class="settings-card" id="card-original" aria-labelledby="card-title-original" hidden>
+                <div class="card-header">
+                  <h2 class="card-title" id="card-title-original">Kiểu dòng gốc</h2>
+                  <label class="switch-label" for="orig-same-switch">
+                    <span>Giống bản dịch</span>
+                    <button type="button" class="switch-btn" id="orig-same-switch" role="switch" aria-checked="false">
+                      <span class="switch-thumb"></span>
+                    </button>
+                  </label>
+                </div>
+
+                <div class="fields-grid">
+                  <div class="field-group" data-orig-style-field>
+                    <div class="field-label-row">
+                      <label class="field-label" for="orig-font">Phông chữ</label>
+                    </div>
+                    <div class="select-wrap">
+                      <select class="control-select" id="orig-font">
+                        <option value="default">Mặc định</option>
+                        <option value="system-sans">Sans hệ thống</option>
+                        <option value="serif">Có chân (Serif)</option>
+                        <option value="mono">Đơn cách</option>
+                        <option value="rounded">Tròn</option>
+                      </select>
+                      <svg class="od-icon select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 6l4 4 4-4"></path>
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div class="field-group" data-orig-style-field>
+                    <div class="field-label-row">
+                      <label class="field-label" for="orig-size">Cỡ chữ</label>
+                      <span class="field-value" id="orig-size-val">100%</span>
+                    </div>
+                    <div class="slider-wrap">
+                      <input type="range" class="control-range" id="orig-size" min="50" max="200" step="10" value="100">
+                    </div>
+                  </div>
+
+                  <div class="field-group" data-orig-style-field>
+                    <div class="field-label-row">
+                      <span class="field-label" id="orig-color-label">Màu chữ</span>
+                    </div>
+                    <div class="swatch-row" role="group" aria-labelledby="orig-color-label" data-swatch-group="orig">
+                      <button type="button" class="swatch-btn" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="Màu trắng #FFFFFF" aria-pressed="false"></button>
+                      <button type="button" class="swatch-btn" data-color="#D1D5DB" style="background:#D1D5DB" aria-label="Màu xám sáng #D1D5DB" aria-pressed="true"></button>
+                      <button type="button" class="swatch-btn" data-color="#FFD27A" style="background:#FFD27A" aria-label="Màu vàng hổ phách #FFD27A" aria-pressed="false"></button>
+                      <button type="button" class="swatch-btn" data-color="#A8C5FF" style="background:#A8C5FF" aria-label="Màu xanh nhạt #A8C5FF" aria-pressed="false"></button>
+                      <button type="button" class="swatch-btn" data-color="#F3E4C6" style="background:#F3E4C6" aria-label="Màu vàng nhạt #F3E4C6" aria-pressed="false"></button>
+                      <button type="button" class="swatch-btn" data-color="#141A24" style="background:#141A24" aria-label="Màu đen than #141A24" aria-pressed="false"></button>
+                      <label class="color-custom-wrap" title="Chọn màu tùy chỉnh">
+                        <input type="color" class="color-native" id="orig-color-custom" value="#d1d5db" aria-label="Màu chữ dòng gốc tùy chỉnh">
+                        <span class="color-hex" id="orig-color-hex">#D1D5DB</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="field-group" data-orig-style-field>
+                    <div class="field-label-row">
+                      <label class="field-label" for="orig-weight">Độ dày phông chữ</label>
+                    </div>
+                    <div class="select-wrap">
+                      <select class="control-select" id="orig-weight">
+                        <option value="300">Mảnh (300)</option>
+                        <option value="400" selected>Thường (400)</option>
+                        <option value="500">Vừa (500)</option>
+                        <option value="700">Đậm (700)</option>
+                      </select>
+                      <svg class="od-icon select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 6l4 4 4-4"></path>
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div class="field-group" data-orig-style-field>
+                    <div class="field-label-row">
+                      <label class="field-label" for="orig-edge">Kiểu viền</label>
+                    </div>
+                    <div class="select-wrap">
+                      <select class="control-select" id="orig-edge">
+                        <option value="none">Không</option>
+                        <option value="shadow" selected>Bóng đổ</option>
+                        <option value="outline">Viền</option>
+                        <option value="raised">Nổi</option>
+                        <option value="depressed">Chìm</option>
+                      </select>
+                      <svg class="od-icon select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 6l4 4 4-4"></path>
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <div class="field-label-row">
+                      <label class="field-label" for="line-order">Thứ tự dòng</label>
+                    </div>
+                    <div class="select-wrap">
+                      <select class="control-select" id="line-order">
+                        <option value="translated-first" selected>Bản dịch ở trên</option>
+                        <option value="original-first">Dòng gốc ở trên</option>
+                      </select>
+                      <svg class="od-icon select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 6l4 4 4-4"></path>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Card 4: Nền chung -->
+              <section class="settings-card" id="card-bg" aria-labelledby="card-title-bg">
+                <div class="card-header">
+                  <h2 class="card-title" id="card-title-bg">Nền chung</h2>
+                </div>
+                <div class="fields-grid">
+                  <div class="field-group">
+                    <div class="field-label-row">
+                      <span class="field-label" id="bg-color-label">Màu nền</span>
+                    </div>
+                    <div class="swatch-row" role="group" aria-labelledby="bg-color-label" data-swatch-group="bg">
+                      <button type="button" class="swatch-btn" data-color="#000000" style="background:#000000" aria-label="Màu đen #000000" aria-pressed="true"></button>
+                      <button type="button" class="swatch-btn" data-color="#141A24" style="background:#141A24" aria-label="Màu xám đậm #141A24" aria-pressed="false"></button>
+                      <button type="button" class="swatch-btn" data-color="#1C2B4D" style="background:#1C2B4D" aria-label="Màu xanh đêm #1C2B4D" aria-pressed="false"></button>
+                      <button type="button" class="swatch-btn" data-color="#2B3341" style="background:#2B3341" aria-label="Màu xám đá #2B3341" aria-pressed="false"></button>
+                      <button type="button" class="swatch-btn" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="Màu trắng #FFFFFF" aria-pressed="false"></button>
+                      <label class="color-custom-wrap" title="Chọn màu nền tùy chỉnh">
+                        <input type="color" class="color-native" id="bg-color-custom" value="#000000" aria-label="Màu nền phụ đề tùy chỉnh">
+                        <span class="color-hex" id="bg-color-hex">#000000</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <div class="field-label-row">
+                      <label class="field-label" for="bg-opacity">Độ mờ nền</label>
+                      <span class="field-value" id="bg-opacity-val">75%</span>
+                    </div>
+                    <div class="slider-wrap">
+                      <input type="range" class="control-range" id="bg-opacity" min="0" max="100" step="5" value="75">
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <div class="panel-footer" id="panel-footer">
+                <button type="button" class="text-btn" id="btn-reset-defaults">Khôi phục mặc định</button>
+              </div>
+            </div>
+          </main>
+        </div>
+
+        <div class="shell-toast" id="shell-toast" role="status" aria-live="polite" hidden>
+          <span class="shell-toast-dot" aria-hidden="true"></span>
+          <span id="shell-toast-text"></span>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           PART 2: SUBTITLE OVERLAY ON VIDEO PLAYER (1280 × 720)
+           ==================================================================== -->
+      <div class="screen-frame player-frame" id="player-frame" role="region" aria-label="Trình phát video với lớp phụ đề DubFlow" hidden>
+        <div class="scene-slot" id="player-scene-slot"></div>
+
+        <!-- Live Subtitle Overlay -->
+        <div class="subtitle-stage" id="player-sub-stage">
+          <div class="subtitle-anchor" id="player-sub-anchor" data-pos="bottom">
+            <div class="subtitle-box" id="player-sub-box"></div>
+          </div>
+        </div>
+
+        <!-- Dark Video Player Bottom Controls (no YouTube logo/assets, neutral white progress bar) -->
+        <div class="player-chrome-bottom">
+          <div class="player-scrubber" id="player-scrubber" role="slider" tabindex="0" aria-label="Tiến độ video" aria-valuemin="0" aria-valuemax="100" aria-valuenow="34" aria-valuetext="04:18 trên 12:45">
+            <div class="player-track">
+              <div class="player-buffered"></div>
+              <div class="player-played" id="player-played"></div>
+              <div class="player-thumb" id="player-thumb"></div>
+            </div>
+          </div>
+
+          <div class="player-controls-row">
+            <div class="player-group">
+              <button type="button" class="player-btn" id="btn-play" aria-label="Tạm dừng" aria-pressed="true">
+                <svg class="od-icon" id="icon-pause" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="5" y="4" width="3.5" height="12" rx="0.8" fill="currentColor"></rect>
+                  <rect x="11.5" y="4" width="3.5" height="12" rx="0.8" fill="currentColor"></rect>
+                </svg>
+                <svg class="od-icon" id="icon-play" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <polygon points="6,4 16,10 6,16" fill="currentColor"></polygon>
+                </svg>
+              </button>
+
+              <button type="button" class="player-btn" aria-label="Video tiếp theo">
+                <svg class="od-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="4.5,5 12,10 4.5,15"></polygon>
+                  <line x1="15" y1="5" x2="15" y2="15"></line>
+                </svg>
+              </button>
+
+              <button type="button" class="player-btn" id="btn-mute" aria-label="Tắt tiếng" aria-pressed="false">
+                <svg class="od-icon" id="icon-vol-on" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3.5 8h3l4-3.2v10.4L6.5 12h-3a.8.8 0 0 1-.8-.8V8.8a.8.8 0 0 1 .8-.8z"></path>
+                  <path d="M13.5 7.4a3.6 3.6 0 0 1 0 5.2"></path>
+                  <path d="M15.6 5.4a6.4 6.4 0 0 1 0 9.2"></path>
+                </svg>
+                <svg class="od-icon" id="icon-vol-off" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <path d="M3.5 8h3l4-3.2v10.4L6.5 12h-3a.8.8 0 0 1-.8-.8V8.8a.8.8 0 0 1 .8-.8z"></path>
+                  <line x1="13.5" y1="7.5" x2="17.5" y2="11.5"></line>
+                  <line x1="17.5" y1="7.5" x2="13.5" y2="11.5"></line>
+                </svg>
+              </button>
+
+              <div class="player-volume-bar" aria-hidden="true">
+                <div class="player-volume-fill" id="player-volume-fill"></div>
+              </div>
+
+              <span class="player-time">
+                <span id="player-time-current">04:18</span>
+                <span class="player-time-sep"> / </span>
+                <span class="player-time-total">12:45</span>
+              </span>
+            </div>
+
+            <div class="player-group">
+              <!-- Monochrome white DubFlow logo button with 3px cobalt blue active underline -->
+              <button type="button" class="player-btn player-dubflow-btn" id="btn-dubflow-toggle" aria-label="Bật hoặc tắt phụ đề DubFlow" aria-pressed="true">
+                <svg class="player-dubflow-logo" viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">
+                  <rect x="1.25" y="1.25" width="25.5" height="25.5" rx="7.25" fill="none" stroke="#FFFFFF" stroke-width="2"></rect>
+                  <rect x="6.5" y="9" width="9.5" height="2.8" rx="1.4" fill="#FFFFFF" opacity="0.52"></rect>
+                  <circle cx="8" cy="17.4" r="1.7" fill="#FFFFFF"></circle>
+                  <rect x="11.8" y="16" width="9.8" height="2.8" rx="1.4" fill="#FFFFFF"></rect>
+                </svg>
+                <span class="player-dubflow-underline" aria-hidden="true"></span>
+              </button>
+
+              <button type="button" class="player-btn" aria-label="Phụ đề gốc">
+                <svg class="od-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2.5" y="4.5" width="15" height="11" rx="2"></rect>
+                  <line x1="5.5" y1="9.5" x2="10.5" y2="9.5"></line>
+                  <line x1="5.5" y1="12.5" x2="14.5" y2="12.5"></line>
+                </svg>
+              </button>
+
+              <button type="button" class="player-btn" aria-label="Cài đặt phát">
+                <svg class="od-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="10" cy="10" r="2.75"></circle>
+                  <path d="M10 3v1.8M10 15.2V17M3 10h1.8M15.2 10H17M5.05 5.05l1.25 1.25M13.7 13.7l1.25 1.25M14.95 5.05l-1.25 1.25M6.3 13.7l-1.25 1.25"></path>
+                </svg>
+              </button>
+
+              <button type="button" class="player-btn" aria-label="Chế độ rạp chiếu">
+                <svg class="od-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2.5" y="5" width="15" height="10" rx="1.5"></rect>
+                </svg>
+              </button>
+
+              <button type="button" class="player-btn" aria-label="Toàn màn hình">
+                <svg class="od-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3.5 7.5V4.5a1 1 0 0 1 1-1h3"></path>
+                  <path d="M12.5 3.5h3a1 1 0 0 1 1 1v3"></path>
+                  <path d="M16.5 12.5v3a1 1 0 0 1-1 1h-3"></path>
+                  <path d="M7.5 16.5h-3a1 1 0 0 1-1-1v-3"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Self-Drawn 16:9 Garage / Engine-Oil Tutorial Scene Template
+       Palette strictly uses neutral slates, steel, cobalt accents, and warm amber/gold (no green, teal, purple, or red fills). -->
+  <template id="scene-template">
+    <svg class="preview-scene-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#354052"></stop>
+          <stop offset="55%" stop-color="#222A38"></stop>
+          <stop offset="100%" stop-color="#141923"></stop>
+        </linearGradient>
+        <linearGradient id="lampGlow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#F7E4B4" stop-opacity="0.34"></stop>
+          <stop offset="45%" stop-color="#C8D6EC" stop-opacity="0.12"></stop>
+          <stop offset="100%" stop-color="#1A212E" stop-opacity="0"></stop>
+        </linearGradient>
+        <linearGradient id="hoodGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#4A5A75"></stop>
+          <stop offset="55%" stop-color="#2D394E"></stop>
+          <stop offset="100%" stop-color="#1B2331"></stop>
+        </linearGradient>
+        <linearGradient id="fenderGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3A5998"></stop>
+          <stop offset="52%" stop-color="#253E72"></stop>
+          <stop offset="100%" stop-color="#162442"></stop>
+        </linearGradient>
+        <linearGradient id="engineBlockGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2E3644"></stop>
+          <stop offset="100%" stop-color="#181D26"></stop>
+        </linearGradient>
+        <linearGradient id="metalGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#6B788E"></stop>
+          <stop offset="50%" stop-color="#A8B5C9"></stop>
+          <stop offset="100%" stop-color="#586478"></stop>
+        </linearGradient>
+        <linearGradient id="oilGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#F2C057"></stop>
+          <stop offset="100%" stop-color="#B07118"></stop>
+        </linearGradient>
+      </defs>
+
+      <!-- Workshop background wall & sunlit upper bay -->
+      <rect x="0" y="0" width="1280" height="720" fill="url(#wallGrad)"></rect>
+
+      <!-- Bright overhead workshop window & light beams (gives realistic high-key upper region for #S5 outline test) -->
+      <rect x="110" y="28" width="420" height="84" rx="6" fill="#DCE4F0" opacity="0.24"></rect>
+      <rect x="750" y="28" width="420" height="84" rx="6" fill="#DCE4F0" opacity="0.24"></rect>
+      <rect x="380" y="42" width="520" height="22" rx="11" fill="#F4EFE2" opacity="0.88"></rect>
+      <polygon points="360,64 920,64 1140,480 140,480" fill="url(#lampGlow)"></polygon>
+
+      <!-- Garage pegboard & shelving silhouettes on left/right -->
+      <g opacity="0.5">
+        <rect x="48" y="148" width="240" height="170" rx="8" fill="#1C2330" stroke="#3B485E" stroke-width="2"></rect>
+        <!-- Wrenches on pegboard -->
+        <rect x="82" y="176" width="10" height="86" rx="5" fill="#7D8BA1"></rect>
+        <circle cx="87" cy="178" r="10" fill="#7D8BA1"></circle>
+        <circle cx="87" cy="178" r="4" fill="#1C2330"></circle>
+        <rect x="116" y="184" width="10" height="74" rx="5" fill="#6B7990"></rect>
+        <circle cx="121" cy="186" r="9" fill="#6B7990"></circle>
+        <circle cx="121" cy="186" r="3.5" fill="#1C2330"></circle>
+        <rect x="150" y="194" width="9" height="62" rx="4.5" fill="#5D6B82"></rect>
+        <!-- Oil bottles on shelf -->
+        <rect x="196" y="218" width="32" height="58" rx="6" fill="#2A4D9B"></rect>
+        <rect x="205" y="206" width="14" height="14" rx="3" fill="#D5A037"></rect>
+        <rect x="236" y="226" width="28" height="50" rx="5" fill="#46546C"></rect>
+        <rect x="244" y="216" width="12" height="12" rx="2" fill="#9AA7BC"></rect>
+      </g>
+
+      <g opacity="0.46">
+        <rect x="990" y="144" width="242" height="186" rx="8" fill="#1A212E" stroke="#364256" stroke-width="2"></rect>
+        <rect x="1014" y="178" width="194" height="12" rx="4" fill="#3B475C"></rect>
+        <rect x="1014" y="246" width="194" height="12" rx="4" fill="#3B475C"></rect>
+        <rect x="1032" y="142" width="44" height="36" rx="4" fill="#2A4D9B"></rect>
+        <rect x="1088" y="148" width="36" height="30" rx="4" fill="#63728A"></rect>
+        <rect x="1138" y="204" width="52" height="42" rx="5" fill="#C48F2D"></rect>
+      </g>
+
+      <!-- Lifted car hood at top-left / top-right perspective -->
+      <path d="M90 0 L1190 0 L1075 186 Q640 222 205 186 Z" fill="url(#hoodGrad)" stroke="#5A6C89" stroke-width="2"></path>
+      <path d="M235 162 Q640 194 1045 162" fill="none" stroke="#8093B0" stroke-width="2" opacity="0.5"></path>
+      <!-- Hood support struts -->
+      <line x1="250" y1="168" x2="188" y2="395" stroke="#8E9CB2" stroke-width="7" stroke-linecap="round"></line>
+      <line x1="250" y1="168" x2="188" y2="395" stroke="#2B3444" stroke-width="3" stroke-linecap="round" stroke-dasharray="110 220"></line>
+      <line x1="1030" y1="168" x2="1092" y2="395" stroke="#8E9CB2" stroke-width="7" stroke-linecap="round"></line>
+
+      <!-- Car body fenders framing the engine bay -->
+      <path d="M0 320 L195 320 L250 560 L0 640 Z" fill="url(#fenderGrad)"></path>
+      <path d="M1280 320 L1085 320 L1030 560 L1280 640 Z" fill="url(#fenderGrad)"></path>
+      <path d="M150 610 Q640 658 1130 610 L1280 720 L0 720 Z" fill="#182747"></path>
+
+      <!-- Engine bay dark cavity -->
+      <path d="M190 320 L1090 320 L1130 612 Q640 656 150 612 Z" fill="#11161F" stroke="#2C374A" stroke-width="3"></path>
+
+      <!-- Left bay: Battery box & coolant reservoir -->
+      <g transform="translate(215, 360)">
+        <rect x="0" y="18" width="156" height="122" rx="10" fill="#1E2533" stroke="#39465D" stroke-width="2"></rect>
+        <rect x="14" y="34" width="128" height="24" rx="4" fill="#2A3447"></rect>
+        <circle cx="38" cy="46" r="8" fill="#C99A3B"></circle>
+        <circle cx="118" cy="46" r="8" fill="#7C8BA3"></circle>
+        <rect x="20" y="76" width="116" height="44" rx="6" fill="#151B25" stroke="#2F3B50" stroke-width="1.5"></rect>
+        <rect x="34" y="92" width="54" height="6" rx="3" fill="#5D708F"></rect>
+        <rect x="34" y="104" width="82" height="5" rx="2.5" fill="#3D4C64"></rect>
+      </g>
+
+      <!-- Right bay: Air filter housing & intake duct -->
+      <g transform="translate(885, 355)">
+        <rect x="0" y="20" width="176" height="132" rx="12" fill="#1E2634" stroke="#3A475E" stroke-width="2"></rect>
+        <line x1="20" y1="54" x2="156" y2="54" stroke="#313E54" stroke-width="4" stroke-linecap="round"></line>
+        <line x1="20" y1="74" x2="156" y2="74" stroke="#313E54" stroke-width="4" stroke-linecap="round"></line>
+        <line x1="20" y1="94" x2="156" y2="94" stroke="#313E54" stroke-width="4" stroke-linecap="round"></line>
+        <line x1="20" y1="114" x2="156" y2="114" stroke="#313E54" stroke-width="4" stroke-linecap="round"></line>
+        <!-- Intake hose connecting to center engine -->
+        <path d="M0 95 C-50 95 -62 124 -105 124" fill="none" stroke="#2A3343" stroke-width="34" stroke-linecap="round"></path>
+        <path d="M0 95 C-50 95 -62 124 -105 124" fill="none" stroke="#47556E" stroke-width="34" stroke-dasharray="6 10" opacity="0.5"></path>
+      </g>
+
+      <!-- Center: Engine Cover & Intake Manifold -->
+      <g transform="translate(410, 336)">
+        <rect x="0" y="0" width="405" height="236" rx="18" fill="url(#engineBlockGrad)" stroke="#485772" stroke-width="2.5"></rect>
+        <!-- Metallic manifold ribs -->
+        <rect x="32" y="24" width="340" height="44" rx="8" fill="url(#metalGrad)" opacity="0.82"></rect>
+        <g stroke="#2B3444" stroke-width="3" opacity="0.55">
+          <line x1="88" y1="26" x2="88" y2="66"></line>
+          <line x1="145" y1="26" x2="145" y2="66"></line>
+          <line x1="202" y1="26" x2="202" y2="66"></line>
+          <line x1="259" y1="26" x2="259" y2="66"></line>
+          <line x1="316" y1="26" x2="316" y2="66"></line>
+        </g>
+
+        <!-- Center cover plate -->
+        <rect x="28" y="86" width="236" height="122" rx="12" fill="#232B3A" stroke="#3D4B63" stroke-width="2"></rect>
+        <rect x="48" y="108" width="110" height="10" rx="5" fill="#6A7C99"></rect>
+        <rect x="48" y="128" width="164" height="7" rx="3.5" fill="#465671"></rect>
+        <rect x="48" y="146" width="136" height="7" rx="3.5" fill="#3B4961"></rect>
+
+        <!-- Oil filler cap -->
+        <circle cx="328" cy="128" r="32" fill="#181F2B" stroke="#53637E" stroke-width="3"></circle>
+        <circle cx="328" cy="128" r="21" fill="#283347" stroke="#7A8CA8" stroke-width="1.5"></circle>
+        <rect x="314" y="123" width="28" height="10" rx="5" fill="#8EA0BC"></rect>
+
+        <!-- Dipstick tube opening -->
+        <ellipse cx="328" cy="196" rx="14" ry="8" fill="#0E131B" stroke="#7E8FA9" stroke-width="2.5"></ellipse>
+      </g>
+
+      <!-- Highlighted Oil Dipstick being lifted out (focal point matching "check the oil level") -->
+      <g>
+        <!-- Dipstick metal blade -->
+        <line x1="738" y1="532" x2="778" y2="306" stroke="#C5D0E0" stroke-width="6" stroke-linecap="round"></line>
+        <!-- Warm amber oil film & hash marks near tip -->
+        <line x1="738" y1="532" x2="749" y2="470" stroke="url(#oilGrad)" stroke-width="6.5" stroke-linecap="round"></line>
+        <circle cx="745" cy="494" r="2.2" fill="#5A3908"></circle>
+        <circle cx="741" cy="516" r="2.2" fill="#5A3908"></circle>
+
+        <!-- Bright amber-gold dipstick pull ring -->
+        <circle cx="783" cy="278" r="26" fill="none" stroke="#EAB84E" stroke-width="11"></circle>
+        <circle cx="783" cy="278" r="26" fill="none" stroke="#F8DF9C" stroke-width="2.5" opacity="0.7"></circle>
+        <rect x="772" y="298" width="16" height="18" rx="4" fill="#D59E2F" transform="rotate(10 780 307)"></rect>
+
+        <!-- Mechanic's sleeved forearm & dark-slate work glove holding the dipstick ring -->
+        <path d="M812 248 C865 215 950 184 1065 162 L1095 232 C978 258 898 282 842 304 Z" fill="#24468E" stroke="#4D78D6" stroke-width="2"></path>
+        <!-- Glove gripping the top of the yellow dipstick ring -->
+        <path d="M768 252 C776 238 806 236 826 248 C846 260 854 282 844 298 C834 312 808 312 794 300 C786 293 789 278 780 272 C770 266 762 262 768 252 Z" fill="#252D3B" stroke="#536178" stroke-width="2"></path>
+        <path d="M776 266 C790 264 806 268 818 278" fill="none" stroke="#44526A" stroke-width="2.5" stroke-linecap="round"></path>
+        <path d="M784 280 C798 279 810 284 820 292" fill="none" stroke="#44526A" stroke-width="2.5" stroke-linecap="round"></path>
+      </g>
+
+      <!-- Subtle front radiator grille trim along bottom edge of engine bay -->
+      <rect x="260" y="608" width="760" height="18" rx="6" fill="#232D3E" stroke="#3B4A63" stroke-width="1.5"></rect>
+      <circle cx="310" cy="617" r="4" fill="#6F809B"></circle>
+      <circle cx="640" cy="617" r="4" fill="#6F809B"></circle>
+      <circle cx="970" cy="617" r="4" fill="#6F809B"></circle>
+    </svg>
+  </template>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var SAMPLE_ORIGINAL = 'So the first thing you want to check is the oil level.';
+      var SAMPLE_TRANSLATED = 'Việc đầu tiên bạn cần kiểm tra là mức dầu.';
+
+      var FONT_STACKS = {
+        'default': 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif',
+        'system-sans': '-apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif',
+        'serif': 'Georgia, "Times New Roman", "Noto Serif", Times, serif',
+        'mono': 'ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace',
+        'rounded': 'ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Segoe UI", "Trebuchet MS", sans-serif'
+      };
+
+      var NAV_LABELS = {
+        server: 'Kết nối server',
+        ai: 'Dịch bằng AI · nâng cao',
+        cache: 'Bộ nhớ đệm',
+        setup: 'Cài đặt và gỡ'
+      };
+
+      function createDefaultState() {
+        return {
+          view: 'panel',          // 'panel' | 'overlay'
+          themeChoice: 'light',   // 'light' | 'dark' | 'system'
+          mode: 'translated',     // 'translated' | 'bilingual'
+          position: 'bottom',     // 'bottom' | 'middle' | 'top'
+          edgePct: 10,
+          tr: {
+            font: 'default',
+            size: 100,
+            color: '#FFFFFF',
+            weight: '400',
+            edge: 'none'
+          },
+          origSameAsTr: false,
+          orig: {
+            font: 'default',
+            size: 100,
+            color: '#D1D5DB',
+            weight: '400',
+            edge: 'shadow'
+          },
+          lineOrder: 'translated-first', // 'translated-first' | 'original-first'
+          bgColor: '#000000',
+          bgOpacity: 75,
+          playerSubtitlesOn: true,
+          playerPlaying: true,
+          playerMuted: false,
+          playerProgress: 34,
+          activePreset: 'S1-light'
+        };
+      }
+
+      var state = createDefaultState();
+      var toastTimer = null;
+
+      // DOM References
+      var els = {
+        stage: document.getElementById('stage'),
+        panelFrame: document.getElementById('panel-frame'),
+        playerFrame: document.getElementById('player-frame'),
+        panelScroll: document.getElementById('panel-scroll'),
+        previewDock: document.getElementById('preview-dock'),
+        panelSceneSlot: document.getElementById('panel-scene-slot'),
+        playerSceneSlot: document.getElementById('player-scene-slot'),
+        panelSubAnchor: document.getElementById('panel-sub-anchor'),
+        panelSubBox: document.getElementById('panel-sub-box'),
+        playerSubStage: document.getElementById('player-sub-stage'),
+        playerSubAnchor: document.getElementById('player-sub-anchor'),
+        playerSubBox: document.getElementById('player-sub-box'),
+        tabTranslated: document.getElementById('tab-translated'),
+        tabBilingual: document.getElementById('tab-bilingual'),
+        cardTranslated: document.getElementById('card-translated'),
+        cardOriginal: document.getElementById('card-original'),
+        cardBg: document.getElementById('card-bg'),
+        panelFooter: document.getElementById('panel-footer'),
+        btnResetDefaults: document.getElementById('btn-reset-defaults'),
+        posSelect: document.getElementById('pos-select'),
+        edgeInput: document.getElementById('edge-input'),
+        trFont: document.getElementById('tr-font'),
+        trSize: document.getElementById('tr-size'),
+        trSizeVal: document.getElementById('tr-size-val'),
+        trColorCustom: document.getElementById('tr-color-custom'),
+        trColorHex: document.getElementById('tr-color-hex'),
+        trWeight: document.getElementById('tr-weight'),
+        trEdge: document.getElementById('tr-edge'),
+        origSameSwitch: document.getElementById('orig-same-switch'),
+        origFont: document.getElementById('orig-font'),
+        origSize: document.getElementById('orig-size'),
+        origSizeVal: document.getElementById('orig-size-val'),
+        origColorCustom: document.getElementById('orig-color-custom'),
+        origColorHex: document.getElementById('orig-color-hex'),
+        origWeight: document.getElementById('orig-weight'),
+        origEdge: document.getElementById('orig-edge'),
+        lineOrder: document.getElementById('line-order'),
+        bgColorCustom: document.getElementById('bg-color-custom'),
+        bgColorHex: document.getElementById('bg-color-hex'),
+        bgOpacity: document.getElementById('bg-opacity'),
+        bgOpacityVal: document.getElementById('bg-opacity-val'),
+        shellToast: document.getElementById('shell-toast'),
+        shellToastText: document.getElementById('shell-toast-text'),
+        btnPlay: document.getElementById('btn-play'),
+        iconPause: document.getElementById('icon-pause'),
+        iconPlay: document.getElementById('icon-play'),
+        btnMute: document.getElementById('btn-mute'),
+        iconVolOn: document.getElementById('icon-vol-on'),
+        iconVolOff: document.getElementById('icon-vol-off'),
+        playerVolumeFill: document.getElementById('player-volume-fill'),
+        btnDubflowToggle: document.getElementById('btn-dubflow-toggle'),
+        playerScrubber: document.getElementById('player-scrubber'),
+        playerPlayed: document.getElementById('player-played'),
+        playerThumb: document.getElementById('player-thumb'),
+        playerTimeCurrent: document.getElementById('player-time-current')
+      };
+
+      var previewBtns = document.querySelectorAll('.preview-btn');
+      var themeBtns = document.querySelectorAll('[data-theme-choice]');
+      var navBtns = document.querySelectorAll('.nav-item');
+      var origStyleFields = document.querySelectorAll('[data-orig-style-field]');
+
+      // Mount self-drawn SVG scene into both Panel Preview and Video Player
+      function mountScenes() {
+        var tpl = document.getElementById('scene-template');
+        if (!tpl || !tpl.content) return;
+
+        function cloneWithUniqueIds(suffix) {
+          var frag = tpl.content.cloneNode(true);
+          var svg = frag.querySelector('svg');
+          if (!svg) return frag;
+          var defs = svg.querySelectorAll('[id]');
+          defs.forEach(function (node) {
+            var oldId = node.getAttribute('id');
+            var newId = oldId + '-' + suffix;
+            node.setAttribute('id', newId);
+            var refs = svg.querySelectorAll('[fill="url(#' + oldId + ')"], [stroke="url(#' + oldId + ')"]');
+            refs.forEach(function (refNode) {
+              if (refNode.getAttribute('fill') === 'url(#' + oldId + ')') {
+                refNode.setAttribute('fill', 'url(#' + newId + ')');
+              }
+              if (refNode.getAttribute('stroke') === 'url(#' + oldId + ')') {
+                refNode.setAttribute('stroke', 'url(#' + newId + ')');
+              }
+            });
+          });
+          return frag;
+        }
+
+        els.panelSceneSlot.innerHTML = '';
+        els.panelSceneSlot.appendChild(cloneWithUniqueIds('panel'));
+        els.playerSceneSlot.innerHTML = '';
+        els.playerSceneSlot.appendChild(cloneWithUniqueIds('player'));
+        var playerSvg = els.playerSceneSlot.querySelector('svg');
+        if (playerSvg) {
+          playerSvg.className.baseVal = 'player-scene-svg';
+        }
+      }
+
+      function hexToRgba(hex, opacityPct) {
+        var clean = String(hex || '#000000').replace('#', '').trim();
+        if (clean.length === 3) {
+          clean = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
+        }
+        var r = parseInt(clean.slice(0, 2), 16) || 0;
+        var g = parseInt(clean.slice(2, 4), 16) || 0;
+        var b = parseInt(clean.slice(4, 6), 16) || 0;
+        var a = Math.max(0, Math.min(100, Number(opacityPct))) / 100;
+        return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + a.toFixed(2) + ')';
+      }
+
+      function resolveTheme(choice) {
+        if (choice === 'system') {
+          try {
+            return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          } catch (e) {
+            return 'light';
+          }
+        }
+        return choice === 'dark' ? 'dark' : 'light';
+      }
+
+      function setHidden(el, hide) {
+        if (el) el.toggleAttribute('hidden', !!hide);
+      }
+
+      function updateSliderTrack(inputEl) {
+        if (!inputEl) return;
+        var min = Number(inputEl.min) || 0;
+        var max = Number(inputEl.max) || 100;
+        var val = Number(inputEl.value) || 0;
+        var pct = ((val - min) / (max - min)) * 100;
+        inputEl.style.setProperty('--range-pct', pct + '%');
+      }
+
+      function syncSwatchGroup(groupName, currentHex) {
+        var normalized = String(currentHex || '').toUpperCase();
+        var group = document.querySelector('[data-swatch-group="' + groupName + '"]');
+        if (!group) return;
+        var buttons = group.querySelectorAll('.swatch-btn');
+        buttons.forEach(function (btn) {
+          var isMatch = (btn.getAttribute('data-color') || '').toUpperCase() === normalized;
+          btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        });
+      }
+
+      function buildSubtitleLine(text, styleCfg, isOriginal) {
+        var span = document.createElement('span');
+        span.className = 'subtitle-line';
+        span.textContent = text;
+        span.setAttribute('data-edge', styleCfg.edge);
+        span.style.fontFamily = FONT_STACKS[styleCfg.font] || FONT_STACKS['default'];
+        span.style.color = styleCfg.color;
+        span.style.fontWeight = String(styleCfg.weight);
+
+        var scale = Math.max(50, Math.min(200, Number(styleCfg.size) || 100)) / 100;
+        var baseCqi = isOriginal ? 1.82 : 2.08;
+        var minPx = isOriginal ? (9.5 * scale) : (10.5 * scale);
+        var maxPx = isOriginal ? (36 * scale) : (42 * scale);
+        span.style.fontSize = 'clamp(' + minPx.toFixed(1) + 'px, ' + (baseCqi * scale).toFixed(3) + 'cqi, ' + maxPx.toFixed(1) + 'px)';
+
+        return span;
+      }
+
+      function renderSubtitleInto(anchorEl, boxEl) {
+        anchorEl.setAttribute('data-pos', state.position);
+        anchorEl.style.setProperty('--sub-edge', state.edgePct + '%');
+        boxEl.style.setProperty('--sub-bg', hexToRgba(state.bgColor, state.bgOpacity));
+        boxEl.style.padding = state.bgOpacity === 0 ? '0.35cqi 0.7cqi' : '0.85cqi 1.5cqi';
+
+        boxEl.innerHTML = '';
+
+        var trStyle = state.tr;
+        var origStyle = state.origSameAsTr ? state.tr : state.orig;
+
+        if (state.mode === 'translated') {
+          boxEl.appendChild(buildSubtitleLine(SAMPLE_TRANSLATED, trStyle, false));
+        } else {
+          if (state.lineOrder === 'original-first') {
+            boxEl.appendChild(buildSubtitleLine(SAMPLE_ORIGINAL, origStyle, true));
+            boxEl.appendChild(buildSubtitleLine(SAMPLE_TRANSLATED, trStyle, false));
+          } else {
+            boxEl.appendChild(buildSubtitleLine(SAMPLE_TRANSLATED, trStyle, false));
+            boxEl.appendChild(buildSubtitleLine(SAMPLE_ORIGINAL, origStyle, true));
+          }
+        }
+      }
+
+      function formatSeconds(totalSeconds) {
+        var mins = Math.floor(totalSeconds / 60);
+        var secs = Math.floor(totalSeconds % 60);
+        return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+      }
+
+      function renderPlayerChrome() {
+        setHidden(els.playerSubStage, !state.playerSubtitlesOn);
+        els.btnDubflowToggle.setAttribute('aria-pressed', state.playerSubtitlesOn ? 'true' : 'false');
+
+        els.btnPlay.setAttribute('aria-pressed', state.playerPlaying ? 'true' : 'false');
+        els.btnPlay.setAttribute('aria-label', state.playerPlaying ? 'Tạm dừng' : 'Phát');
+        setHidden(els.iconPause, !state.playerPlaying);
+        setHidden(els.iconPlay, state.playerPlaying);
+
+        els.btnMute.setAttribute('aria-pressed', state.playerMuted ? 'true' : 'false');
+        els.btnMute.setAttribute('aria-label', state.playerMuted ? 'Bật tiếng' : 'Tắt tiếng');
+        setHidden(els.iconVolOn, state.playerMuted);
+        setHidden(els.iconVolOff, !state.playerMuted);
+        els.playerVolumeFill.style.width = state.playerMuted ? '0%' : '72%';
+
+        var pct = Math.max(0, Math.min(100, state.playerProgress));
+        els.playerPlayed.style.width = pct + '%';
+        els.playerThumb.style.left = pct + '%';
+        var currentSec = Math.round((pct / 100) * 765); // 12:45 = 765s
+        var formatted = formatSeconds(currentSec);
+        els.playerTimeCurrent.textContent = formatted;
+        els.playerScrubber.setAttribute('aria-valuenow', String(Math.round(pct)));
+        els.playerScrubber.setAttribute('aria-valuetext', formatted + ' trên 12:45');
+      }
+
+      function renderAll() {
+        var resolvedTheme = resolveTheme(state.themeChoice);
+        els.panelFrame.setAttribute('data-theme', resolvedTheme);
+        els.stage.setAttribute('data-theme', state.view === 'overlay' ? 'dark' : resolvedTheme);
+
+        // Toggle active screen frame
+        setHidden(els.panelFrame, state.view !== 'panel');
+        setHidden(els.playerFrame, state.view !== 'overlay');
+
+        // Sync topbar theme switch
+        themeBtns.forEach(function (btn) {
+          var isMatch = btn.getAttribute('data-theme-choice') === state.themeChoice;
+          btn.setAttribute('aria-checked', isMatch ? 'true' : 'false');
+        });
+
+        // Sync preview picker buttons
+        previewBtns.forEach(function (btn) {
+          var isMatch = btn.getAttribute('data-preset') === state.activePreset;
+          btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        });
+
+        // Sync mode tabs & original-line card visibility
+        var isBilingual = state.mode === 'bilingual';
+        els.tabTranslated.setAttribute('aria-selected', isBilingual ? 'false' : 'true');
+        els.tabBilingual.setAttribute('aria-selected', isBilingual ? 'true' : 'false');
+        setHidden(els.cardOriginal, !isBilingual);
+
+        // Sync Vị trí
+        els.posSelect.value = state.position;
+        if (document.activeElement !== els.edgeInput) {
+          els.edgeInput.value = String(state.edgePct);
+        }
+
+        // Sync Kiểu bản dịch
+        els.trFont.value = state.tr.font;
+        els.trSize.value = String(state.tr.size);
+        els.trSizeVal.textContent = state.tr.size + '%';
+        els.trColorCustom.value = state.tr.color.toLowerCase();
+        els.trColorHex.textContent = state.tr.color.toUpperCase();
+        syncSwatchGroup('tr', state.tr.color);
+        els.trWeight.value = String(state.tr.weight);
+        els.trEdge.value = state.tr.edge;
+        updateSliderTrack(els.trSize);
+
+        // Sync Kiểu dòng gốc
+        els.origSameSwitch.setAttribute('aria-checked', state.origSameAsTr ? 'true' : 'false');
+        els.origFont.value = state.orig.font;
+        els.origSize.value = String(state.orig.size);
+        els.origSizeVal.textContent = state.orig.size + '%';
+        els.origColorCustom.value = state.orig.color.toLowerCase();
+        els.origColorHex.textContent = state.orig.color.toUpperCase();
+        syncSwatchGroup('orig', state.orig.color);
+        els.origWeight.value = String(state.orig.weight);
+        els.origEdge.value = state.orig.edge;
+        els.lineOrder.value = state.lineOrder;
+        updateSliderTrack(els.origSize);
+
+        origStyleFields.forEach(function (fieldEl) {
+          fieldEl.classList.toggle('is-disabled', state.origSameAsTr);
+          var inputs = fieldEl.querySelectorAll('select, input, button');
+          inputs.forEach(function (ctrl) {
+            ctrl.disabled = state.origSameAsTr;
+          });
+        });
+
+        // Sync Nền chung
+        els.bgColorCustom.value = state.bgColor.toLowerCase();
+        els.bgColorHex.textContent = state.bgColor.toUpperCase();
+        syncSwatchGroup('bg', state.bgColor);
+        els.bgOpacity.value = String(state.bgOpacity);
+        els.bgOpacityVal.textContent = state.bgOpacity + '%';
+        updateSliderTrack(els.bgOpacity);
+
+        // Render live subtitles in BOTH preview and player overlay
+        renderSubtitleInto(els.panelSubAnchor, els.panelSubBox);
+        renderSubtitleInto(els.playerSubAnchor, els.playerSubBox);
+        renderPlayerChrome();
+      }
+
+      function scrollPanelToSection(topCardEl) {
+        if (!topCardEl) return;
+        els.previewDock.classList.add('is-instant', 'is-compact');
+        void els.previewDock.offsetHeight;
+        var alignNow = function () {
+          var scrollRect = els.panelScroll.getBoundingClientRect();
+          var topRect = topCardEl.getBoundingClientRect();
+          var bgRect = els.cardBg.getBoundingClientRect();
+          var footerRect = els.panelFooter.getBoundingClientRect();
+          var dockHeight = els.previewDock.getBoundingClientRect().height || 239;
+          var availableH = Math.max(0, scrollRect.height - dockHeight);
+          var topInScroll = topRect.top - scrollRect.top + els.panelScroll.scrollTop;
+          var fullSpanH = footerRect.bottom - topRect.top;
+          var cardsSpanH = bgRect.bottom - topRect.top;
+          var spanH = fullSpanH <= availableH ? fullSpanH : cardsSpanH;
+          var topPad = Math.max(0, Math.floor((availableH - spanH) / 2));
+          var targetTop = Math.max(0, Math.round(topInScroll - dockHeight - topPad));
+          els.panelScroll.scrollTop = targetTop;
+        };
+        alignNow();
+        window.requestAnimationFrame(function () {
+          alignNow();
+          els.previewDock.classList.remove('is-instant');
+        });
+      }
+
+      function applyPreset(presetKey, shouldUpdateHash) {
+        var key = presetKey || 'S1-light';
+        var validKeys = [
+          'S1-light', 'S1-dark',
+          'S1b-light', 'S1b-dark',
+          'S2-light', 'S2-dark',
+          'S2b-light', 'S2b-dark',
+          'S3', 'S4', 'S5'
+        ];
+        if (validKeys.indexOf(key) === -1) {
+          key = 'S1-light';
+        }
+
+        state = createDefaultState();
+        state.activePreset = key;
+
+        if (key === 'S1-light' || key === 'S1b-light') {
+          state.view = 'panel';
+          state.themeChoice = 'light';
+          state.mode = 'translated';
+        } else if (key === 'S1-dark' || key === 'S1b-dark') {
+          state.view = 'panel';
+          state.themeChoice = 'dark';
+          state.mode = 'translated';
+        } else if (key === 'S2-light' || key === 'S2-dark' || key === 'S2b-light' || key === 'S2b-dark') {
+          state.view = 'panel';
+          state.themeChoice = (key === 'S2-dark' || key === 'S2b-dark') ? 'dark' : 'light';
+          state.mode = 'bilingual';
+          state.origSameAsTr = false;
+          state.orig.color = '#FFD27A';
+          state.orig.edge = 'shadow';
+          state.orig.size = 90;
+          state.orig.weight = '400';
+        } else if (key === 'S3') {
+          state.view = 'overlay';
+          state.mode = 'bilingual';
+          state.position = 'bottom';
+          state.lineOrder = 'translated-first';
+        } else if (key === 'S4') {
+          state.view = 'overlay';
+          state.mode = 'translated';
+          state.position = 'bottom';
+        } else if (key === 'S5') {
+          state.view = 'overlay';
+          state.mode = 'bilingual';
+          state.position = 'top';
+          state.edgePct = 10;
+          state.tr.size = 130;
+          state.tr.edge = 'outline';
+          state.orig.size = 130;
+          state.orig.edge = 'outline';
+          state.bgColor = '#000000';
+          state.bgOpacity = 75;
+        }
+
+        renderAll();
+
+        if (key === 'S1b-light' || key === 'S1b-dark') {
+          scrollPanelToSection(els.cardTranslated);
+        } else if (key === 'S2b-light' || key === 'S2b-dark') {
+          scrollPanelToSection(els.cardOriginal);
+        } else if (state.view === 'panel') {
+          els.previewDock.classList.add('is-instant');
+          els.previewDock.classList.remove('is-compact');
+          els.panelScroll.scrollTop = 0;
+          window.requestAnimationFrame(function () {
+            els.previewDock.classList.remove('is-instant');
+          });
+        }
+
+        if (shouldUpdateHash) {
+          try {
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, '', '#' + key);
+            } else {
+              window.location.hash = key;
+            }
+          } catch (e) {}
+        }
+      }
+
+      function showToast(message) {
+        els.shellToastText.textContent = message;
+        setHidden(els.shellToast, false);
+        if (toastTimer) {
+          window.clearTimeout(toastTimer);
+        }
+        toastTimer = window.setTimeout(function () {
+          setHidden(els.shellToast, true);
+        }, 2600);
+      }
+
+      function bindEvents() {
+        // External preview picker
+        previewBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            applyPreset(btn.getAttribute('data-preset'), true);
+          });
+        });
+
+        // Theme switch in top bar
+        themeBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.themeChoice = btn.getAttribute('data-theme-choice') || 'light';
+            renderAll();
+          });
+        });
+
+        // Sidebar items
+        navBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var navId = btn.getAttribute('data-nav');
+            if (navId === 'subtitles') {
+              setHidden(els.shellToast, true);
+              return;
+            }
+            var label = NAV_LABELS[navId] || 'mục này';
+            showToast('Bản xem trước hiện tập trung vào trang Kiểu phụ đề (không chuyển sang ' + label + ').');
+          });
+        });
+
+        // Sticky preview compact toggle on user scroll with hysteresis to avoid jitter
+        els.panelScroll.addEventListener('scroll', function () {
+          var y = els.panelScroll.scrollTop;
+          if (!els.previewDock.classList.contains('is-compact') && y > 140) {
+            els.previewDock.classList.add('is-compact');
+          } else if (els.previewDock.classList.contains('is-compact') && y < 12) {
+            els.previewDock.classList.remove('is-compact');
+          }
+        }, { passive: true });
+
+        // Mode tabs
+        [els.tabTranslated, els.tabBilingual].forEach(function (tabEl) {
+          tabEl.addEventListener('click', function () {
+            state.mode = tabEl.getAttribute('data-mode') || 'translated';
+            renderAll();
+          });
+        });
+
+        // Vị trí
+        els.posSelect.addEventListener('change', function () {
+          state.position = els.posSelect.value;
+          renderAll();
+        });
+
+        els.edgeInput.addEventListener('input', function () {
+          var parsed = parseInt(els.edgeInput.value, 10);
+          if (!isNaN(parsed)) {
+            state.edgePct = Math.max(0, Math.min(30, parsed));
+            renderSubtitleInto(els.panelSubAnchor, els.panelSubBox);
+            renderSubtitleInto(els.playerSubAnchor, els.playerSubBox);
+          }
+        });
+
+        els.edgeInput.addEventListener('blur', function () {
+          var parsed = parseInt(els.edgeInput.value, 10);
+          state.edgePct = isNaN(parsed) ? 10 : Math.max(0, Math.min(30, parsed));
+          els.edgeInput.value = String(state.edgePct);
+          renderAll();
+        });
+
+        // Kiểu bản dịch
+        els.trFont.addEventListener('change', function () {
+          state.tr.font = els.trFont.value;
+          renderAll();
+        });
+
+        els.trSize.addEventListener('input', function () {
+          state.tr.size = parseInt(els.trSize.value, 10) || 100;
+          renderAll();
+        });
+
+        els.trColorCustom.addEventListener('input', function () {
+          state.tr.color = els.trColorCustom.value.toUpperCase();
+          renderAll();
+        });
+
+        els.trWeight.addEventListener('change', function () {
+          state.tr.weight = els.trWeight.value;
+          renderAll();
+        });
+
+        els.trEdge.addEventListener('change', function () {
+          state.tr.edge = els.trEdge.value;
+          renderAll();
+        });
+
+        // Kiểu dòng gốc
+        els.origSameSwitch.addEventListener('click', function () {
+          state.origSameAsTr = !state.origSameAsTr;
+          renderAll();
+        });
+
+        els.origFont.addEventListener('change', function () {
+          state.orig.font = els.origFont.value;
+          renderAll();
+        });
+
+        els.origSize.addEventListener('input', function () {
+          state.orig.size = parseInt(els.origSize.value, 10) || 100;
+          renderAll();
+        });
+
+        els.origColorCustom.addEventListener('input', function () {
+          state.orig.color = els.origColorCustom.value.toUpperCase();
+          renderAll();
+        });
+
+        els.origWeight.addEventListener('change', function () {
+          state.orig.weight = els.origWeight.value;
+          renderAll();
+        });
+
+        els.origEdge.addEventListener('change', function () {
+          state.orig.edge = els.origEdge.value;
+          renderAll();
+        });
+
+        els.lineOrder.addEventListener('change', function () {
+          state.lineOrder = els.lineOrder.value;
+          renderAll();
+        });
+
+        // Nền chung
+        els.bgColorCustom.addEventListener('input', function () {
+          state.bgColor = els.bgColorCustom.value.toUpperCase();
+          renderAll();
+        });
+
+        els.bgOpacity.addEventListener('input', function () {
+          state.bgOpacity = parseInt(els.bgOpacity.value, 10);
+          if (isNaN(state.bgOpacity)) state.bgOpacity = 75;
+          renderAll();
+        });
+
+        // Khôi phục mặc định
+        els.btnResetDefaults.addEventListener('click', function () {
+          var defaults = createDefaultState();
+          state.position = defaults.position;
+          state.edgePct = defaults.edgePct;
+          state.tr = defaults.tr;
+          state.origSameAsTr = defaults.origSameAsTr;
+          state.orig = defaults.orig;
+          state.lineOrder = defaults.lineOrder;
+          state.bgColor = defaults.bgColor;
+          state.bgOpacity = defaults.bgOpacity;
+          renderAll();
+          showToast('Đã khôi phục kiểu phụ đề mặc định.');
+        });
+
+        // Swatch buttons (delegated per group)
+        document.querySelectorAll('[data-swatch-group]').forEach(function (groupEl) {
+          var groupName = groupEl.getAttribute('data-swatch-group');
+          groupEl.addEventListener('click', function (ev) {
+            var btn = ev.target.closest('.swatch-btn');
+            if (!btn || btn.disabled) return;
+            var hex = (btn.getAttribute('data-color') || '#FFFFFF').toUpperCase();
+            if (groupName === 'tr') state.tr.color = hex;
+            if (groupName === 'orig') state.orig.color = hex;
+            if (groupName === 'bg') state.bgColor = hex;
+            renderAll();
+          });
+        });
+
+        // Player interactive controls
+        els.btnPlay.addEventListener('click', function () {
+          state.playerPlaying = !state.playerPlaying;
+          renderPlayerChrome();
+        });
+
+        els.btnMute.addEventListener('click', function () {
+          state.playerMuted = !state.playerMuted;
+          renderPlayerChrome();
+        });
+
+        els.btnDubflowToggle.addEventListener('click', function () {
+          state.playerSubtitlesOn = !state.playerSubtitlesOn;
+          renderPlayerChrome();
+        });
+
+        els.playerScrubber.addEventListener('click', function (ev) {
+          var rect = els.playerScrubber.getBoundingClientRect();
+          if (rect.width <= 0) return;
+          var ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+          state.playerProgress = Math.round(ratio * 100);
+          renderPlayerChrome();
+        });
+
+        els.playerScrubber.addEventListener('keydown', function (ev) {
+          if (ev.key === 'ArrowRight') {
+            state.playerProgress = Math.min(100, state.playerProgress + 5);
+            renderPlayerChrome();
+          } else if (ev.key === 'ArrowLeft') {
+            state.playerProgress = Math.max(0, state.playerProgress - 5);
+            renderPlayerChrome();
+          }
+        });
+
+        // System color scheme live updates when "Theo hệ thống" is chosen
+        try {
+          if (window.matchMedia) {
+            var mq = window.matchMedia('(prefers-color-scheme: dark)');
+            if (mq && mq.addEventListener) {
+              mq.addEventListener('change', function () {
+                if (state.themeChoice === 'system') renderAll();
+              });
+            }
+          }
+        } catch (e) {}
+
+        // Hash navigation
+        window.addEventListener('hashchange', function () {
+          var h = (window.location.hash || '').replace(/^#/, '');
+          applyPreset(h || 'S1-light', false);
+        });
+      }
+
+      // Initialize
+      mountScenes();
+      bindEvents();
+      var initialHash = (window.location.hash || '').replace(/^#/, '');
+      applyPreset(initialHash || 'S1-light', false);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DubFlow — Popup</title>
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('capture') === '1') {
+          document.documentElement.classList.add('is-capture');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    /* OD-LAYOUT-PRIMITIVES v1 — structure only: display, flex/grid, overflow, wrapping, ratio, geometry.
+       Put this @layer first; product CSS outside the layer wins ordinary layout rules.
+       Native hidden and closed-dialog states take precedence over component display rules. */
+    @layer od-layout {
+      [hidden]:not([hidden="until-found" i]) { display: none !important; }
+      dialog:not([open]) { display: none !important; }
+
+      :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+
+      /* containers */
+      .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+      .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+      .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+      .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+      .od-fill    { flex: 1 1 0; min-width: 0; }
+      .od-fixed   { flex: none; }
+      .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+
+      /* stacked information: each piece is its own line — never sibling inline spans */
+      .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+      :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+      .od-tile { display: grid; grid-template-rows: auto 1fr; }
+      :where(.od-tile) > :where(*) { display: block; }
+
+      .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+      .od-media-cover { object-fit: cover; }
+
+      /* functional inline SVG icons opt into bounded geometry; content SVGs keep their own */
+      .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+
+      /* data text only — authored copy is rewritten to its budget instead */
+      .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+      .od-clamp-2 { -webkit-line-clamp: 2; }
+      .od-clamp-3 { -webkit-line-clamp: 3; }
+      .od-lines-2 { min-height: calc(2 * 1.4em); }
+      .od-nowrap  { white-space: nowrap; }
+      .od-keep    { word-break: keep-all; overflow-wrap: anywhere; }
+
+      /* screen skeleton (optional): bars take their own space, the middle scrolls */
+      .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+      .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+
+      .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+                 padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+      .od-rail::-webkit-scrollbar { display: none; }
+      :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+      :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+
+      .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+      .od-touch  { min-width: 44px; min-height: 44px; }
+    }
+    :root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+    /* /OD-LAYOUT-PRIMITIVES v1 */
+
+    :root {
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+
+      --bg: #F4F6FA;
+      --surface: #FFFFFF;
+      --surface-2: #ECF0F6;
+      --border: #D8DEE8;
+      --text: #141A24;
+      --text-muted: #5A6578;
+      --primary: #2457D6;
+      --primary-hover: #1B46B4;
+      --primary-soft: #E6EEFE;
+      --on-primary: #FFFFFF;
+      --wait: #A85F00;
+      --error: #C2352B;
+      --focus: #2457D6;
+      --shadow-float: 0 4px 16px rgba(15, 19, 26, 0.16);
+      --edge-shadow-top: linear-gradient(to bottom, rgba(20, 26, 36, 0.16) 0%, rgba(20, 26, 36, 0.06) 42%, rgba(20, 26, 36, 0) 100%), linear-gradient(to bottom, var(--surface) 0%, transparent 100%);
+      --edge-shadow-bottom: linear-gradient(to top, rgba(20, 26, 36, 0.16) 0%, rgba(20, 26, 36, 0.06) 42%, rgba(20, 26, 36, 0) 100%), linear-gradient(to top, var(--surface) 0%, transparent 100%);
+      --stage-bg: #E8EDF5;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-pill: 999px;
+
+      --t-fast: 160ms ease-out;
+      --t-base: 180ms ease-out;
+
+      color-scheme: light;
+      caret-color: var(--primary);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0F131A;
+      --surface: #171C25;
+      --surface-2: #1F2531;
+      --border: #2B3341;
+      --text: #E7EBF2;
+      --text-muted: #9AA5B8;
+      --primary: #6B9BFF;
+      --primary-hover: #8DB2FF;
+      --primary-soft: #1C2B4D;
+      --on-primary: #0B1020;
+      --wait: #F2B544;
+      --error: #FF8A80;
+      --focus: #8DB2FF;
+      --shadow-float: 0 4px 16px rgba(0, 0, 0, 0.5);
+      --edge-shadow-top: linear-gradient(to bottom, rgba(0, 0, 0, 0.52) 0%, rgba(0, 0, 0, 0.2) 42%, rgba(0, 0, 0, 0) 100%), linear-gradient(to bottom, var(--surface) 0%, transparent 100%);
+      --edge-shadow-bottom: linear-gradient(to top, rgba(0, 0, 0, 0.52) 0%, rgba(0, 0, 0, 0.2) 42%, rgba(0, 0, 0, 0) 100%), linear-gradient(to top, var(--surface) 0%, transparent 100%);
+      --stage-bg: #090C11;
+
+      color-scheme: dark;
+      caret-color: var(--primary);
+    }
+
+    ::selection {
+      background: var(--primary-soft);
+      color: var(--text);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--text);
+      background: var(--stage-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Preview stage (normal view) */
+    .stage {
+      min-height: 100vh;
+      padding: 24px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .preview-bar {
+      width: 100%;
+      max-width: 680px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preview-bar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .preview-bar-title {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .preview-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preview-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .preview-btn:hover {
+        border-color: var(--primary);
+      }
+    }
+
+    .preview-btn[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .preview-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .preview-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    /* Capture mode: frame ONLY at (0, 0), exact 360x600 */
+    html.is-capture,
+    html.is-capture body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      width: 360px;
+      height: 600px;
+      overflow: hidden;
+    }
+
+    html.is-capture .preview-bar {
+      display: none !important;
+    }
+
+    html.is-capture .stage {
+      min-height: 0;
+      padding: 0;
+      margin: 0;
+      display: block;
+      width: 360px;
+      height: 600px;
+    }
+
+    html.is-capture .popup-frame {
+      box-shadow: none;
+      outline: none;
+    }
+
+    html.is-capture .scroll-edge {
+      transition: none;
+    }
+
+    /* ============================================================
+       DUBFLOW POPUP FRAME (360px x max 600px, radius 0)
+       ============================================================ */
+    .popup-frame {
+      width: 360px;
+      height: 600px;
+      max-height: 600px;
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      grid-template-rows: 48px 36px minmax(0, 1fr) 64px;
+      position: relative;
+      overflow: hidden;
+      outline: 1px solid var(--border);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* 1. HEADER (48px) */
+    .popup-header {
+      height: 48px;
+      padding: 0 12px 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      flex: none;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      display: block;
+      width: 24px;
+      height: 24px;
+      flex: none;
+    }
+
+    .brand-name {
+      margin: 0;
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-version {
+      font-size: 11px;
+      line-height: 16px;
+      font-weight: 400;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .icon-btn {
+      appearance: none;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .icon-btn:hover:not(:disabled) {
+        background: var(--surface-2);
+        color: var(--text);
+      }
+    }
+
+    .icon-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 2. SERVER ROW (fixed 36px in every state) */
+    .server-row {
+      height: 36px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex: none;
+    }
+
+    .server-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      flex: none;
+    }
+
+    .server-row.is-error .status-dot {
+      background: transparent;
+      border: 1.5px solid var(--error);
+    }
+
+    .server-text-block {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      flex: 1 1 0;
+      overflow: hidden;
+    }
+
+    .server-line {
+      font-size: 11px;
+      line-height: 16px;
+      font-weight: 400;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .server-line strong {
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .server-addr {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .server-error-line {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      min-width: 0;
+      font-size: 11px;
+      line-height: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .server-error-msg {
+      color: var(--error);
+      font-weight: 500;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 0 1 auto;
+    }
+
+    .server-error-sep {
+      color: var(--text-muted);
+      flex: none;
+    }
+
+    .server-help-link {
+      font-size: 11px;
+      line-height: 16px;
+      white-space: nowrap;
+      flex: none;
+    }
+
+    /* Inline action links */
+    .inline-link {
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      text-decoration: none;
+      border-radius: 3px;
+      width: fit-content;
+      transition: color var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .inline-link:hover {
+        color: var(--primary-hover);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+    }
+
+    .inline-link:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Signature: Signal path ("Đường đi tín hiệu") */
+    .signal-path {
+      display: block;
+      width: 58px;
+      height: 20px;
+      flex: none;
+    }
+
+    .signal-line {
+      stroke: var(--border);
+      stroke-width: 1;
+    }
+
+    .signal-node-idle {
+      fill: var(--surface);
+      stroke: var(--text-muted);
+      stroke-width: 1;
+    }
+
+    .signal-node-running {
+      fill: var(--primary);
+      stroke: none;
+    }
+
+    .signal-node-wait {
+      fill: var(--wait);
+      stroke: none;
+    }
+
+    .signal-node-error {
+      fill: var(--surface);
+      stroke: var(--error);
+      stroke-width: 1.25;
+      stroke-dasharray: 2.2 1.6;
+    }
+
+    .signal-node-skipped-strike {
+      stroke: var(--text-muted);
+      stroke-width: 1;
+    }
+
+    /* 3. SCROLLING BODY + EDGE SHADOWS */
+    .body-wrap {
+      position: relative;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+    }
+
+    .scroll-edge {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 16px;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      transition: opacity var(--t-base);
+    }
+
+    .scroll-edge-top {
+      top: 0;
+      background: var(--edge-shadow-top);
+      box-shadow: inset 0 1px 0 var(--border);
+    }
+
+    .scroll-edge-bottom {
+      bottom: 0;
+      background: var(--edge-shadow-bottom);
+      box-shadow: inset 0 -1px 0 var(--border);
+    }
+
+    .body-wrap.has-top-shadow .scroll-edge-top,
+    .body-wrap.has-bottom-shadow .scroll-edge-bottom {
+      opacity: 1;
+    }
+
+    .popup-body {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 16px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+      html,
+      .popup-body {
+        scrollbar-width: thin;
+        scrollbar-color: var(--border) transparent;
+      }
+    }
+
+    html::-webkit-scrollbar,
+    .popup-body::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    html::-webkit-scrollbar-track,
+    .popup-body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    html::-webkit-scrollbar-thumb,
+    .popup-body::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 999px;
+    }
+
+    html::-webkit-scrollbar-corner,
+    .popup-body::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    /* Section groups */
+    .group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .group + .group {
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .group-title {
+      margin: 0;
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 600;
+      color: var(--text);
+      text-wrap: balance;
+    }
+
+    /* Segmented control (2 segments, radius 8) */
+    .segmented-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 3px;
+      gap: 3px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .segment-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      padding: 7px 8px;
+      text-align: center;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .segment-btn:hover:not([aria-checked="true"]) {
+        color: var(--text);
+      }
+    }
+
+    .segment-btn[aria-checked="true"] {
+      background: var(--surface);
+      color: var(--primary);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+
+    .segment-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+    }
+
+    .muted-note {
+      margin: 0;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--text-muted);
+      text-wrap: pretty;
+    }
+
+    /* Dub-only container (plain in dub mode; dashed box in subtitle-only mode) */
+    .dub-only-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: background-color var(--t-base), border-color var(--t-base), padding var(--t-base);
+    }
+
+    .dub-only-note {
+      margin: 0;
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-wrap: pretty;
+    }
+
+    .dub-only-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: opacity var(--t-base);
+    }
+
+    .dub-only-group.is-sub-only {
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      background: var(--bg);
+    }
+
+    .dub-only-group.is-sub-only .dub-only-controls {
+      opacity: 0.48;
+      pointer-events: none;
+    }
+
+    .dub-only-group.is-sub-only .select-trigger {
+      padding: 0 8px;
+      gap: 4px;
+      font-size: 12px;
+      letter-spacing: -0.01em;
+    }
+
+    /* Form fields & labels */
+    .field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .field-value {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Voice row + custom select menu */
+    .voice-field {
+      position: relative;
+    }
+
+    .voice-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .select-trigger {
+      appearance: none;
+      flex: 1 1 0;
+      min-width: 0;
+      height: 36px;
+      padding: 0 10px 0 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color var(--t-fast), background-color var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .select-trigger:hover:not(:disabled) {
+        border-color: var(--text-muted);
+      }
+    }
+
+    .select-trigger:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .select-trigger:disabled {
+      cursor: not-allowed;
+      background: var(--surface-2);
+    }
+
+    .select-trigger-text {
+      display: block;
+      min-width: 0;
+      flex: 1 1 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .select-trigger-chevron {
+      color: var(--text-muted);
+      transition: transform var(--t-fast);
+    }
+
+    .select-trigger[aria-expanded="true"] .select-trigger-chevron {
+      transform: rotate(180deg);
+    }
+
+    .voice-preview-btn {
+      appearance: none;
+      width: 36px;
+      height: 36px;
+      flex: none;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .voice-preview-btn:hover:not(:disabled) {
+        background: var(--primary-soft);
+        border-color: var(--primary);
+      }
+    }
+
+    .voice-preview-btn[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .voice-preview-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .voice-preview-btn:disabled {
+      cursor: not-allowed;
+      color: var(--text-muted);
+      background: var(--surface-2);
+    }
+
+    .voice-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 44px;
+      z-index: 10;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-float);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .voice-option {
+      appearance: none;
+      width: 100%;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 400;
+      padding: 8px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .voice-option:hover {
+        background: var(--surface-2);
+      }
+    }
+
+    .voice-option[aria-selected="true"] {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .voice-option:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+
+    .voice-option-check {
+      opacity: 0;
+      color: var(--primary);
+    }
+
+    .voice-option[aria-selected="true"] .voice-option-check {
+      opacity: 1;
+    }
+
+    /* Two side-by-side volume sliders */
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .slider-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .range-input {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 20px;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .range-input:disabled {
+      cursor: not-allowed;
+    }
+
+    .range-input:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    .range-input::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(
+        to right,
+        var(--primary) 0%,
+        var(--primary) var(--pct, 0%),
+        var(--border) var(--pct, 0%),
+        var(--border) 100%
+      );
+    }
+
+    .range-input:disabled::-webkit-slider-runnable-track {
+      background: linear-gradient(
+        to right,
+        var(--text-muted) 0%,
+        var(--text-muted) var(--pct, 0%),
+        var(--border) var(--pct, 0%),
+        var(--border) 100%
+      );
+    }
+
+    .range-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      margin-top: -5px;
+      transition: transform var(--t-fast), border-color var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .range-input:hover:not(:disabled)::-webkit-slider-thumb {
+        transform: scale(1.1);
+        border-color: var(--primary-hover);
+      }
+    }
+
+    .range-input:disabled::-webkit-slider-thumb {
+      border-color: var(--text-muted);
+    }
+
+    .range-input::-moz-range-track {
+      height: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--border);
+    }
+
+    .range-input::-moz-range-progress {
+      height: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+    }
+
+    .range-input:disabled::-moz-range-progress {
+      background: var(--text-muted);
+    }
+
+    .range-input::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      box-sizing: border-box;
+    }
+
+    .range-input:disabled::-moz-range-thumb {
+      border-color: var(--text-muted);
+    }
+
+    /* Switch row ("Âm nền") */
+    .switch-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 2px;
+    }
+
+    .switch-copy {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+      flex: 1 1 0;
+    }
+
+    .switch-label {
+      display: block;
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .switch-desc {
+      display: block;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--text-muted);
+      text-wrap: pretty;
+    }
+
+    .switch-btn {
+      appearance: none;
+      position: relative;
+      width: 36px;
+      height: 20px;
+      flex: none;
+      margin-top: 2px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-pill);
+      background: var(--border);
+      cursor: pointer;
+      transition: background-color var(--t-base);
+    }
+
+    .switch-btn[aria-checked="true"] {
+      background: var(--primary);
+    }
+
+    .switch-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .switch-btn:disabled {
+      cursor: not-allowed;
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      transition: transform var(--t-base);
+    }
+
+    [data-theme="dark"] .switch-btn[aria-checked="true"] .switch-knob {
+      background: var(--on-primary);
+    }
+
+    .switch-btn[aria-checked="true"] .switch-knob {
+      transform: translateX(16px);
+    }
+
+    /* Native styled select */
+    .select-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .native-select {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      height: 36px;
+      padding: 0 32px 0 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: border-color var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .native-select:hover:not(:disabled) {
+        border-color: var(--text-muted);
+      }
+    }
+
+    .native-select:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .native-select-chevron {
+      position: absolute;
+      right: 10px;
+      pointer-events: none;
+      color: var(--text-muted);
+    }
+
+    /* Disclosure ("Nâng cao") */
+    .disclosure-btn {
+      appearance: none;
+      width: 100%;
+      padding: 4px 0;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      text-wrap: balance;
+      transition: color var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .disclosure-btn:hover {
+        color: var(--primary);
+      }
+    }
+
+    .disclosure-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .disclosure-chevron {
+      color: var(--text-muted);
+      transition: transform var(--t-base);
+    }
+
+    .disclosure-btn[aria-expanded="true"] .disclosure-chevron {
+      transform: rotate(180deg);
+    }
+
+    .disclosure-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 2px;
+    }
+
+    .ai-row {
+      display: grid;
+      gap: 4px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .ai-row-title {
+      display: block;
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .ai-row-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--text-muted);
+      text-wrap: pretty;
+    }
+
+    /* 4. FOOTER (fixed, 64px) */
+    .popup-footer {
+      height: 64px;
+      padding: 0 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex: none;
+    }
+
+    .save-status {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 400;
+      color: var(--text-muted);
+      min-width: 0;
+      flex: 1 1 0;
+      text-wrap: pretty;
+    }
+
+    .save-status.is-dirty {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .save-btn {
+      appearance: none;
+      width: 120px;
+      height: 36px;
+      flex: none;
+      padding: 0 14px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast), opacity var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .save-btn:hover:not(:disabled) {
+        background: var(--primary-hover);
+      }
+    }
+
+    .save-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .save-btn[data-state="saved"] {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text-muted);
+      cursor: default;
+    }
+
+    .save-btn[data-state="saving"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      opacity: 0.88;
+      cursor: progress;
+    }
+
+    .spinner-icon {
+      animation: spin 720ms linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+      .spinner-icon {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <!-- External preview picker: sits outside the popup frame, completely hidden when ?capture=1 -->
+    <aside class="preview-bar" aria-label="Công cụ xem trước, không thuộc thiết kế">
+      <div class="preview-bar-head">
+        <span class="preview-bar-title">Công cụ xem trước, không thuộc thiết kế</span>
+        <div class="preview-controls" role="group" aria-label="Chọn giao diện sáng hoặc tối">
+          <button type="button" class="preview-btn" data-preview-theme="light" aria-pressed="true">Sáng</button>
+          <button type="button" class="preview-btn" data-preview-theme="dark" aria-pressed="false">Tối</button>
+        </div>
+      </div>
+      <div class="preview-controls" role="group" aria-label="Chọn trạng thái mẫu">
+        <button type="button" class="preview-btn" data-preview-state="P1" aria-pressed="true">P1 · Mặc định</button>
+        <button type="button" class="preview-btn" data-preview-state="P2" aria-pressed="false">P2 · Cuộn &amp; Chưa lưu</button>
+        <button type="button" class="preview-btn" data-preview-state="P3" aria-pressed="false">P3 · Chỉ phụ đề</button>
+        <button type="button" class="preview-btn" data-preview-state="P4" aria-pressed="false">P4 · Lỗi server</button>
+        <button type="button" class="preview-btn" data-preview-state="P5" aria-pressed="false">P5 · Nâng cao</button>
+      </div>
+    </aside>
+
+    <!-- POPUP FRAME: exact 360px width, max-height 600px, radius 0 -->
+    <main class="popup-frame" id="popup-frame" data-theme="light" aria-label="Tiện ích DubFlow">
+      <!-- 1. HEADER (48px) -->
+      <header class="popup-header">
+        <div class="brand-lockup">
+          <svg class="brand-logo" viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
+            <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--primary)"></rect>
+            <rect x="6" y="8.5" width="10" height="3" rx="1.5" fill="var(--on-primary)" opacity="0.48"></rect>
+            <circle cx="7.5" cy="17.5" r="1.75" fill="var(--on-primary)"></circle>
+            <rect x="11.5" y="16" width="10.5" height="3" rx="1.5" fill="var(--on-primary)"></rect>
+          </svg>
+          <h1 class="brand-name">DubFlow</h1>
+          <span class="brand-version tabular">0.1.0</span>
+        </div>
+        <button type="button" class="icon-btn" id="btn-open-settings" aria-label="Mở trang cài đặt" title="Mở trang cài đặt">
+          <svg class="od-icon" style="--od-icon-size: 18px;" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="2.75"></circle>
+            <path d="M16.2 12.1a1.35 1.35 0 0 0 .27 1.49l.05.05a1.64 1.64 0 1 1-2.32 2.32l-.05-.05a1.35 1.35 0 0 0-1.49-.27 1.35 1.35 0 0 0-.82 1.24v.14a1.64 1.64 0 1 1-3.28 0v-.08a1.35 1.35 0 0 0-.88-1.24 1.35 1.35 0 0 0-1.49.27l-.05.05a1.64 1.64 0 1 1-2.32-2.32l.05-.05a1.35 1.35 0 0 0 .27-1.49 1.35 1.35 0 0 0-1.24-.82H2.7a1.64 1.64 0 1 1 0-3.28h.08a1.35 1.35 0 0 0 1.24-.88 1.35 1.35 0 0 0-.27-1.49l-.05-.05a1.64 1.64 0 1 1 2.32-2.32l.05.05a1.35 1.35 0 0 0 1.49.27h.06a1.35 1.35 0 0 0 .82-1.24V2.7a1.64 1.64 0 1 1 3.28 0v.08a1.35 1.35 0 0 0 .82 1.24 1.35 1.35 0 0 0 1.49-.27l.05-.05a1.64 1.64 0 1 1 2.32 2.32l-.05.05a1.35 1.35 0 0 0-.27 1.49v.06a1.35 1.35 0 0 0 1.24.82h.14a1.64 1.64 0 1 1 0 3.28h-.08a1.35 1.35 0 0 0-1.24.82Z"></path>
+          </svg>
+        </button>
+      </header>
+
+      <!-- 2. SERVER ROW (fixed 36px in every state) -->
+      <section class="server-row" id="server-row" aria-label="Trạng thái server giọng đọc">
+        <div class="server-info">
+          <span class="status-dot" aria-hidden="true"></span>
+          <div class="server-text-block">
+            <div class="server-line" id="server-connected-line">
+              Server máy bạn · <span class="server-addr">127.0.0.1:8765</span> · <strong>Đã nối</strong>
+            </div>
+            <div class="server-error-line" id="server-error-line" hidden>
+              <span class="server-error-msg">Không nối được server</span>
+              <span class="server-error-sep" aria-hidden="true">·</span>
+              <button type="button" class="inline-link server-help-link" id="btn-server-help">
+                <span>Cách bật server</span>
+                <svg class="od-icon" style="--od-icon-size: 11px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 3.5L10.5 8L6 12.5"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Miniature 5-node signal path: Phụ đề -> Dịch -> Giọng (máy bạn) -> Nền -> Loa -->
+        <svg class="signal-path" id="signal-path" viewBox="0 0 58 20" width="58" height="20" role="group" aria-label="Đường đi tín hiệu">
+          <line class="signal-line" x1="5" y1="10" x2="53" y2="10" aria-hidden="true"></line>
+          <circle class="signal-node-idle" cx="5" cy="10" r="2.5" role="img" aria-label="Phụ đề">
+            <title>Phụ đề</title>
+          </circle>
+          <circle class="signal-node-idle" cx="17" cy="10" r="2.5" role="img" aria-label="Dịch">
+            <title>Dịch</title>
+          </circle>
+          <circle id="signal-voice-node" class="signal-node-running" cx="29" cy="10" r="4" role="img" aria-label="Giọng (máy bạn)">
+            <title>Giọng (máy bạn)</title>
+          </circle>
+          <circle class="signal-node-idle" cx="41" cy="10" r="2.5" role="img" aria-label="Nền">
+            <title>Nền</title>
+          </circle>
+          <circle class="signal-node-idle" cx="53" cy="10" r="2.5" role="img" aria-label="Loa">
+            <title>Loa</title>
+          </circle>
+        </svg>
+      </section>
+
+      <!-- 3. SCROLLING BODY -->
+      <div class="body-wrap" id="body-wrap">
+        <div class="scroll-edge scroll-edge-top" aria-hidden="true"></div>
+        <div class="popup-body" id="popup-body" tabindex="0" aria-label="Tuỳ chỉnh lồng tiếng và phụ đề">
+
+          <!-- Group a: Giọng và phụ đề -->
+          <section class="group" aria-labelledby="group-voice-title">
+            <h2 class="group-title" id="group-voice-title">Giọng và phụ đề</h2>
+
+            <!-- Segmented control -->
+            <div class="segmented-block">
+              <div class="segmented" role="radiogroup" aria-label="Chế độ phát">
+                <button type="button" class="segment-btn" role="radio" id="mode-dub" data-mode="dub" aria-checked="true">Lồng tiếng + phụ đề</button>
+                <button type="button" class="segment-btn" role="radio" id="mode-sub" data-mode="sub" aria-checked="false">Chỉ phụ đề</button>
+              </div>
+              <p class="muted-note" id="mode-desc">Nghe giọng Việt đọc thay, kèm phụ đề trên video.</p>
+            </div>
+
+            <!-- Dub-only controls (wrapped in dashed box when mode = Chỉ phụ đề) -->
+            <div class="dub-only-group" id="dub-only-group">
+              <p class="dub-only-note" id="dub-only-note" hidden>Không dùng ở chế độ Chỉ phụ đề</p>
+
+              <div class="dub-only-controls" id="dub-only-controls">
+                <!-- Voice row -->
+                <div class="field-block voice-field">
+                  <span class="field-label" id="voice-label">Giọng đọc</span>
+                  <div class="voice-row">
+                    <button
+                      type="button"
+                      class="select-trigger"
+                      id="voice-trigger"
+                      aria-labelledby="voice-label voice-trigger-text"
+                      aria-haspopup="listbox"
+                      aria-expanded="false"
+                      aria-controls="voice-menu"
+                    >
+                      <span class="select-trigger-text" id="voice-trigger-text">Ngọc Anh · Nữ · miền Bắc (mẫu)</span>
+                      <svg class="od-icon select-trigger-chevron" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 6L8 10L12 6"></path>
+                      </svg>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="voice-preview-btn"
+                      id="voice-preview-btn"
+                      aria-label="Nghe thử giọng"
+                      aria-pressed="false"
+                      title="Nghe thử giọng"
+                    >
+                      <svg class="od-icon" id="voice-play-icon" style="--od-icon-size: 15px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 3.5L12.5 8L5 12.5V3.5Z"></path>
+                      </svg>
+                      <svg class="od-icon" id="voice-stop-icon" style="--od-icon-size: 15px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                        <rect x="4.5" y="4.5" width="7" height="7" rx="1"></rect>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div class="voice-menu" id="voice-menu" role="listbox" aria-labelledby="voice-label" hidden>
+                    <button type="button" class="voice-option" role="option" data-voice="Ngọc Anh · Nữ · miền Bắc (mẫu)" aria-selected="true">
+                      <span>Ngọc Anh · Nữ · miền Bắc (mẫu)</span>
+                      <svg class="od-icon voice-option-check" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3.5 8.5L6.5 11.5L12.5 4.5"></path>
+                      </svg>
+                    </button>
+                    <button type="button" class="voice-option" role="option" data-voice="Minh Quân · Nam · miền Bắc" aria-selected="false">
+                      <span>Minh Quân · Nam · miền Bắc</span>
+                      <svg class="od-icon voice-option-check" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3.5 8.5L6.5 11.5L12.5 4.5"></path>
+                      </svg>
+                    </button>
+                    <button type="button" class="voice-option" role="option" data-voice="Thảo Vy · Nữ · miền Nam" aria-selected="false">
+                      <span>Thảo Vy · Nữ · miền Nam</span>
+                      <svg class="od-icon voice-option-check" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3.5 8.5L6.5 11.5L12.5 4.5"></path>
+                      </svg>
+                    </button>
+                    <button type="button" class="voice-option" role="option" data-voice="Gia Bảo · Nam · miền Nam" aria-selected="false">
+                      <span>Gia Bảo · Nam · miền Nam</span>
+                      <svg class="od-icon voice-option-check" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3.5 8.5L6.5 11.5L12.5 4.5"></path>
+                      </svg>
+                    </button>
+                    <button type="button" class="voice-option" role="option" data-voice="Phương Linh · Nữ · miền Trung" aria-selected="false">
+                      <span>Phương Linh · Nữ · miền Trung</span>
+                      <svg class="od-icon voice-option-check" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3.5 8.5L6.5 11.5L12.5 4.5"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Two volume sliders side by side -->
+                <div class="sliders-grid">
+                  <div class="slider-field">
+                    <div class="field-head">
+                      <label class="field-label" for="slider-original">Âm gốc</label>
+                      <span class="field-value tabular" id="val-original">0%</span>
+                    </div>
+                    <input type="range" class="range-input" id="slider-original" min="0" max="100" step="5" value="0" style="--pct: 0%;">
+                  </div>
+
+                  <div class="slider-field">
+                    <div class="field-head">
+                      <label class="field-label" for="slider-dub">Âm dịch</label>
+                      <span class="field-value tabular" id="val-dub">100%</span>
+                    </div>
+                    <input type="range" class="range-input" id="slider-dub" min="0" max="100" step="5" value="100" style="--pct: 100%;">
+                  </div>
+                </div>
+
+                <!-- Switch row: Âm nền -->
+                <div class="switch-row">
+                  <div class="switch-copy">
+                    <span class="switch-label" id="bg-audio-label">Âm nền</span>
+                    <span class="switch-desc" id="bg-audio-desc">Tắt để máy đỡ tải: dùng tiếng gốc hạ nhỏ</span>
+                  </div>
+                  <button
+                    type="button"
+                    class="switch-btn"
+                    id="switch-bg-audio"
+                    role="switch"
+                    aria-checked="true"
+                    aria-labelledby="bg-audio-label"
+                    aria-describedby="bg-audio-desc"
+                  >
+                    <span class="switch-knob" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row: Phụ đề -->
+            <div class="field-block">
+              <div class="field-head">
+                <label class="field-label" for="select-subtitle">Phụ đề</label>
+                <button type="button" class="inline-link" id="btn-subtitle-style">
+                  <span>Tuỳ chỉnh kiểu</span>
+                  <svg class="od-icon" style="--od-icon-size: 12px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 3.5L10.5 8L6 12.5"></path>
+                  </svg>
+                </button>
+              </div>
+              <div class="select-wrap">
+                <select class="native-select" id="select-subtitle">
+                  <option value="bilingual" selected>Song ngữ</option>
+                  <option value="translated">Chỉ bản dịch</option>
+                </select>
+                <svg class="od-icon native-select-chevron" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 6L8 10L12 6"></path>
+                </svg>
+              </div>
+            </div>
+          </section>
+
+          <!-- Group b: Nguồn dịch -->
+          <section class="group" aria-labelledby="group-source-title">
+            <h2 class="group-title" id="group-source-title">Nguồn dịch</h2>
+            <div class="field-block">
+              <div class="select-wrap">
+                <select class="native-select" id="select-translator" aria-label="Nguồn dịch">
+                  <option value="google" selected>Google Translate</option>
+                  <option value="ai" disabled>Dịch bằng AI (chưa cấu hình)</option>
+                </select>
+                <svg class="od-icon native-select-chevron" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 6L8 10L12 6"></path>
+                </svg>
+              </div>
+              <p class="muted-note">Dịch miễn phí qua Google. Thêm dịch bằng AI trong phần Nâng cao.</p>
+            </div>
+          </section>
+
+          <!-- Group c: Nâng cao (disclosure, collapsed by default) -->
+          <section class="group" aria-labelledby="btn-advanced-disclosure">
+            <button
+              type="button"
+              class="disclosure-btn"
+              id="btn-advanced-disclosure"
+              aria-expanded="false"
+              aria-controls="advanced-panel"
+            >
+              <span>Nâng cao</span>
+              <svg class="od-icon disclosure-chevron" style="--od-icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 6L8 10L12 6"></path>
+              </svg>
+            </button>
+
+            <div class="disclosure-panel" id="advanced-panel" hidden>
+              <div class="ai-row">
+                <span class="ai-row-title">Dịch bằng AI</span>
+                <div class="ai-row-meta">
+                  <span>Chưa cấu hình ·</span>
+                  <button type="button" class="inline-link" id="btn-ai-settings">
+                    <span>Cài trong trang Cài đặt</span>
+                    <svg class="od-icon" style="--od-icon-size: 12px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M6 3.5L10.5 8L6 12.5"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+        <div class="scroll-edge scroll-edge-bottom" aria-hidden="true"></div>
+      </div>
+
+      <!-- 4. FOOTER (64px) -->
+      <footer class="popup-footer">
+        <span class="save-status" id="save-status" aria-live="polite">Đã lưu</span>
+        <button type="button" class="save-btn" id="btn-save" data-state="saved" disabled>
+          <svg class="od-icon spinner-icon" id="save-spinner" style="--od-icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" hidden>
+            <path d="M8 2.5A5.5 5.5 0 1 1 2.8 9.8"></path>
+          </svg>
+          <span id="btn-save-label">Lưu</span>
+        </button>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var state = {
+        preset: 'P1',
+        theme: 'light',
+        serverConnected: true,
+        mode: 'dub',
+        voice: 'Ngọc Anh · Nữ · miền Bắc (mẫu)',
+        originalVol: 0,
+        dubVol: 100,
+        bgAudio: true,
+        subtitleMode: 'bilingual',
+        translator: 'google',
+        advancedOpen: false,
+        saveState: 'saved',
+        voiceMenuOpen: false,
+        previewingVoice: false
+      };
+
+      var saveTimer = null;
+      var voicePreviewTimer = null;
+      var noticeTimer = null;
+      var transientNotice = null;
+      var scrollSyncToken = 0;
+
+      var els = {
+        frame: document.getElementById('popup-frame'),
+        serverRow: document.getElementById('server-row'),
+        serverConnectedLine: document.getElementById('server-connected-line'),
+        serverErrorLine: document.getElementById('server-error-line'),
+        btnServerHelp: document.getElementById('btn-server-help'),
+        signalPath: document.getElementById('signal-path'),
+        signalVoiceNode: document.getElementById('signal-voice-node'),
+        bodyWrap: document.getElementById('body-wrap'),
+        popupBody: document.getElementById('popup-body'),
+        modeDub: document.getElementById('mode-dub'),
+        modeSub: document.getElementById('mode-sub'),
+        modeDesc: document.getElementById('mode-desc'),
+        dubOnlyGroup: document.getElementById('dub-only-group'),
+        dubOnlyNote: document.getElementById('dub-only-note'),
+        voiceTrigger: document.getElementById('voice-trigger'),
+        voiceTriggerText: document.getElementById('voice-trigger-text'),
+        voicePreviewBtn: document.getElementById('voice-preview-btn'),
+        voicePlayIcon: document.getElementById('voice-play-icon'),
+        voiceStopIcon: document.getElementById('voice-stop-icon'),
+        voiceMenu: document.getElementById('voice-menu'),
+        voiceOptions: Array.prototype.slice.call(document.querySelectorAll('.voice-option')),
+        sliderOriginal: document.getElementById('slider-original'),
+        valOriginal: document.getElementById('val-original'),
+        sliderDub: document.getElementById('slider-dub'),
+        valDub: document.getElementById('val-dub'),
+        switchBgAudio: document.getElementById('switch-bg-audio'),
+        selectSubtitle: document.getElementById('select-subtitle'),
+        selectTranslator: document.getElementById('select-translator'),
+        btnAdvanced: document.getElementById('btn-advanced-disclosure'),
+        advancedPanel: document.getElementById('advanced-panel'),
+        saveStatus: document.getElementById('save-status'),
+        btnSave: document.getElementById('btn-save'),
+        saveSpinner: document.getElementById('save-spinner'),
+        btnSaveLabel: document.getElementById('btn-save-label'),
+        btnOpenSettings: document.getElementById('btn-open-settings'),
+        btnSubtitleStyle: document.getElementById('btn-subtitle-style'),
+        btnAiSettings: document.getElementById('btn-ai-settings'),
+        previewStateBtns: Array.prototype.slice.call(document.querySelectorAll('[data-preview-state]')),
+        previewThemeBtns: Array.prototype.slice.call(document.querySelectorAll('[data-preview-theme]'))
+      };
+
+      function setHidden(el, hide) {
+        if (el) el.toggleAttribute('hidden', !!hide);
+      }
+
+      function updateScrollShadows() {
+        var el = els.popupBody;
+        if (!el || !els.bodyWrap) return;
+        var hasTop = el.scrollTop > 2;
+        var hasBottom = el.scrollTop + el.clientHeight < el.scrollHeight - 2;
+        els.bodyWrap.classList.toggle('has-top-shadow', hasTop);
+        els.bodyWrap.classList.toggle('has-bottom-shadow', hasBottom);
+      }
+
+      function renderTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        if (els.frame) {
+          els.frame.setAttribute('data-theme', state.theme);
+        }
+        els.previewThemeBtns.forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.getAttribute('data-preview-theme') === state.theme ? 'true' : 'false');
+        });
+      }
+
+      function renderPreviewBar() {
+        els.previewStateBtns.forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.getAttribute('data-preview-state') === state.preset ? 'true' : 'false');
+        });
+      }
+
+      function renderServerRow() {
+        var connected = state.serverConnected;
+        els.serverRow.classList.toggle('is-error', !connected);
+        setHidden(els.serverConnectedLine, !connected);
+        setHidden(els.serverErrorLine, connected);
+
+        if (connected) {
+          els.signalVoiceNode.setAttribute('class', 'signal-node-running');
+          els.signalVoiceNode.setAttribute('r', '4');
+        } else {
+          els.signalVoiceNode.setAttribute('class', 'signal-node-error');
+          els.signalVoiceNode.setAttribute('r', '3.5');
+        }
+      }
+
+      function renderModeAndDubControls() {
+        var isSubOnly = state.mode === 'sub';
+        els.modeDub.setAttribute('aria-checked', isSubOnly ? 'false' : 'true');
+        els.modeSub.setAttribute('aria-checked', isSubOnly ? 'true' : 'false');
+        els.modeDesc.textContent = isSubOnly
+          ? 'Chỉ hiện phụ đề dịch, giữ nguyên tiếng gốc.'
+          : 'Nghe giọng Việt đọc thay, kèm phụ đề trên video.';
+
+        els.dubOnlyGroup.classList.toggle('is-sub-only', isSubOnly);
+        setHidden(els.dubOnlyNote, !isSubOnly);
+
+        els.voiceTrigger.disabled = isSubOnly;
+        els.voicePreviewBtn.disabled = isSubOnly;
+        els.sliderOriginal.disabled = isSubOnly;
+        els.sliderDub.disabled = isSubOnly;
+        els.switchBgAudio.disabled = isSubOnly;
+
+        if (isSubOnly && state.voiceMenuOpen) {
+          closeVoiceMenu(false);
+        }
+        if (isSubOnly && state.previewingVoice) {
+          stopVoicePreview();
+        }
+      }
+
+      function renderVoice() {
+        els.voiceTriggerText.textContent = state.voice;
+        els.voiceOptions.forEach(function (opt) {
+          opt.setAttribute('aria-selected', opt.getAttribute('data-voice') === state.voice ? 'true' : 'false');
+        });
+      }
+
+      function renderSliders() {
+        els.sliderOriginal.value = String(state.originalVol);
+        els.sliderOriginal.style.setProperty('--pct', state.originalVol + '%');
+        els.valOriginal.textContent = state.originalVol + '%';
+
+        els.sliderDub.value = String(state.dubVol);
+        els.sliderDub.style.setProperty('--pct', state.dubVol + '%');
+        els.valDub.textContent = state.dubVol + '%';
+      }
+
+      function renderSwitchesAndSelects() {
+        els.switchBgAudio.setAttribute('aria-checked', state.bgAudio ? 'true' : 'false');
+        els.selectSubtitle.value = state.subtitleMode;
+        els.selectTranslator.value = state.translator;
+      }
+
+      function renderAdvanced() {
+        els.btnAdvanced.setAttribute('aria-expanded', state.advancedOpen ? 'true' : 'false');
+        setHidden(els.advancedPanel, !state.advancedOpen);
+      }
+
+      function renderSaveFooter() {
+        els.btnSave.setAttribute('data-state', state.saveState);
+
+        if (state.saveState === 'saved') {
+          els.btnSave.disabled = true;
+          setHidden(els.saveSpinner, true);
+          els.btnSaveLabel.textContent = 'Lưu';
+        } else if (state.saveState === 'dirty') {
+          els.btnSave.disabled = false;
+          setHidden(els.saveSpinner, true);
+          els.btnSaveLabel.textContent = 'Lưu';
+        } else {
+          els.btnSave.disabled = true;
+          setHidden(els.saveSpinner, false);
+          els.btnSaveLabel.textContent = 'Đang lưu…';
+        }
+
+        if (transientNotice) {
+          els.saveStatus.textContent = transientNotice;
+          els.saveStatus.classList.remove('is-dirty');
+          return;
+        }
+
+        if (state.saveState === 'dirty') {
+          els.saveStatus.textContent = 'Có thay đổi chưa lưu';
+          els.saveStatus.classList.add('is-dirty');
+        } else if (state.saveState === 'saving') {
+          els.saveStatus.textContent = 'Đang lưu thay đổi…';
+          els.saveStatus.classList.remove('is-dirty');
+        } else {
+          els.saveStatus.textContent = 'Đã lưu';
+          els.saveStatus.classList.remove('is-dirty');
+        }
+      }
+
+      function renderAll() {
+        renderTheme();
+        renderPreviewBar();
+        renderServerRow();
+        renderModeAndDubControls();
+        renderVoice();
+        renderSliders();
+        renderSwitchesAndSelects();
+        renderAdvanced();
+        renderSaveFooter();
+        updateScrollShadows();
+      }
+
+      function markDirty() {
+        if (saveTimer) {
+          clearTimeout(saveTimer);
+          saveTimer = null;
+        }
+        transientNotice = null;
+        state.saveState = 'dirty';
+        renderSaveFooter();
+      }
+
+      function showTransientNotice(message) {
+        if (noticeTimer) {
+          clearTimeout(noticeTimer);
+        }
+        transientNotice = message;
+        renderSaveFooter();
+        noticeTimer = setTimeout(function () {
+          transientNotice = null;
+          noticeTimer = null;
+          renderSaveFooter();
+        }, 2000);
+      }
+
+      function openVoiceMenu() {
+        if (els.voiceTrigger.disabled) return;
+        state.voiceMenuOpen = true;
+        els.voiceTrigger.setAttribute('aria-expanded', 'true');
+        setHidden(els.voiceMenu, false);
+        var selected = els.voiceMenu.querySelector('[aria-selected="true"]');
+        if (selected) {
+          selected.focus();
+        }
+      }
+
+      function closeVoiceMenu(returnFocus) {
+        state.voiceMenuOpen = false;
+        els.voiceTrigger.setAttribute('aria-expanded', 'false');
+        setHidden(els.voiceMenu, true);
+        if (returnFocus && !els.voiceTrigger.disabled) {
+          els.voiceTrigger.focus();
+        }
+      }
+
+      function stopVoicePreview() {
+        if (voicePreviewTimer) {
+          clearTimeout(voicePreviewTimer);
+          voicePreviewTimer = null;
+        }
+        state.previewingVoice = false;
+        els.voicePreviewBtn.setAttribute('aria-pressed', 'false');
+        setHidden(els.voicePlayIcon, false);
+        setHidden(els.voiceStopIcon, true);
+      }
+
+      function toggleVoicePreview() {
+        if (els.voicePreviewBtn.disabled) return;
+        if (state.previewingVoice) {
+          stopVoicePreview();
+          return;
+        }
+        state.previewingVoice = true;
+        els.voicePreviewBtn.setAttribute('aria-pressed', 'true');
+        setHidden(els.voicePlayIcon, true);
+        setHidden(els.voiceStopIcon, false);
+
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            var ctx = new AudioCtx();
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(440, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(528, ctx.currentTime + 0.16);
+            gain.gain.setValueAtTime(0.001, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.06, ctx.currentTime + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.34);
+            setTimeout(function () {
+              try { ctx.close(); } catch (e) {}
+            }, 420);
+          }
+        } catch (e) {}
+
+        voicePreviewTimer = setTimeout(function () {
+          stopVoicePreview();
+        }, 1200);
+      }
+
+      function syncUrlHash() {
+        var target = '#' + state.preset + '-' + state.theme;
+        try {
+          if (window.location.hash !== target) {
+            history.replaceState(null, '', window.location.pathname + window.location.search + target);
+          }
+        } catch (e) {}
+      }
+
+      function applyPreset(presetId, themeName, shouldSyncHash) {
+        if (saveTimer) {
+          clearTimeout(saveTimer);
+          saveTimer = null;
+        }
+        if (noticeTimer) {
+          clearTimeout(noticeTimer);
+          noticeTimer = null;
+        }
+        transientNotice = null;
+        closeVoiceMenu(false);
+        stopVoicePreview();
+
+        state.preset = presetId;
+        state.theme = themeName === 'dark' ? 'dark' : 'light';
+
+        // Reset defaults
+        state.serverConnected = true;
+        state.mode = 'dub';
+        state.voice = 'Ngọc Anh · Nữ · miền Bắc (mẫu)';
+        state.originalVol = 0;
+        state.dubVol = 100;
+        state.bgAudio = true;
+        state.subtitleMode = 'bilingual';
+        state.translator = 'google';
+        state.advancedOpen = false;
+        state.saveState = 'saved';
+
+        var scrollTarget = 'top';
+
+        if (presetId === 'P2') {
+          state.originalVol = 15;
+          state.dubVol = 90;
+          state.saveState = 'dirty';
+          scrollTarget = 'middle';
+        } else if (presetId === 'P3') {
+          state.mode = 'sub';
+          scrollTarget = 'top';
+        } else if (presetId === 'P4') {
+          state.serverConnected = false;
+          scrollTarget = 'top';
+        } else if (presetId === 'P5') {
+          state.advancedOpen = true;
+          scrollTarget = 'bottom';
+        }
+
+        renderAll();
+
+        var myToken = ++scrollSyncToken;
+
+        function applyScrollTarget() {
+          if (myToken !== scrollSyncToken) return;
+          var body = els.popupBody;
+          if (!body) return;
+          var maxScroll = Math.max(0, body.scrollHeight - body.clientHeight);
+          if (scrollTarget === 'middle') {
+            body.scrollTop = maxScroll / 2;
+          } else if (scrollTarget === 'bottom') {
+            body.scrollTop = maxScroll;
+          } else {
+            body.scrollTop = 0;
+          }
+          updateScrollShadows();
+        }
+
+        applyScrollTarget();
+        requestAnimationFrame(function () {
+          applyScrollTarget();
+          requestAnimationFrame(applyScrollTarget);
+        });
+
+        if (shouldSyncHash) {
+          syncUrlHash();
+        }
+      }
+
+      function parseHash(rawHash) {
+        var clean = (rawHash || '').replace(/^#/, '').trim();
+        var match = /^(P[1-5])(?:-(light|dark))?$/i.exec(clean);
+        if (!match) {
+          return { preset: 'P1', theme: 'light' };
+        }
+        return {
+          preset: match[1].toUpperCase(),
+          theme: (match[2] || 'light').toLowerCase()
+        };
+      }
+
+      // Event bindings
+      els.popupBody.addEventListener('scroll', updateScrollShadows, { passive: true });
+      window.addEventListener('resize', updateScrollShadows);
+
+      // Segmented mode control
+      function selectMode(nextMode) {
+        if (state.mode === nextMode) return;
+        state.mode = nextMode;
+        renderModeAndDubControls();
+        markDirty();
+        requestAnimationFrame(updateScrollShadows);
+      }
+
+      els.modeDub.addEventListener('click', function () { selectMode('dub'); });
+      els.modeSub.addEventListener('click', function () { selectMode('sub'); });
+      [els.modeDub, els.modeSub].forEach(function (btn) {
+        btn.addEventListener('keydown', function (ev) {
+          if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+            ev.preventDefault();
+            var next = state.mode === 'dub' ? 'sub' : 'dub';
+            selectMode(next);
+            (next === 'dub' ? els.modeDub : els.modeSub).focus();
+          }
+        });
+      });
+
+      // Voice dropdown & preview
+      els.voiceTrigger.addEventListener('click', function () {
+        if (state.voiceMenuOpen) {
+          closeVoiceMenu(false);
+        } else {
+          openVoiceMenu();
+        }
+      });
+
+      els.voiceOptions.forEach(function (opt, idx) {
+        opt.addEventListener('click', function () {
+          var nextVoice = opt.getAttribute('data-voice');
+          if (nextVoice && nextVoice !== state.voice) {
+            state.voice = nextVoice;
+            renderVoice();
+            markDirty();
+          }
+          closeVoiceMenu(true);
+        });
+
+        opt.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape') {
+            ev.preventDefault();
+            closeVoiceMenu(true);
+          } else if (ev.key === 'ArrowDown') {
+            ev.preventDefault();
+            els.voiceOptions[(idx + 1) % els.voiceOptions.length].focus();
+          } else if (ev.key === 'ArrowUp') {
+            ev.preventDefault();
+            els.voiceOptions[(idx - 1 + els.voiceOptions.length) % els.voiceOptions.length].focus();
+          }
+        });
+      });
+
+      document.addEventListener('click', function (ev) {
+        if (!state.voiceMenuOpen) return;
+        if (!els.voiceMenu.contains(ev.target) && !els.voiceTrigger.contains(ev.target)) {
+          closeVoiceMenu(false);
+        }
+      });
+
+      els.voicePreviewBtn.addEventListener('click', toggleVoicePreview);
+
+      // Sliders
+      els.sliderOriginal.addEventListener('input', function (ev) {
+        state.originalVol = Number(ev.target.value);
+        renderSliders();
+        markDirty();
+      });
+
+      els.sliderDub.addEventListener('input', function (ev) {
+        state.dubVol = Number(ev.target.value);
+        renderSliders();
+        markDirty();
+      });
+
+      // Background audio switch
+      els.switchBgAudio.addEventListener('click', function () {
+        if (els.switchBgAudio.disabled) return;
+        state.bgAudio = !state.bgAudio;
+        renderSwitchesAndSelects();
+        markDirty();
+      });
+
+      // Selects
+      els.selectSubtitle.addEventListener('change', function (ev) {
+        state.subtitleMode = ev.target.value;
+        markDirty();
+      });
+
+      els.selectTranslator.addEventListener('change', function (ev) {
+        state.translator = ev.target.value;
+        markDirty();
+      });
+
+      // Advanced disclosure
+      els.btnAdvanced.addEventListener('click', function () {
+        state.advancedOpen = !state.advancedOpen;
+        renderAdvanced();
+        requestAnimationFrame(updateScrollShadows);
+      });
+
+      // Save button
+      els.btnSave.addEventListener('click', function () {
+        if (state.saveState !== 'dirty') return;
+        state.saveState = 'saving';
+        transientNotice = null;
+        renderSaveFooter();
+        saveTimer = setTimeout(function () {
+          state.saveState = 'saved';
+          saveTimer = null;
+          renderSaveFooter();
+        }, 800);
+      });
+
+      // Safe local handlers for sibling-page navigation controls
+      els.btnOpenSettings.addEventListener('click', function () {
+        showTransientNotice('Đang mở trang Cài đặt…');
+      });
+
+      els.btnServerHelp.addEventListener('click', function () {
+        showTransientNotice('Đang mở hướng dẫn bật server…');
+      });
+
+      els.btnSubtitleStyle.addEventListener('click', function () {
+        showTransientNotice('Đang mở Tuỳ chỉnh kiểu phụ đề…');
+      });
+
+      els.btnAiSettings.addEventListener('click', function () {
+        showTransientNotice('Đang mở cài đặt Dịch bằng AI…');
+      });
+
+      // Preview switcher bindings
+      els.previewStateBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var nextPreset = btn.getAttribute('data-preview-state');
+          if (nextPreset) {
+            applyPreset(nextPreset, state.theme, true);
+          }
+        });
+      });
+
+      els.previewThemeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var nextTheme = btn.getAttribute('data-preview-theme');
+          if (nextTheme) {
+            applyPreset(state.preset, nextTheme, true);
+          }
+        });
+      });
+
+      window.addEventListener('hashchange', function () {
+        var parsed = parseHash(window.location.hash);
+        applyPreset(parsed.preset, parsed.theme, false);
+      });
+
+      // Initial render from URL hash (default P1-light)
+      var initial = parseHash(window.location.hash);
+      applyPreset(initial.preset, initial.theme, false);
+    })();
+  </script>
+</body>
+</html>
