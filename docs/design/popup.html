@@ -1722,6 +1722,10 @@
         previewThemeBtns: Array.prototype.slice.call(document.querySelectorAll('[data-preview-theme]'))
       };
 
+      function setHidden(el, hide) {
+        if (el) el.toggleAttribute('hidden', !!hide);
+      }
+
       function updateScrollShadows() {
         var el = els.popupBody;
         if (!el || !els.bodyWrap) return;
@@ -1750,8 +1754,8 @@
       function renderServerRow() {
         var connected = state.serverConnected;
         els.serverRow.classList.toggle('is-error', !connected);
-        els.serverConnectedLine.hidden = !connected;
-        els.serverErrorLine.hidden = connected;
+        setHidden(els.serverConnectedLine, !connected);
+        setHidden(els.serverErrorLine, connected);
 
         if (connected) {
           els.signalVoiceNode.setAttribute('class', 'signal-node-running');
@@ -1771,7 +1775,7 @@
           : 'Nghe giọng Việt đọc thay, kèm phụ đề trên video.';
 
         els.dubOnlyGroup.classList.toggle('is-sub-only', isSubOnly);
-        els.dubOnlyNote.hidden = !isSubOnly;
+        setHidden(els.dubOnlyNote, !isSubOnly);
 
         els.voiceTrigger.disabled = isSubOnly;
         els.voicePreviewBtn.disabled = isSubOnly;
@@ -1812,7 +1816,7 @@
 
       function renderAdvanced() {
         els.btnAdvanced.setAttribute('aria-expanded', state.advancedOpen ? 'true' : 'false');
-        els.advancedPanel.hidden = !state.advancedOpen;
+        setHidden(els.advancedPanel, !state.advancedOpen);
       }
 
       function renderSaveFooter() {
@@ -1820,15 +1824,15 @@
 
         if (state.saveState === 'saved') {
           els.btnSave.disabled = true;
-          els.saveSpinner.hidden = true;
+          setHidden(els.saveSpinner, true);
           els.btnSaveLabel.textContent = 'Lưu';
         } else if (state.saveState === 'dirty') {
           els.btnSave.disabled = false;
-          els.saveSpinner.hidden = true;
+          setHidden(els.saveSpinner, true);
           els.btnSaveLabel.textContent = 'Lưu';
         } else {
           els.btnSave.disabled = true;
-          els.saveSpinner.hidden = false;
+          setHidden(els.saveSpinner, false);
           els.btnSaveLabel.textContent = 'Đang lưu…';
         }
 
@@ -1890,7 +1894,7 @@
         if (els.voiceTrigger.disabled) return;
         state.voiceMenuOpen = true;
         els.voiceTrigger.setAttribute('aria-expanded', 'true');
-        els.voiceMenu.hidden = false;
+        setHidden(els.voiceMenu, false);
         var selected = els.voiceMenu.querySelector('[aria-selected="true"]');
         if (selected) {
           selected.focus();
@@ -1900,7 +1904,7 @@
       function closeVoiceMenu(returnFocus) {
         state.voiceMenuOpen = false;
         els.voiceTrigger.setAttribute('aria-expanded', 'false');
-        els.voiceMenu.hidden = true;
+        setHidden(els.voiceMenu, true);
         if (returnFocus && !els.voiceTrigger.disabled) {
           els.voiceTrigger.focus();
         }
@@ -1913,8 +1917,8 @@
         }
         state.previewingVoice = false;
         els.voicePreviewBtn.setAttribute('aria-pressed', 'false');
-        els.voicePlayIcon.hidden = false;
-        els.voiceStopIcon.hidden = true;
+        setHidden(els.voicePlayIcon, false);
+        setHidden(els.voiceStopIcon, true);
       }
 
       function toggleVoicePreview() {
@@ -1925,8 +1929,8 @@
         }
         state.previewingVoice = true;
         els.voicePreviewBtn.setAttribute('aria-pressed', 'true');
-        els.voicePlayIcon.hidden = true;
-        els.voiceStopIcon.hidden = false;
+        setHidden(els.voicePlayIcon, true);
+        setHidden(els.voiceStopIcon, false);
 
         try {
           var AudioCtx = window.AudioContext || window.webkitAudioContext;

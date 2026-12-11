@@ -411,6 +411,7 @@
       align-items: center;
       gap: 8px;
       text-align: left;
+      text-decoration: none;
       white-space: nowrap;
       cursor: pointer;
       transition: background-color var(--t-fast), color var(--t-fast);
@@ -737,8 +738,11 @@
     }
 
     .text-input::placeholder {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 400;
       color: var(--text-muted);
-      opacity: 0.78;
+      opacity: 1;
     }
 
     @media (hover: hover) {
@@ -1296,70 +1300,6 @@
       font-weight: 500;
     }
 
-    /* Bonus Subtitle Appearance preview (when sidebar "Kiểu phụ đề" is clicked) */
-    .sub-preview-box {
-      border-radius: var(--radius-md);
-      background: #141820;
-      padding: 20px 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      min-height: 92px;
-      gap: 4px;
-    }
-
-    .sub-preview-vi {
-      color: #FFFFFF;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: rgba(20, 24, 32, 0.88);
-      text-align: center;
-      font-weight: 500;
-    }
-
-    .sub-preview-orig {
-      color: #C9D1DE;
-      font-size: 12px;
-      line-height: 16px;
-      text-align: center;
-    }
-
-    .inline-segmented {
-      display: inline-flex;
-      padding: 2px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      gap: 2px;
-    }
-
-    .inline-seg-btn {
-      appearance: none;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: var(--font-sans);
-      font-size: 12px;
-      line-height: 16px;
-      font-weight: 500;
-      padding: 5px 10px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      transition: background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast);
-    }
-
-    .inline-seg-btn[aria-checked="true"] {
-      background: var(--surface);
-      color: var(--text);
-      border-color: var(--border);
-    }
-
-    .inline-seg-btn:focus-visible {
-      outline: 2px solid var(--focus);
-      outline-offset: 2px;
-    }
-
     /* ============================================================
        CONFIRMATION DIALOG (native <dialog>, floating shadow)
        ============================================================ */
@@ -1556,13 +1496,13 @@
               </button>
             </li>
             <li>
-              <button type="button" class="nav-item" data-nav="subtitles">
+              <a class="nav-item" id="nav-subtitles-link" href="subtitles.html#S1-light">
                 <svg class="od-icon" style="--od-icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="1.75" y="3" width="12.5" height="10" rx="1.75"></rect>
                   <path d="M4.5 8.75h4M10.5 8.75h1M4.5 10.75h2.25M8.75 10.75h2.75"></path>
                 </svg>
                 <span>Kiểu phụ đề</span>
-              </button>
+              </a>
             </li>
             <li>
               <button type="button" class="nav-item" data-nav="ai">
@@ -1798,48 +1738,6 @@
             </section>
 
             <!-- ====================================================
-                 SECTION: KIỂU PHỤ ĐỀ (Interactive sidebar view)
-                 ==================================================== -->
-            <section id="section-subtitles" class="od-stack" style="--od-gap: 20px;" aria-labelledby="title-subtitles" hidden>
-              <header class="page-header">
-                <h2 class="page-title" id="title-subtitles">Kiểu phụ đề</h2>
-                <p class="page-subtitle">Tuỳ chỉnh hiển thị phụ đề tiếng Việt trên trình phát YouTube.</p>
-              </header>
-
-              <div class="card">
-                <div class="card-row card-row-stack">
-                  <span class="row-label">Xem trước trên video</span>
-                  <div class="sub-preview-box">
-                    <span class="sub-preview-vi" id="sub-preview-vi" style="font-size: 16px; line-height: 22px;">Hôm nay chúng ta tìm hiểu cách tối ưu âm thanh trong phòng thu.</span>
-                    <span class="sub-preview-orig" id="sub-preview-orig">Today we explore how to optimize studio audio acoustics.</span>
-                  </div>
-                </div>
-
-                <div class="card-row">
-                  <div class="row-info">
-                    <span class="row-label">Cỡ chữ</span>
-                    <span class="row-desc">Áp dụng cho phụ đề tiếng Việt hiển thị trên trình phát.</span>
-                  </div>
-                  <div class="inline-segmented" role="radiogroup" aria-label="Cỡ chữ phụ đề">
-                    <button type="button" class="inline-seg-btn" role="radio" data-sub-size="14" aria-checked="false">Nhỏ</button>
-                    <button type="button" class="inline-seg-btn" role="radio" data-sub-size="16" aria-checked="true">Vừa</button>
-                    <button type="button" class="inline-seg-btn" role="radio" data-sub-size="19" aria-checked="false">Lớn</button>
-                  </div>
-                </div>
-
-                <div class="card-row">
-                  <div class="row-info">
-                    <span class="row-label" id="label-sub-bilingual">Hiển thị song ngữ</span>
-                    <span class="row-desc">Giữ thêm dòng phụ đề gốc phía dưới bản dịch tiếng Việt.</span>
-                  </div>
-                  <button type="button" class="switch-btn" id="switch-sub-bilingual" role="switch" aria-checked="true" aria-labelledby="label-sub-bilingual">
-                    <span class="switch-knob" aria-hidden="true"></span>
-                  </button>
-                </div>
-              </div>
-            </section>
-
-            <!-- ====================================================
                  SECTION: DỊCH BẰNG AI · NÂNG CAO (C3 / C4)
                  ==================================================== -->
             <section id="section-ai" class="od-stack" style="--od-gap: 20px;" aria-labelledby="title-ai" hidden>
@@ -1892,10 +1790,10 @@
                   </div>
                 </div>
 
-                <!-- Model -->
+                <!-- Mô hình -->
                 <div class="card-row">
                   <div class="row-info">
-                    <label class="row-label" for="input-ai-model">Model</label>
+                    <label class="row-label" for="input-ai-model">Mô hình</label>
                     <span class="row-desc">Tên model dùng để dịch phụ đề video.</span>
                   </div>
                   <div class="field-stack-right">
@@ -2084,7 +1982,7 @@
         '</svg>';
 
       var state = {
-        preset: 'C1',           // C1 | C2 | C3 | C4 | C5 | C6 | SUB
+        preset: 'C1',           // C1 | C2 | C3 | C4 | C5 | C6
         themeMode: 'light',     // light | dark | system
         resolvedTheme: 'light', // light | dark
         serverHost: '127.0.0.1',
@@ -2101,9 +1999,7 @@
         cacheBgGb: 0.4,
         cacheSubGb: 0.1,
         cacheLimitGb: 5,
-        installPlatform: 'mac',
-        subSize: 16,
-        subBilingual: true
+        installPlatform: 'mac'
       };
 
       /* DOM references */
@@ -2113,7 +2009,6 @@
 
       var sections = {
         server: document.getElementById('section-server'),
-        subtitles: document.getElementById('section-subtitles'),
         ai: document.getElementById('section-ai'),
         cache: document.getElementById('section-cache'),
         install: document.getElementById('section-install')
@@ -2162,18 +2057,18 @@
       var panelInstallCmdEl = document.getElementById('panel-install-cmd');
       var installPlatformNoteEl = document.getElementById('install-platform-note');
 
-      var subPreviewViEl = document.getElementById('sub-preview-vi');
-      var subPreviewOrigEl = document.getElementById('sub-preview-orig');
-      var switchSubBilingualEl = document.getElementById('switch-sub-bilingual');
+      var navSubtitlesLinkEl = document.getElementById('nav-subtitles-link');
 
-      var navButtons = document.querySelectorAll('.nav-item');
+      var navButtons = document.querySelectorAll('.nav-item[data-nav]');
       var themeSegButtons = document.querySelectorAll('.theme-seg-btn');
       var previewStateButtons = document.querySelectorAll('[data-preview-state]');
       var previewThemeButtons = document.querySelectorAll('[data-preview-theme]');
       var installTabButtons = document.querySelectorAll('.tab-btn');
-      var subSizeButtons = document.querySelectorAll('[data-sub-size]');
 
       /* Utilities */
+      function setHidden(el, hide) {
+        if (el) el.toggleAttribute('hidden', !!hide);
+      }
       function formatViDecimal(num) {
         if (Math.abs(num - Math.round(num)) < 0.001) {
           return String(Math.round(num));
@@ -2275,6 +2170,9 @@
         if (stageEl) {
           stageEl.setAttribute('data-theme', state.resolvedTheme);
         }
+        if (navSubtitlesLinkEl) {
+          navSubtitlesLinkEl.setAttribute('href', state.resolvedTheme === 'dark' ? 'subtitles.html#S1-dark' : 'subtitles.html#S1-light');
+        }
 
         themeSegButtons.forEach(function (btn) {
           btn.setAttribute('aria-checked', btn.getAttribute('data-theme-choice') === state.themeMode ? 'true' : 'false');
@@ -2292,8 +2190,8 @@
       /* Render active section & controls */
       function renderServerSection() {
         var isConnected = state.preset === 'C1';
-        serverConnectedEl.hidden = !isConnected;
-        serverOfflineEl.hidden = isConnected;
+        setHidden(serverConnectedEl, !isConnected);
+        setHidden(serverOfflineEl, isConnected);
 
         var addr = (state.serverHost || '127.0.0.1') + ':' + (state.serverPort || '8765');
         c1StatusAddrEl.textContent = addr;
@@ -2331,8 +2229,8 @@
         btnToggleAiKeyEl.setAttribute('aria-pressed', state.aiKeyVisible ? 'true' : 'false');
         btnToggleAiKeyEl.setAttribute('aria-label', state.aiKeyVisible ? 'Ẩn khoá API' : 'Hiện khoá API');
         btnToggleAiKeyEl.setAttribute('title', state.aiKeyVisible ? 'Ẩn khoá API' : 'Hiện khoá API');
-        iconEyeOpenEl.hidden = state.aiKeyVisible;
-        iconEyeClosedEl.hidden = !state.aiKeyVisible;
+        setHidden(iconEyeOpenEl, state.aiKeyVisible);
+        setHidden(iconEyeClosedEl, !state.aiKeyVisible);
 
         var hasError = Boolean(state.aiKeyError);
         inputAiKeyEl.classList.toggle('is-error', hasError);
@@ -2340,11 +2238,11 @@
           inputAiKeyEl.setAttribute('aria-invalid', 'true');
           inputAiKeyEl.setAttribute('aria-describedby', 'ai-key-error');
           aiKeyErrorTextEl.textContent = state.aiKeyError;
-          aiKeyErrorEl.hidden = false;
+          setHidden(aiKeyErrorEl, false);
         } else {
           inputAiKeyEl.removeAttribute('aria-invalid');
           inputAiKeyEl.removeAttribute('aria-describedby');
-          aiKeyErrorEl.hidden = true;
+          setHidden(aiKeyErrorEl, true);
         }
       }
 
@@ -2395,23 +2293,11 @@
         }
       }
 
-      function renderSubtitlesSection() {
-        subPreviewViEl.style.fontSize = state.subSize + 'px';
-        subPreviewViEl.style.lineHeight = (state.subSize + 6) + 'px';
-        subPreviewOrigEl.hidden = !state.subBilingual;
-        switchSubBilingualEl.setAttribute('aria-checked', state.subBilingual ? 'true' : 'false');
-
-        subSizeButtons.forEach(function (btn) {
-          btn.setAttribute('aria-checked', Number(btn.getAttribute('data-sub-size')) === state.subSize ? 'true' : 'false');
-        });
-      }
-
       function getNavKeyForPreset(preset) {
         if (preset === 'C1' || preset === 'C2') return 'server';
         if (preset === 'C3' || preset === 'C4') return 'ai';
         if (preset === 'C5') return 'cache';
         if (preset === 'C6') return 'install';
-        if (preset === 'SUB') return 'subtitles';
         return 'server';
       }
 
@@ -2419,7 +2305,7 @@
         var activeNav = getNavKeyForPreset(state.preset);
 
         Object.keys(sections).forEach(function (key) {
-          sections[key].hidden = key !== activeNav;
+          setHidden(sections[key], key !== activeNav);
         });
 
         navButtons.forEach(function (btn) {
@@ -2442,8 +2328,6 @@
           renderCacheSection();
         } else if (activeNav === 'install') {
           renderInstallSection();
-        } else if (activeNav === 'subtitles') {
-          renderSubtitlesSection();
         }
 
         if (contentScrollEl) {
@@ -2476,7 +2360,7 @@
           state.aiModel = '';
           state.aiKeyVisible = false;
           state.aiKeyError = '';
-          aiFeedbackEl.hidden = true;
+          setHidden(aiFeedbackEl, true);
           aiFeedbackEl.textContent = '';
         } else if (preset === 'C4') {
           state.aiUrl = 'https://api.openai.com/v1';
@@ -2484,7 +2368,7 @@
           state.aiModel = 'gpt-4o-mini';
           state.aiKeyVisible = false;
           state.aiKeyError = '401: khoá không hợp lệ. Kiểm tra lại khoá trong trang của nhà cung cấp.';
-          aiFeedbackEl.hidden = true;
+          setHidden(aiFeedbackEl, true);
           aiFeedbackEl.textContent = '';
         } else if (preset === 'C5') {
           state.cacheUsedGb = 2.1;
@@ -2584,8 +2468,6 @@
           var nav = btn.getAttribute('data-nav');
           if (nav === 'server') {
             selectPreset('C1', true);
-          } else if (nav === 'subtitles') {
-            selectPreset('SUB', false);
           } else if (nav === 'ai') {
             selectPreset('C3', true);
           } else if (nav === 'cache') {
@@ -2746,7 +2628,7 @@
 
         if (!key) {
           state.aiKeyError = 'Nhập khoá API trước khi kiểm tra kết nối.';
-          aiFeedbackEl.hidden = true;
+          setHidden(aiFeedbackEl, true);
           renderAiSection();
           inputAiKeyEl.focus();
           return;
@@ -2756,7 +2638,7 @@
         btnAiCheckEl.textContent = 'Đang kiểm tra…';
         state.aiKeyError = '';
         renderAiSection();
-        aiFeedbackEl.hidden = false;
+        setHidden(aiFeedbackEl, false);
         aiFeedbackEl.className = 'feedback-inline';
         aiFeedbackEl.textContent = 'Đang xác thực với điểm cuối API…';
 
@@ -2766,13 +2648,13 @@
 
           if (key === 'sk-proj-dubflow-9k2m7x4q' || key.length < 10) {
             state.aiKeyError = '401: khoá không hợp lệ. Kiểm tra lại khoá trong trang của nhà cung cấp.';
-            aiFeedbackEl.hidden = true;
+            setHidden(aiFeedbackEl, true);
             state.preset = 'C4';
             renderActiveView();
             safeUpdateHash('C4', state.resolvedTheme);
           } else {
             state.aiKeyError = '';
-            aiFeedbackEl.hidden = false;
+            setHidden(aiFeedbackEl, false);
             aiFeedbackEl.className = 'feedback-inline is-primary';
             aiFeedbackEl.textContent = 'Kết nối hợp lệ · đã sẵn sàng dịch bằng ' + (model || 'gpt-4o-mini') + '.';
             renderAiSection();
@@ -2842,19 +2724,6 @@
             renderInstallSection();
           }
         });
-      });
-
-      /* Subtitle appearance bonus interactions */
-      subSizeButtons.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          state.subSize = Number(btn.getAttribute('data-sub-size')) || 16;
-          renderSubtitlesSection();
-        });
-      });
-
-      switchSubBilingualEl.addEventListener('click', function () {
-        state.subBilingual = !state.subBilingual;
-        renderSubtitlesSection();
       });
 
       /* System theme change listener */

@@ -564,7 +564,7 @@
     }
 
     .preview-dock.is-compact {
-      padding: 12px 32px 16px;
+      padding: 10px 32px 12px;
       border-bottom: 1px solid var(--border);
     }
 
@@ -588,7 +588,7 @@
     }
 
     .preview-dock.is-compact .preview-viewport {
-      width: min(448px, 100%);
+      width: min(384px, 100%);
     }
 
     .scene-slot {
@@ -781,7 +781,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Range sliders */
+    /* Range sliders (24px hit area, 6px visual track) */
     .slider-wrap {
       height: 36px;
       display: flex;
@@ -793,11 +793,25 @@
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 6px;
-      border-radius: var(--radius-pill);
-      background: var(--surface-2);
+      height: 24px;
+      margin: 0;
+      padding: 0;
+      background: transparent;
       outline: none;
       cursor: pointer;
+    }
+
+    .control-range::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(
+        to right,
+        var(--primary) 0%,
+        var(--primary) var(--range-pct, 0%),
+        var(--surface-2) var(--range-pct, 0%),
+        var(--surface-2) 100%
+      );
     }
 
     .control-range::-webkit-slider-thumb {
@@ -805,6 +819,7 @@
       appearance: none;
       width: 16px;
       height: 16px;
+      margin-top: -5px;
       border-radius: var(--radius-pill);
       background: var(--primary);
       border: 2px solid var(--surface);
@@ -816,6 +831,19 @@
     .control-range::-webkit-slider-thumb:hover {
       background: var(--primary-hover);
       transform: scale(1.08);
+    }
+
+    .control-range::-moz-range-track {
+      width: 100%;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(
+        to right,
+        var(--primary) 0%,
+        var(--primary) var(--range-pct, 0%),
+        var(--surface-2) var(--range-pct, 0%),
+        var(--surface-2) 100%
+      );
     }
 
     .control-range::-moz-range-thumb {
@@ -831,7 +859,8 @@
 
     .control-range:focus-visible {
       outline: 2px solid var(--focus);
-      outline-offset: 6px;
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
     }
 
     /* Colour swatches + custom input */
@@ -849,9 +878,15 @@
       padding: 0;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
+      background-clip: padding-box;
       position: relative;
       flex: none;
       transition: transform var(--t-fast), box-shadow var(--t-fast), border-color var(--t-fast);
+    }
+
+    [data-theme="dark"] .swatch-btn {
+      border: 1px solid var(--border);
+      box-shadow: inset 0 0 0 1px rgba(231, 235, 242, 0.18);
     }
 
     .swatch-btn:hover {
@@ -861,6 +896,11 @@
     .swatch-btn[aria-pressed="true"] {
       border-color: var(--primary);
       box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary);
+    }
+
+    [data-theme="dark"] .swatch-btn[aria-pressed="true"] {
+      border-color: var(--primary);
+      box-shadow: inset 0 0 0 1px rgba(231, 235, 242, 0.18), 0 0 0 2px var(--surface), 0 0 0 4px var(--primary);
     }
 
     .color-custom-wrap {
@@ -894,6 +934,11 @@
       border-radius: 3px;
       background: transparent;
       cursor: pointer;
+    }
+
+    [data-theme="dark"] .color-native {
+      border: 1px solid var(--border);
+      box-shadow: inset 0 0 0 1px rgba(231, 235, 242, 0.18);
     }
 
     .color-native::-webkit-color-swatch-wrapper {
@@ -959,6 +1004,38 @@
       background: var(--on-primary);
       border-color: transparent;
       transform: translateX(16px);
+    }
+
+    /* Panel footer reset action */
+    .panel-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      margin-top: -12px;
+    }
+
+    .text-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--primary);
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 500;
+      padding: 5px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color var(--t-fast), color var(--t-fast);
+    }
+
+    @media (hover: hover) {
+      .text-btn:hover {
+        background: var(--primary-soft);
+        color: var(--primary-hover);
+      }
     }
 
     /* Restrained inline notice when clicking other sidebar items */
@@ -1313,8 +1390,12 @@
       <div class="preview-controls" role="group" aria-label="Chọn trạng thái xem trước">
         <button type="button" class="preview-btn" data-preset="S1-light" aria-pressed="true">S1 · Sáng</button>
         <button type="button" class="preview-btn" data-preset="S1-dark" aria-pressed="false">S1 · Tối</button>
+        <button type="button" class="preview-btn" data-preset="S1b-light" aria-pressed="false">S1b · Cuộn · Sáng</button>
+        <button type="button" class="preview-btn" data-preset="S1b-dark" aria-pressed="false">S1b · Cuộn · Tối</button>
         <button type="button" class="preview-btn" data-preset="S2-light" aria-pressed="false">S2 · Song ngữ · Sáng</button>
         <button type="button" class="preview-btn" data-preset="S2-dark" aria-pressed="false">S2 · Song ngữ · Tối</button>
+        <button type="button" class="preview-btn" data-preset="S2b-light" aria-pressed="false">S2b · Song ngữ cuộn · Sáng</button>
+        <button type="button" class="preview-btn" data-preset="S2b-dark" aria-pressed="false">S2b · Song ngữ cuộn · Tối</button>
         <button type="button" class="preview-btn" data-preset="S3" aria-pressed="false">S3 · Trình phát song ngữ</button>
         <button type="button" class="preview-btn" data-preset="S4" aria-pressed="false">S4 · Trình phát dịch</button>
         <button type="button" class="preview-btn" data-preset="S5" aria-pressed="false">S5 · Trên 130% Viền</button>
@@ -1470,7 +1551,7 @@
               </section>
 
               <!-- Card 2: Kiểu bản dịch -->
-              <section class="settings-card" aria-labelledby="card-title-translated">
+              <section class="settings-card" id="card-translated" aria-labelledby="card-title-translated">
                 <div class="card-header">
                   <h2 class="card-title" id="card-title-translated">Kiểu bản dịch</h2>
                 </div>
@@ -1483,7 +1564,7 @@
                       <select class="control-select" id="tr-font">
                         <option value="default">Mặc định</option>
                         <option value="system-sans">Sans hệ thống</option>
-                        <option value="serif">Serif</option>
+                        <option value="serif">Có chân (Serif)</option>
                         <option value="mono">Đơn cách</option>
                         <option value="rounded">Tròn</option>
                       </select>
@@ -1579,7 +1660,7 @@
                       <select class="control-select" id="orig-font">
                         <option value="default">Mặc định</option>
                         <option value="system-sans">Sans hệ thống</option>
-                        <option value="serif">Serif</option>
+                        <option value="serif">Có chân (Serif)</option>
                         <option value="mono">Đơn cách</option>
                         <option value="rounded">Tròn</option>
                       </select>
@@ -1670,7 +1751,7 @@
               </section>
 
               <!-- Card 4: Nền chung -->
-              <section class="settings-card" aria-labelledby="card-title-bg">
+              <section class="settings-card" id="card-bg" aria-labelledby="card-title-bg">
                 <div class="card-header">
                   <h2 class="card-title" id="card-title-bg">Nền chung</h2>
                 </div>
@@ -1703,6 +1784,10 @@
                   </div>
                 </div>
               </section>
+
+              <div class="panel-footer" id="panel-footer">
+                <button type="button" class="text-btn" id="btn-reset-defaults">Khôi phục mặc định</button>
+              </div>
             </div>
           </main>
         </div>
@@ -2074,7 +2159,11 @@
         playerSubBox: document.getElementById('player-sub-box'),
         tabTranslated: document.getElementById('tab-translated'),
         tabBilingual: document.getElementById('tab-bilingual'),
+        cardTranslated: document.getElementById('card-translated'),
         cardOriginal: document.getElementById('card-original'),
+        cardBg: document.getElementById('card-bg'),
+        panelFooter: document.getElementById('panel-footer'),
+        btnResetDefaults: document.getElementById('btn-reset-defaults'),
         posSelect: document.getElementById('pos-select'),
         edgeInput: document.getElementById('edge-input'),
         trFont: document.getElementById('tr-font'),
@@ -2178,13 +2267,17 @@
         return choice === 'dark' ? 'dark' : 'light';
       }
 
+      function setHidden(el, hide) {
+        if (el) el.toggleAttribute('hidden', !!hide);
+      }
+
       function updateSliderTrack(inputEl) {
         if (!inputEl) return;
         var min = Number(inputEl.min) || 0;
         var max = Number(inputEl.max) || 100;
         var val = Number(inputEl.value) || 0;
         var pct = ((val - min) / (max - min)) * 100;
-        inputEl.style.background = 'linear-gradient(to right, var(--primary) 0%, var(--primary) ' + pct + '%, var(--surface-2) ' + pct + '%, var(--surface-2) 100%)';
+        inputEl.style.setProperty('--range-pct', pct + '%');
       }
 
       function syncSwatchGroup(groupName, currentHex) {
@@ -2247,18 +2340,18 @@
       }
 
       function renderPlayerChrome() {
-        els.playerSubStage.hidden = !state.playerSubtitlesOn;
+        setHidden(els.playerSubStage, !state.playerSubtitlesOn);
         els.btnDubflowToggle.setAttribute('aria-pressed', state.playerSubtitlesOn ? 'true' : 'false');
 
         els.btnPlay.setAttribute('aria-pressed', state.playerPlaying ? 'true' : 'false');
         els.btnPlay.setAttribute('aria-label', state.playerPlaying ? 'Tạm dừng' : 'Phát');
-        els.iconPause.hidden = !state.playerPlaying;
-        els.iconPlay.hidden = state.playerPlaying;
+        setHidden(els.iconPause, !state.playerPlaying);
+        setHidden(els.iconPlay, state.playerPlaying);
 
         els.btnMute.setAttribute('aria-pressed', state.playerMuted ? 'true' : 'false');
         els.btnMute.setAttribute('aria-label', state.playerMuted ? 'Bật tiếng' : 'Tắt tiếng');
-        els.iconVolOn.hidden = state.playerMuted;
-        els.iconVolOff.hidden = !state.playerMuted;
+        setHidden(els.iconVolOn, state.playerMuted);
+        setHidden(els.iconVolOff, !state.playerMuted);
         els.playerVolumeFill.style.width = state.playerMuted ? '0%' : '72%';
 
         var pct = Math.max(0, Math.min(100, state.playerProgress));
@@ -2277,8 +2370,8 @@
         els.stage.setAttribute('data-theme', state.view === 'overlay' ? 'dark' : resolvedTheme);
 
         // Toggle active screen frame
-        els.panelFrame.hidden = state.view !== 'panel';
-        els.playerFrame.hidden = state.view !== 'overlay';
+        setHidden(els.panelFrame, state.view !== 'panel');
+        setHidden(els.playerFrame, state.view !== 'overlay');
 
         // Sync topbar theme switch
         themeBtns.forEach(function (btn) {
@@ -2296,7 +2389,7 @@
         var isBilingual = state.mode === 'bilingual';
         els.tabTranslated.setAttribute('aria-selected', isBilingual ? 'false' : 'true');
         els.tabBilingual.setAttribute('aria-selected', isBilingual ? 'true' : 'false');
-        els.cardOriginal.hidden = !isBilingual;
+        setHidden(els.cardOriginal, !isBilingual);
 
         // Sync Vị trí
         els.posSelect.value = state.position;
@@ -2350,15 +2443,23 @@
         renderPlayerChrome();
       }
 
-      function scrollPanelForS2() {
+      function scrollPanelToSection(topCardEl) {
+        if (!topCardEl) return;
         els.previewDock.classList.add('is-instant', 'is-compact');
         void els.previewDock.offsetHeight;
         var alignNow = function () {
           var scrollRect = els.panelScroll.getBoundingClientRect();
-          var cardRect = els.cardOriginal.getBoundingClientRect();
-          var dockHeight = els.previewDock.getBoundingClientRect().height || 281;
-          var cardTopInScroll = cardRect.top - scrollRect.top + els.panelScroll.scrollTop;
-          var targetTop = Math.max(0, Math.round(cardTopInScroll - dockHeight - 16));
+          var topRect = topCardEl.getBoundingClientRect();
+          var bgRect = els.cardBg.getBoundingClientRect();
+          var footerRect = els.panelFooter.getBoundingClientRect();
+          var dockHeight = els.previewDock.getBoundingClientRect().height || 239;
+          var availableH = Math.max(0, scrollRect.height - dockHeight);
+          var topInScroll = topRect.top - scrollRect.top + els.panelScroll.scrollTop;
+          var fullSpanH = footerRect.bottom - topRect.top;
+          var cardsSpanH = bgRect.bottom - topRect.top;
+          var spanH = fullSpanH <= availableH ? fullSpanH : cardsSpanH;
+          var topPad = Math.max(0, Math.floor((availableH - spanH) / 2));
+          var targetTop = Math.max(0, Math.round(topInScroll - dockHeight - topPad));
           els.panelScroll.scrollTop = targetTop;
         };
         alignNow();
@@ -2370,7 +2471,13 @@
 
       function applyPreset(presetKey, shouldUpdateHash) {
         var key = presetKey || 'S1-light';
-        var validKeys = ['S1-light', 'S1-dark', 'S2-light', 'S2-dark', 'S3', 'S4', 'S5'];
+        var validKeys = [
+          'S1-light', 'S1-dark',
+          'S1b-light', 'S1b-dark',
+          'S2-light', 'S2-dark',
+          'S2b-light', 'S2b-dark',
+          'S3', 'S4', 'S5'
+        ];
         if (validKeys.indexOf(key) === -1) {
           key = 'S1-light';
         }
@@ -2378,17 +2485,17 @@
         state = createDefaultState();
         state.activePreset = key;
 
-        if (key === 'S1-light') {
+        if (key === 'S1-light' || key === 'S1b-light') {
           state.view = 'panel';
           state.themeChoice = 'light';
           state.mode = 'translated';
-        } else if (key === 'S1-dark') {
+        } else if (key === 'S1-dark' || key === 'S1b-dark') {
           state.view = 'panel';
           state.themeChoice = 'dark';
           state.mode = 'translated';
-        } else if (key === 'S2-light' || key === 'S2-dark') {
+        } else if (key === 'S2-light' || key === 'S2-dark' || key === 'S2b-light' || key === 'S2b-dark') {
           state.view = 'panel';
-          state.themeChoice = key === 'S2-dark' ? 'dark' : 'light';
+          state.themeChoice = (key === 'S2-dark' || key === 'S2b-dark') ? 'dark' : 'light';
           state.mode = 'bilingual';
           state.origSameAsTr = false;
           state.orig.color = '#FFD27A';
@@ -2419,8 +2526,10 @@
 
         renderAll();
 
-        if (key === 'S2-light' || key === 'S2-dark') {
-          scrollPanelForS2();
+        if (key === 'S1b-light' || key === 'S1b-dark') {
+          scrollPanelToSection(els.cardTranslated);
+        } else if (key === 'S2b-light' || key === 'S2b-dark') {
+          scrollPanelToSection(els.cardOriginal);
         } else if (state.view === 'panel') {
           els.previewDock.classList.add('is-instant');
           els.previewDock.classList.remove('is-compact');
@@ -2443,12 +2552,12 @@
 
       function showToast(message) {
         els.shellToastText.textContent = message;
-        els.shellToast.hidden = false;
+        setHidden(els.shellToast, false);
         if (toastTimer) {
           window.clearTimeout(toastTimer);
         }
         toastTimer = window.setTimeout(function () {
-          els.shellToast.hidden = true;
+          setHidden(els.shellToast, true);
         }, 2600);
       }
 
@@ -2473,7 +2582,7 @@
           btn.addEventListener('click', function () {
             var navId = btn.getAttribute('data-nav');
             if (navId === 'subtitles') {
-              els.shellToast.hidden = true;
+              setHidden(els.shellToast, true);
               return;
             }
             var label = NAV_LABELS[navId] || 'mục này';
@@ -2593,6 +2702,21 @@
           state.bgOpacity = parseInt(els.bgOpacity.value, 10);
           if (isNaN(state.bgOpacity)) state.bgOpacity = 75;
           renderAll();
+        });
+
+        // Khôi phục mặc định
+        els.btnResetDefaults.addEventListener('click', function () {
+          var defaults = createDefaultState();
+          state.position = defaults.position;
+          state.edgePct = defaults.edgePct;
+          state.tr = defaults.tr;
+          state.origSameAsTr = defaults.origSameAsTr;
+          state.orig = defaults.orig;
+          state.lineOrder = defaults.lineOrder;
+          state.bgColor = defaults.bgColor;
+          state.bgOpacity = defaults.bgOpacity;
+          renderAll();
+          showToast('Đã khôi phục kiểu phụ đề mặc định.');
         });
 
         // Swatch buttons (delegated per group)

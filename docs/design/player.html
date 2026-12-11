@@ -1119,12 +1119,12 @@ html.is-capture .player-frame {
   word-break: break-all;
 }
 
-/* Action buttons inside status card (at most two) */
+/* Action buttons inside status card */
 .status-card-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 6px;
   padding-top: 2px;
 }
 
@@ -1141,10 +1141,25 @@ html.is-capture .player-frame {
   transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast);
 }
 
+.card-btn-text {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--player-card-detail);
+  padding: 7px 6px;
+}
+
+@media (hover: hover) {
+  .card-btn-text:hover {
+    background: rgba(255, 255, 255, .08);
+    color: #FFFFFF;
+  }
+}
+
 .card-btn-secondary {
   background: transparent;
   border: 1px solid rgba(255, 255, 255, .30);
   color: #FFFFFF;
+  padding: 7px 10px;
 }
 
 @media (hover: hover) {
@@ -1519,12 +1534,11 @@ html.is-capture .player-frame {
         <path d="M 302 336 Q 322 338 338 344" fill="none" stroke="#15358A" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
       </svg>
 
-      <!-- B3 Pause Veil & Big Centre Pause Indicator -->
+      <!-- B3 Pause Veil & Big Centre Play Indicator (video paused while waiting for voice) -->
       <div class="pause-veil" id="pause-veil" hidden>
         <div class="pause-centre-badge" aria-label="Video đang tạm dừng">
           <svg class="pause-centre-svg" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-            <rect x="6" y="4" width="5.5" height="20" rx="1.8" fill="#FFFFFF"/>
-            <rect x="16.5" y="4" width="5.5" height="20" rx="1.8" fill="#FFFFFF"/>
+            <path d="M9 5.5C9 4.55 10.05 3.98 10.85 4.48L23.4 12.98C24.1 13.45 24.1 14.55 23.4 15.02L10.85 23.52C10.05 24.02 9 23.45 9 22.5V5.5Z" fill="#FFFFFF"/>
           </svg>
         </div>
       </div>
@@ -1584,7 +1598,7 @@ html.is-capture .player-frame {
           <!-- DubFlow Toggle Button (Shorts top cluster) -->
           <div class="dubflow-btn-wrap">
             <span class="dubflow-bg-tag js-bg-tag" hidden>Nền</span>
-            <button type="button" class="dubflow-btn js-dubflow-btn" data-signal="on" aria-label="Bật hoặc tắt lồng tiếng DubFlow">
+            <button type="button" class="dubflow-btn js-dubflow-btn" data-signal="on" aria-label="Tắt lồng tiếng DubFlow (Alt+D)">
               <svg class="dubflow-ring-svg js-ring" viewBox="0 0 36 36" fill="none" hidden aria-hidden="true">
                 <circle cx="18" cy="18" r="15" stroke="rgba(127,168,255,0.24)" stroke-width="2"/>
                 <circle cx="18" cy="18" r="15" stroke="#7FA8FF" stroke-width="2" stroke-linecap="round" stroke-dasharray="47.12 94.25" transform="rotate(-90 18 18)"/>
@@ -1678,7 +1692,7 @@ html.is-capture .player-frame {
             <!-- DubFlow 40x40 Button -->
             <div class="dubflow-btn-wrap">
               <span class="dubflow-bg-tag js-bg-tag" hidden>Nền</span>
-              <button type="button" class="dubflow-btn js-dubflow-btn" data-signal="on" aria-label="Bật hoặc tắt lồng tiếng DubFlow">
+              <button type="button" class="dubflow-btn js-dubflow-btn" data-signal="on" aria-label="Tắt lồng tiếng DubFlow (Alt+D)">
                 <svg class="dubflow-ring-svg js-ring" viewBox="0 0 36 36" fill="none" hidden aria-hidden="true">
                   <circle cx="18" cy="18" r="15" stroke="rgba(127,168,255,0.24)" stroke-width="2"/>
                   <circle cx="18" cy="18" r="15" stroke="#7FA8FF" stroke-width="2" stroke-linecap="round" stroke-dasharray="47.12 94.25" transform="rotate(-90 18 18)"/>
@@ -1853,8 +1867,11 @@ html.is-capture .player-frame {
       paused: false,
       live: false,
       card: {
-        title: 'Đang tách âm nền',
-        detailParts: [{ text: 'Tạm dùng tiếng gốc hạ nhỏ · nền xong tới 02:10' }],
+        title: 'Đang tách nền: tạm dùng tiếng gốc hạ nhỏ',
+        detailParts: [
+          { text: 'nền sẵn sàng ' },
+          { nowrap: 'tới 02:10' }
+        ],
         path: { captions: 'idle', translate: 'idle', voice: 'idle', bg: 'running', speaker: 'idle' },
         actions: []
       }
@@ -1874,6 +1891,7 @@ html.is-capture .player-frame {
         ],
         path: { captions: 'idle', translate: 'idle', voice: 'error', bg: 'idle', speaker: 'idle' },
         actions: [
+          { id: 'turn-off',    label: 'Tắt lồng tiếng',  style: 'text'      },
           { id: 'server-help', label: 'Cách bật server', style: 'secondary' },
           { id: 'retry',       label: 'Thử lại',         style: 'primary'   }
         ]
@@ -1890,7 +1908,8 @@ html.is-capture .player-frame {
         detailParts: [{ text: 'Gửi quá nhiều yêu cầu. Tự thử lại sau 30 giây' }],
         path: { captions: 'idle', translate: 'error', voice: 'idle', bg: 'idle', speaker: 'idle' },
         actions: [
-          { id: 'retry', label: 'Thử lại ngay', style: 'primary' }
+          { id: 'turn-off', label: 'Tắt lồng tiếng', style: 'text'    },
+          { id: 'retry',    label: 'Thử lại ngay',   style: 'primary' }
         ]
       }
     },
@@ -1950,6 +1969,20 @@ html.is-capture .player-frame {
   var variantPickBtns = Array.prototype.slice.call(document.querySelectorAll('[data-variant-pick]'));
   var themePickBtns = Array.prototype.slice.call(document.querySelectorAll('[data-theme-pick]'));
   var statePickBtns = Array.prototype.slice.call(document.querySelectorAll('[data-state-pick]'));
+
+  var SIGNAL_ARIA_LABELS = {
+    off: 'Bật lồng tiếng DubFlow (Alt+D)',
+    on: 'Tắt lồng tiếng DubFlow (Alt+D)',
+    separating: 'Tắt lồng tiếng DubFlow (Alt+D)',
+    preparing: 'DubFlow đang chuẩn bị lồng tiếng',
+    waiting: 'DubFlow đang chờ sinh giọng',
+    error: 'DubFlow gặp lỗi – xem chi tiết',
+    unsupported: 'DubFlow chưa hỗ trợ video này'
+  };
+
+  function setHidden(el, hide) {
+    if (el) el.toggleAttribute('hidden', !!hide);
+  }
 
   function svgEl(tag, attrs) {
     var node = document.createElementNS(SVG_NS, tag);
@@ -2093,8 +2126,10 @@ html.is-capture .player-frame {
   /* Update DubFlow button signal indicators (mutually exclusive except B4 underline + Nền) */
   function renderDubFlowButtons(spec) {
     var sig = spec.signal;
+    var ariaLabel = SIGNAL_ARIA_LABELS[sig] || 'Bật hoặc tắt lồng tiếng DubFlow';
     dubflowBtns.forEach(function (btn) {
       btn.setAttribute('data-signal', sig);
+      btn.setAttribute('aria-label', ariaLabel);
       btn.setAttribute('aria-pressed', (sig === 'on' || sig === 'separating' || sig === 'preparing' || sig === 'waiting') ? 'true' : 'false');
 
       var underline = btn.querySelector('.js-underline');
@@ -2103,23 +2138,23 @@ html.is-capture .player-frame {
       var errorBadge = btn.querySelector('.js-error-badge');
       var slash = btn.querySelector('.js-slash');
 
-      if (underline) underline.hidden = !(sig === 'on' || sig === 'separating');
-      if (ring) ring.hidden = (sig !== 'preparing');
-      if (waitDot) waitDot.hidden = (sig !== 'waiting');
-      if (errorBadge) errorBadge.hidden = (sig !== 'error');
-      if (slash) slash.hidden = (sig !== 'unsupported');
+      setHidden(underline, !(sig === 'on' || sig === 'separating'));
+      setHidden(ring, sig !== 'preparing');
+      setHidden(waitDot, sig !== 'waiting');
+      setHidden(errorBadge, sig !== 'error');
+      setHidden(slash, sig !== 'unsupported');
     });
 
     bgTags.forEach(function (tag) {
-      tag.hidden = (sig !== 'separating');
+      setHidden(tag, sig !== 'separating');
     });
 
     tooltips.forEach(function (tip) {
       if (spec.tooltip) {
         tip.textContent = spec.tooltip;
-        tip.hidden = false;
+        setHidden(tip, false);
       } else {
-        tip.hidden = true;
+        setHidden(tip, true);
       }
     });
   }
@@ -2127,13 +2162,13 @@ html.is-capture .player-frame {
   /* Render fixed-position status card */
   function renderStatusCard(spec) {
     if (!spec.card) {
-      cardEl.hidden = true;
+      setHidden(cardEl, true);
       cardEl.classList.remove('is-guide-open');
-      serverGuideEl.hidden = true;
+      setHidden(serverGuideEl, true);
       return;
     }
 
-    cardEl.hidden = false;
+    setHidden(cardEl, false);
     cardTitleEl.textContent = spec.card.title;
 
     while (cardDetailEl.firstChild) {
@@ -2141,7 +2176,7 @@ html.is-capture .player-frame {
     }
 
     if (spec.card.detailParts && spec.card.detailParts.length > 0) {
-      cardDetailEl.hidden = false;
+      setHidden(cardDetailEl, false);
       spec.card.detailParts.forEach(function (part) {
         if (part.monoParen) {
           var wrap = document.createElement('span');
@@ -2158,32 +2193,40 @@ html.is-capture .player-frame {
           code.className = 'mono-addr';
           code.textContent = part.mono;
           cardDetailEl.appendChild(code);
+        } else if (part.nowrap) {
+          var nowrapSpan = document.createElement('span');
+          nowrapSpan.className = 'od-nowrap';
+          nowrapSpan.textContent = part.nowrap;
+          cardDetailEl.appendChild(nowrapSpan);
         } else if (part.text) {
           cardDetailEl.appendChild(document.createTextNode(part.text));
         }
       });
     } else {
-      cardDetailEl.hidden = true;
+      setHidden(cardDetailEl, true);
     }
 
     renderSignalPath(spec.card.path);
 
     /* Inline server guide only shown when user toggles "Cách bật server" in B5 */
     var guideOpen = (currentState === 'B5' && showServerGuide);
-    serverGuideEl.hidden = !guideOpen;
+    setHidden(serverGuideEl, !guideOpen);
     cardEl.classList.toggle('is-guide-open', guideOpen);
 
-    /* Action buttons (at most two) */
+    /* Action buttons */
     while (cardActionsEl.firstChild) {
       cardActionsEl.removeChild(cardActionsEl.firstChild);
     }
 
     if (spec.card.actions && spec.card.actions.length > 0) {
-      cardActionsEl.hidden = false;
+      setHidden(cardActionsEl, false);
       spec.card.actions.forEach(function (act) {
         var btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'card-btn ' + (act.style === 'primary' ? 'card-btn-primary' : 'card-btn-secondary');
+        var styleClass = act.style === 'primary'
+          ? 'card-btn-primary'
+          : (act.style === 'text' ? 'card-btn-text' : 'card-btn-secondary');
+        btn.className = 'card-btn ' + styleClass;
         btn.textContent = act.label;
         btn.setAttribute('data-card-action', act.id);
         if (act.id === 'server-help') {
@@ -2192,7 +2235,7 @@ html.is-capture .player-frame {
         cardActionsEl.appendChild(btn);
       });
     } else {
-      cardActionsEl.hidden = true;
+      setHidden(cardActionsEl, true);
     }
   }
 
@@ -2218,11 +2261,11 @@ html.is-capture .player-frame {
     frameEl.setAttribute('data-state', currentState);
     frameEl.setAttribute('data-theme', currentTheme);
 
-    pauseVeilEl.hidden = !spec.paused;
-    subtitlesEl.hidden = !spec.subtitles;
-    normalTimecodeEl.hidden = spec.live;
+    setHidden(pauseVeilEl, !spec.paused);
+    setHidden(subtitlesEl, !spec.subtitles);
+    setHidden(normalTimecodeEl, spec.live);
     liveBadges.forEach(function (badge) {
-      badge.hidden = !spec.live;
+      setHidden(badge, !spec.live);
     });
 
     renderPlayIcons(spec.paused);
@@ -2307,6 +2350,8 @@ html.is-capture .player-frame {
     } else if (action === 'server-help') {
       showServerGuide = !showServerGuide;
       render();
+    } else if (action === 'turn-off') {
+      setState('B0', currentVariant);
     }
   });
 
