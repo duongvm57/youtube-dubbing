@@ -1,18 +1,16 @@
 ---
 name: reframe
-description: "Cung cấp đúng thuật ngữ chuyên ngành cho thứ operator đang xây dựng, mượn khái niệm từ các lĩnh vực lân cận đã giải bài toán tương tự, rồi viết lại mô tả của họ bằng các thuật ngữ đó. Dùng cho /reframe."
+description: "Dạy những từ chuyên gia cho thứ người vận hành đang xây, mượn thuật ngữ từ các lĩnh vực lân cận đã giải cùng bài toán, rồi viết lại mô tả của họ bằng các từ đó. Dùng cho /reframe."
 disable-model-invocation: true
 ---
 
-# Reframe
+Dạy người vận hành những từ chuyên gia cho thứ họ đang xây. Bắt đầu từ chính các file, mã nguồn và mô tả của họ, không từ bản tóm tắt.
 
-Cung cấp đúng thuật ngữ chuyên ngành cho thứ người dùng đang xây dựng. Bắt đầu từ file, mã nguồn và mô tả gốc của họ, không bắt đầu từ bản tóm tắt sẵn.
+Nếu mô tả của họ có thể gọi tên nhiều hơn một bài toán, trước hết liệt kê hai hoặc ba bài toán có thể có, mỗi bài toán kèm một thuật ngữ gọi tên nó và dấu hiệu giúp phân biệt nó với các bài toán kia. Sau đó dạy từ vựng cho bài toán có khả năng nhất và nói rõ vì sao bạn chọn nó.
 
-Nếu mô tả của họ có thể ứng với nhiều hơn một bài toán, trước tiên liệt kê 2 đến 3 bài toán khả dĩ, mỗi bài toán kèm thuật ngữ định danh và dấu hiệu phân biệt, rồi chọn bài toán khả dĩ nhất và giải thích lý do.
+1. Đưa ra 8 đến 12 thuật ngữ, xếp hạng theo mức độ mỗi thuật ngữ làm thay đổi thứ được xây. Với mỗi thuật ngữ, đưa từ đó và ý nghĩa trong một câu giản dị, phần trong mô tả của họ mà nó gọi tên, một dự án, bài báo hoặc hệ thống thật dùng nó theo nghĩa đó kèm liên kết, và điều nó giúp họ yêu cầu được từ một agent.
+2. Chọn 2 hoặc 3 lĩnh vực lân cận đã giải cùng hình dạng bài toán dưới những tên gọi khác. Với từng lĩnh vực, nói rõ điều gì chuyển sang được, phép tương tự gãy ở đâu, và những thuật ngữ nào mang về được.
+3. Gọi tên những gì họ chưa nhắc tới nhưng nên quan tâm.
+4. Viết lại mô tả của họ bằng các thuật ngữ mới.
 
-1. Đưa ra 8 đến 12 thuật ngữ chuyên ngành (giữ nguyên thuật ngữ tiếng Anh chuẩn), xếp hạng theo mức độ tác động tới cách xây dựng hệ thống. Mỗi mục gồm: thuật ngữ và nghĩa trong một câu ngắn, phần nào trong mô tả của họ tương ứng với nó, một dự án/paper/hệ thống thật dùng đúng thuật ngữ đó (kèm link đã kiểm tra), và thuật ngữ đó giúp họ yêu cầu agent làm gì chính xác hơn.
-2. Chọn 2 đến 3 lĩnh vực lân cận đã giải bài toán cùng hình dạng dưới tên gọi khác; nêu rõ điểm áp dụng được, điểm phép tương tự bị gãy, và thuật ngữ nào mang về dùng được.
-3. Chỉ ra những yếu tố người dùng chưa nhắc tới nhưng cần quan tâm.
-4. Viết lại mô tả ban đầu của họ bằng bộ thuật ngữ chuẩn mới.
-
-Mở và xác nhận mọi đường link có thật và dùng đúng thuật ngữ; cắt bỏ mọi trích dẫn không xác minh được. Không viết đệm.
+Mở mọi liên kết và xác nhận nó dùng thuật ngữ theo đúng nghĩa đó. Cắt bỏ bất kỳ trích dẫn nào bạn không xác nhận được. Không độn chữ.

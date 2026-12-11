@@ -1,18 +1,16 @@
 ---
 name: sharpen
-description: "Làm cho một task sâu hơn chứ không phình to hơn, rồi viết lại prompt theo đúng độ sâu đó. Dùng cho /sharpen."
+description: "Làm cho một tác vụ sâu hơn chứ không lớn hơn, rồi viết lại prompt. Dùng cho /sharpen."
 disable-model-invocation: true
 ---
 
-# Sharpen
+Tôi muốn một phiên bản sâu hơn của tác vụ này, không phải lớn hơn. Trước khi viết lại nó, làm bốn việc:
 
-Biến yêu cầu này thành phiên bản sâu hơn, sắc hơn, không mở rộng scope thừa. Trước khi viết lại prompt, làm rõ 4 điểm:
+1. Nói điều một chuyên gia hàng đầu trong lĩnh vực này sẽ làm ở đây mà tôi chưa yêu cầu.
+2. Gọi tên nguồn nguyên liệu thô nhất mà họ sẽ bắt đầu từ đó thay vì thứ đã được tiêu hóa sẵn cho tôi.
+3. Gọi tên các phương pháp và công cụ cụ thể mà họ sẽ dùng.
+4. Nói xem, ngoài bạn hoặc tôi, điều gì sẽ chứng tỏ kết quả là đúng.
 
-1. Một chuyên gia hàng đầu trong lĩnh vực này sẽ làm thêm điều gì ở đây mà yêu cầu ban đầu chưa nhắc tới?
-2. Nguồn nguyên liệu thô (raw material) gốc nhất họ sẽ bắt đầu từ đâu thay vì các bản đã qua tiêu hóa sẵn?
-3. Phương pháp và công cụ cụ thể nào họ sẽ dùng?
-4. Bằng chứng khách quan nào (ngoài lời khẳng định của tôi hoặc bạn) sẽ chứng minh kết quả là đúng?
+Sau đó viết lại prompt của tôi để yêu cầu chính xác điều đó.
 
-Sau đó viết lại prompt để yêu cầu đúng những điều trên.
-
-Prompt viết lại cần yêu cầu agent dựng prototype cho mọi ngã rẽ có thể phân định bằng thí nghiệm và đề xuất lựa chọn dựa trên kết quả quan sát được, chỉ để lại cho người dùng các quyết định sản phẩm hoặc sở thích mà không thí nghiệm nào phân định được.
+Để prompt viết lại yêu cầu agent làm prototype cho mọi lựa chọn mà thí nghiệm có thể giải quyết và khuyến nghị một phương án dựa trên điều nó quan sát được. Để lại các lựa chọn sản phẩm hoặc sở thích mà không thí nghiệm nào giải quyết được cho tôi tự quyết.

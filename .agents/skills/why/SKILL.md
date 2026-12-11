@@ -1,9 +1,9 @@
 ---
 name: why
-description: "Dùng cho 'tại sao X hoạt động như thế', 'vì sao chọn Y', lý do thiết kế (design rationale), regressions, postmortems, hoặc ngưỡng dữ liệu. Trả về câu trả lời có trích dẫn về quyết định và tradeoffs. Dùng how cho hành vi runtime."
+description: "Dùng cho 'why does X work this way', 'why we picked Y', lý do thiết kế, hồi quy, phân tích hậu kỳ, hoặc các ngưỡng dựa trên dữ liệu. Trả về bản đọc có trích dẫn về các quyết định và đánh đổi. Dùng how cho hành vi lúc chạy."
 disable-model-invocation: true
 ---
 
 # Why
 
-Trả lời từ lịch sử ghi nhận, không suy đoán chay từ mã nguồn hiện tại: đọc các commit, thảo luận PR và tài liệu thiết kế đã đưa target vào cùng những lần sửa sau đó. Trích dẫn đúng điều tác giả đã viết, đánh dấu rõ phần nào là suy luận (`inferred`) của bạn, và nói thẳng những gì lịch sử không trả lời được.
+Trả lời từ hồ sơ lịch sử, không phải từ mã nguồn: đọc các commit và thảo luận PR đã đưa mục tiêu vào cùng từng thay đổi về sau, và các nguồn khác nếu dấu vết mỏng. Trích dẫn những gì tác giả đã viết, đánh dấu các suy luận của chính bạn là suy luận, và nói rõ những gì hồ sơ không trả lời.

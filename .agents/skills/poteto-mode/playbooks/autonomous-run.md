@@ -1,13 +1,13 @@
-### Autonomous run
+### Chạy tự trị
 
-**Bạn sở hữu điều kiện dừng (exit condition). Định nghĩa rõ "xong" rồi chạy liên tục tới khi đạt.**
+**Bạn làm chủ điều kiện thoát. Định nghĩa thế nào là xong, rồi thúc tới đó không dừng.**
 
-1. Phát biểu điều kiện dừng dưới dạng một predicate có thể kiểm chứng trước vòng lặp đầu tiên (ví dụ: test xanh, repro đã hết lỗi, tất cả N nhánh đã merge, pixel-diff bằng 0).
-2. Chọn cơ chế đánh thức bằng công cụ lịch/heartbeat của Paseo (`create_heartbeat` / `create_schedule` hoặc `schedule` của host). Nếu theo dõi một sự kiện (CI, merge, ref tiến lên) thì dùng một worker giám sát kèm fallback heartbeat theo chu kỳ dài. Nếu không có sự kiện cụ thể thì đặt heartbeat cố định theo nhịp hợp lý.
-3. Mỗi vòng lặp thực hiện thay đổi nhỏ nhất mà bằng chứng biện minh, verify lại theo predicate, commit nếu tiến triển, và revert toàn bộ thay đổi không giúp ích. Không giữ lại những đoạn code kiểu "phòng hờ biết đâu có ích".
-   Sắp xếp công việc theo **principle-sequence-verifiable-units**, kiểm chứng từng đơn vị trước khi làm bước tiếp theo thay vì dồn cuối.
-4. Các phát hiện giữa chừng phục vụ mục tiêu thuộc phạm vi xử lý của bạn (skill hỏng, bug liên quan, verifier bị flake, lỗi tooling, follow-up bị bỏ sót). Tự xử lý qua `poteto-mode` và tách thành commit/branch riêng. Không đẩy việc đảo ngược được cho người dùng và không dừng lại hỏi. Chỉ dừng lại với hành động không thể đảo ngược, lựa chọn sản phẩm mà không thí nghiệm nào phân định được, hoặc ngõ cụt thực sự.
-5. Ghi checkpoint từng vòng bằng skill **show-me-your-work** (mỗi dòng ghi rõ thay đổi gì và predicate có tiến triển không).
-6. Chỉ dừng khi đạt predicate. Trạng thái chững lại (plateau) không phải điểm dừng -> đổi hướng tiếp cận để vượt qua. Nếu chạm ngõ cụt thật sự thì báo rõ thay vì quay vòng vô ích, tuyệt đối không nới lỏng predicate để tuyên bố thắng.
+1. Nêu điều kiện thoát dưới dạng một vị từ kiểm tra được trước vòng lặp đầu tiên (test xanh, tái hiện lỗi đã sửa, toàn bộ N PR đã merge, pixel-diff bằng không).
+2. Chọn cơ chế đánh thức bằng lệnh `/loop` của Cursor (một lệnh tích hợp sẵn, không phải skill pstack). Một sự kiện cần theo dõi (CI, một lượt merge, một ref tiến lên) dùng một watcher subagent đánh thức bạn khi sự kiện xảy ra, kèm một nhịp heartbeat theo thời gian dài làm dự phòng. Không có sự kiện thì dùng một nhịp heartbeat chu kỳ cố định có độ dài đúng với lúc kết quả đáng để kiểm tra lại. Chọn mức suy luận của từng subagent theo công việc, đúng theo mục Subagents.
+3. Mỗi vòng lặp thực hiện thay đổi nhỏ nhất mà bằng chứng chứng minh được, xác minh nó với vị từ, commit nếu nó tiến gần hơn, hủy bỏ thay đổi không giúp ích. Kiểu bọc lót thừa thãi "có thể giúp ích" phải bị revert, không để lại chạy kèm.
+   Sắp xếp trình tự công việc qua skill nguyên tắc **sequence-verifiable-units**, xác minh từng đơn vị trước khi sang đơn vị kế tiếp thay vì gom kiểm tra vào cuối.
+4. Các phát hiện giữa lượt chạy hỗ trợ mục tiêu là việc của bạn. Tự xử lý các skill hỏng, bug liên quan, bộ xác minh chập chờn, nhiễu review, lỗi công cụ, việc nối tiếp bị bỏ rơi, và độ lệch sửa được thông qua poteto-mode. Đưa các bản sửa ngoài phạm vi chính vào PR riêng của chúng. Không đẩy công việc có thể đảo ngược sang con người hay dùng `AskQuestion`. Chỉ đưa lên các hành động không thể đảo ngược, lựa chọn sản phẩm hoặc sở thích thực sự mà không thí nghiệm nào chốt được, hoặc ngõ cụt thực sự. Giữ vị từ làm động lực chính, và quay lại nó sau mỗi bản sửa phụ.
+5. Ghi mốc từng vòng lặp qua skill **show-me-your-work**, một dòng cho những gì đã đổi và liệu vị từ có dịch chuyển không.
+6. Dừng khi vị từ đạt được. Một điểm chững không phải điểm dừng, nên hãy tiếp tục và xoay trục cách tiếp cận để vượt qua nó. Đưa ra ngõ cụt thực sự thay vì quay vòng vô ích, và không bao giờ nới lỏng vị từ để tuyên bố chiến thắng.
 
-**Báo cáo:** điều kiện dừng, số vòng đã chạy, những gì đã land, những gì đã hủy, trạng thái cuối của predicate.
+**Reply:** điều kiện thoát, số vòng lặp đã chạy, những gì đã land, những gì đã hủy, trạng thái cuối của vị từ.

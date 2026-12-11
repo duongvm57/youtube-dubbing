@@ -1,25 +1,24 @@
 ---
 name: no-comments
-description: "Rà soát và loại bỏ comment thừa, comment che giấu code xấu hoặc lint/TS suppression không chính đáng trong diff, đồng thời sửa root cause hoặc mã hóa ràng buộc bằng type/lint/test."
+description: "Spawn Comment Sicko, sửa các phát hiện được chấp nhận, và đề xuất mã hóa cho các ràng buộc được nêu."
 disable-model-invocation: true
 ---
 
-# No comments (bản Paseo)
+# No comments
 
-Rà soát toàn bộ comment và directive tắt cảnh báo (`@ts-expect-error`, `@ts-ignore`, `eslint-disable`) trong phạm vi diff để loại bỏ comment thừa và xử lý các điểm code khó hiểu mà comment đang cố che giấu.
+Spawn Comment Sicko. Hành động trên các phát hiện được chấp nhận.
 
-## Phạm vi
+Tôn trọng góc nhìn mới mẻ của Comment Sicko.
 
-Dùng danh sách file hoặc diff do caller truyền vào; mặc định lấy diff hiện tại so với `main`, bao gồm cả working tree.
+## Scope
 
-## Các bước
+Dùng các file hoặc diff do người gọi chỉ định. Nếu không, dùng diff hiện tại so với nhánh nền, mặc định là `main`, bao gồm cả working tree.
 
-1. **Rà soát góc nhìn độc lập:** giao phạm vi cho một worker read-only fresh-context qua Paseo (hoặc rà trực tiếp nếu diff rất nhỏ) để phân loại mọi comment và suppression trong diff thành:
-   - **MUST KILL:** comment kể lại điều code đã nói rõ, comment biện hộ cho workaround, hoặc lint/TypeScript suppression bỏ qua lỗi đúng đắn/an toàn.
-   - **KEEP (ngoại lệ có bằng chứng):** chỉ giữ comment ghi nhận ràng buộc bên ngoài mà mã nguồn không thể tự kiểm soát (ví dụ quirk của API/nền tảng ngoài, bug thư viện ghim phiên bản), có bằng chứng rõ ràng.
-   - **RESHAPE / CONSTRAINT:** comment kiểu `IMPORTANT`, `do not remove`, `must keep in sync` cho thấy code đang thiếu invariant ở tầng type, kiến trúc hoặc test.
-2. **Thẩm định kết quả rà soát:** không khôi phục comment giải thích code nội bộ; với comment dạng `IMPORTANT` hoặc `do not remove`, lần theo symbol hoặc chạy **why** để xác nhận có ràng buộc thực sự hay không. Nếu mơ hồ, xóa comment thay vì giữ lại cho yên tâm.
-3. **Sửa lỗi đơn giản trực tiếp:** xóa dead path, bỏ tham số thừa hoặc dùng đúng API. Nếu cần đổi cấu trúc vượt ranh giới hàm, chạy **architect** trước khi sửa.
-4. **Sửa root cause nhỏ nhất trong phạm vi:** gỡ bỏ các workaround được chỉ ra (**principle-fix-root-causes**, **principle-redesign-from-first-principles**). Không mở rộng phạm vi sang chỗ ngoài diff và không vá thêm symptom guard.
-5. **Mã hóa ràng buộc (constraint comments):** với các comment ràng buộc có thật thuộc phần code mình kiểm soát, đề xuất hoặc thêm type, runtime check, test hoặc lint rẻ nhất để cưỡng chế ràng buộc đó rồi xóa comment.
-6. **Báo cáo:** số comment đã xóa, comment được giữ lại kèm bằng chứng, các sửa đổi cấu trúc/root cause đã làm, các ràng buộc đã mã hóa và các mục ngoài phạm vi còn mở.
+## Steps
+
+1. Spawn `Task` với `subagent_type: "comment-sicko"`. Truyền phạm vi. Chọn mức suy luận của từng subagent theo công việc, đúng theo mục Subagents của skill **poteto-mode**. Không lặp lại các quy tắc của nó.
+2. Kiểm tra báo cáo và diff của nó. Từ chối các chỉnh sửa mã ứng dụng, vượt phạm vi, xóa nhầm mục được ngoại lệ bảo vệ, lý do `MUST KILL` nêu sai, và các cờ coi mã có chủ đích cần giữ là có lỗi. Các cờ định hình lại về điều bất ngờ trong mã của chính mình vẫn phải hành động. Không khôi phục các comment đó. Một mục giữ lại chỉ trụ được khi có bằng chứng rằng nó nói về thứ ta không thể thay đổi. Kiểm toán các chỉ thị tắt cảnh báo lint và TypeScript trong phạm vi bị bỏ sót. Các chỉ thị tắt cảnh báo về tính đúng đắn hoặc an toàn vẫn là `MUST KILL` phải hành động. Chỉ khôi phục các đoạn xóa khi có ngoại lệ chính xác và bằng chứng trong phạm vi. Trước khi chấp nhận các lệnh xóa hoặc giữ mỏng kiểu `IMPORTANT` hay `do not remove`, lần theo symbol của chúng hoặc chạy `/why` trên nó. Nếu lệnh xóa mơ hồ, không khôi phục. Nếu lệnh giữ bị bác bỏ hoặc vẫn mơ hồ, xóa nó. Revert và chạy lại một báo cáo bị từ chối kèm nêu rõ lý do trượt. Từ chối lần thứ hai, báo cáo nó còn mở, và đánh trượt `/no-comments`.
+3. Sửa trực tiếp các cờ tầm thường được chấp nhận bằng cách xóa nhánh chết, bỏ một tham số, hoặc dùng API thật. Nếu bất kỳ bản sửa nào cần hình dạng thiết kế, chạy `/architect` một lần cho tập được chấp nhận và mã xung quanh. Dừng ở bản phác thảo. Architect định hình. Bước 4 cài đặt.
+4. Cài đặt bản sửa nguyên nhân gốc nhỏ nhất trong phạm vi. Loại bỏ mọi giải pháp chắp vá đã nêu tên. Nếu nguyên nhân gốc nằm ngoài phạm vi, land bản sửa nhỏ nhất trong phạm vi và báo phần còn lại đang mở. Các skill **principle-fix-root-causes** và **principle-redesign-from-first-principles** chỉ dẫn hướng ý định. Không skill nào cho phép nới rộng rào phạm vi hay sửa các trường hợp ngoài phạm vi. Không bao giờ gắn thêm guard chữa triệu chứng.
+5. Các comment ràng buộc nói `do not remove`, `do not change wording`, hoặc `talk to X before changing`. Giữ lại các mục nói về thứ ta không thể thay đổi. Đề xuất kiểu, kiểm tra lúc chạy, test, hoặc lint CI rẻ nhất trong phạm vi. Chờ phê duyệt tương tác. Chế độ không giám sát và eval yêu cầu người gọi duyệt trước. Nếu được duyệt, mã hóa rồi xóa. Nếu không, xóa, báo ràng buộc đang mở, và phác thảo phần việc ngoài phạm vi.
+6. Báo cáo số comment đã xóa, các comment đã khôi phục, số lần chạy lại, phác thảo architect, các bản sửa, các đề xuất mã hóa, những thứ đã mã hóa, các ràng buộc chưa được cưỡng chế, và các công việc còn mở khác.

@@ -1,10 +1,10 @@
-### Pause safely
+### Tạm dừng an toàn (Pause safely)
 
-**Bạn chịu trách nhiệm dừng sạch. Để lại checkpoint mà một agent cold-start có thể tiếp quản ngay.** Chỉ chạy khi người dùng yêu cầu dừng rõ ràng; nếu người dùng nói "cứ chạy tiếp" / "đừng dừng" thì không pause.
+**Bạn làm chủ một điểm dừng sạch. Để lại một mốc kiểm tra mà một agent khởi động lạnh có thể nối tiếp được.** Chỉ áp dụng khi được yêu cầu rõ. Khi có "keep going", "going to bed, keep going", hoặc "don't stop", không tạm dừng.
 
-1. Dừng ở ranh giới an toàn. Hoàn tất bước nguyên tử hiện tại hoặc hoàn tác nó. Không mở việc mới, dừng/hủy các worker con đang chạy dở nếu cần.
-2. Không thực hiện thao tác không thể đảo ngược khi dừng (không mở PR mới, không push mới trừ khi đã có từ trước).
-3. Lưu bền vững tiến độ. Commit các thay đổi chưa lưu thành một commit `wip:` rõ ràng trên branch hiện tại để không mất việc. Nếu cây mã nguồn đang lỗi build/test, ghi rõ trong một dòng ở commit body.
-4. Viết resume note ra file (ví dụ `/tmp/<slug>-resume.md` hoặc đường dẫn quy định) gồm: intent, việc đang làm dở, phần đã xong và đã verify, trạng thái hiện tại, bước tiếp theo, các file chính và gotchas. Nếu đã có log **show-me-your-work**, trỏ tới file đó thay vì lặp lại.
+1. Dừng tại ranh giới an toàn. Hoàn tất bước nguyên tử hiện tại hoặc rút lui khỏi nó. Không bắt đầu việc mới, và hủy mọi subagent lồng nhau.
+2. Không thực hiện hành động không thể đảo ngược để tạm dừng. Không mở PR và không push trừ khi bạn đã có sẵn trước đó.
+3. Lưu bền vững công việc. Commit các chỉnh sửa chưa commit thành một commit `wip:` rõ ràng trên nhánh hiện tại để không mất gì. Nếu cây mã đang hỏng, nêu rõ điều đó trong nội dung commit trong một dòng.
+4. Viết ghi chú nối tiếp ngoài ngữ cảnh chat. Ghi lại ý định, bạn đang làm gì, tiến độ và những gì đã xác minh, trạng thái hiện tại, các bước tiếp theo, các file chính và các điểm dễ vướng. Với trigger nén ngữ cảnh, ghi nó vào một file dạng `/tmp/<slug>-resume.md`. Nếu đã có chuỗi show-me-your-work, trỏ tới nó thay vì nhân đôi.
 
-**Báo cáo:** đang dừng ở điểm nào trong vòng lặp, những gì đã nằm trên đĩa so với trạng thái phiên (chỉ đường dẫn, không dán diff dài), các commit đã tạo và trạng thái working tree, cùng hành động đầu tiên cần làm khi resume.
+**Reply:** bạn đang ở đâu trong vòng lặp, những gì đã nằm trên đĩa so với vẫn còn trong đầu bạn (đường dẫn, không đổ cả diff), các commit bạn đã tạo và cây mã có sạch hay không, và hành động đầu tiên khi nối tiếp. Đây là một lần tạm dừng, không phải báo cáo cuối cùng.

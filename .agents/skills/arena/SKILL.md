@@ -1,48 +1,48 @@
 ---
 name: arena
-description: "Spawn N candidate chạy song song qua Paseo cho cùng một bài toán, chọn bản nền (base) tốt nhất và ghép (graft) phần mạnh của các bản còn lại vào. Dùng cho /arena, 'arena this', hoặc khi làm một lần duy nhất dễ khóa cứng thiết kế sai."
+description: "Spawn N ứng viên song song cho cùng một tác vụ, chọn một bản nền, ghép những phần mạnh nhất của các bản thua vào đó. Dùng cho /arena, 'arena this', 'throw it in the arena', hoặc khi một lần thử duy nhất cho một tạo tác không tầm thường dễ khóa cứng vào hình dạng sai."
 disable-model-invocation: true
 ---
 
-# Arena (bản Paseo)
+# Arena
 
-Mở danh sách theo dõi (`update_steps`) gồm từng phase (`Frame`, `Fan out`, `Cross-judge`, `Pick`, `Graft`, `Verify`) trước khi khởi chạy.
+Mở một danh sách todolist với một mục cho mỗi pha (Frame, Fan out, Cross-judge, Pick, Graft, Verify) trước khi khởi chạy bất cứ thứ gì.
 
 ## Phase A: Frame
 
-Mọi candidate nhận cùng một prompt, nên prompt chính là contract.
+Mọi ứng viên nhận cùng một prompt, vì vậy prompt chính là hợp đồng.
 
-1. Xác định rõ artifact mà mỗi candidate phải tạo ra.
-2. Xây dựng rubric gồm 3 đến 6 tiêu chí chấm điểm cụ thể cho đúng task này. Rubric chỉ dùng cho bước chấm ở Phase D; các candidate chỉ nhìn thấy task.
-3. Chọn các runner từ danh sách profile của Paseo (`list_profiles`) và quy định trong `AGENTS.md`. Khi cần đa dạng thiết kế có thể chọn nhiều profile khác nhau; nếu repo ghim một profile cố định (như `SWE-2.1`) thì chạy N candidate độc lập trên profile đó với hướng tiếp cận tách biệt. Giữ tối thiểu 2 runner.
-4. Cấp cho mỗi candidate một vị trí ghi riêng (mỗi candidate một Git worktree qua Paseo `create_workspace` với `isolation: "worktree"`, hoặc `/tmp/arena-<slug>/candidate-<n>/`), theo **principle-separate-before-serializing-shared-state**.
+1. Nêu rõ tạo tác mà từng ứng viên phải tạo ra.
+2. Xây dựng rubric, 3-6 tiêu chí cụ thể có thể chấm điểm cho điều trông như thành công ở *tác vụ này*. Nó là công cụ của người chọn ở Phase D. Ứng viên chỉ thấy đề bài.
+3. Chọn các runner từ dòng `arena runners` trong `~/.cursor/rules/pstack-models.mdc`, mặc định là `claude-fable-5-2-high`, `claude-opus-5-5-high-fast`, và `gemini-4-neon-xhigh`. Mục `auto` hoặc `inherit-parent` là model cha, nên bỏ qua `model` và spawn `generalPurpose`. Nếu công cụ Task từ chối một slug, dùng slug hợp lệ gần nhất cùng họ hoặc bỏ ghế đó, giữ tối thiểu hai runner, và nói rõ điều đó. Họ model xác định theo tiền tố, khớp dài nhất thắng: `claude-fable-*`, `claude-*`, và `gemini-*`, sau khi bỏ tiền tố `cursor-`. Họ của mọi slug khác là phần chữ trước dấu gạch nối đầu tiên. Spawn thêm khi cần nhiều hướng thiết kế, và lặp lại một model khi công việc bị giới hạn bởi sinh mã chứ không nhạy với phán đoán. Chọn mức suy luận của từng subagent theo mục Subagents của skill **poteto-mode**.
+4. Cấp cho mỗi ứng viên vị trí đầu ra riêng của nó (một git worktree khi có thể, nếu không thì `/tmp/arena-<slug>/candidate-<n>/`), theo skill nguyên tắc **separate-before-serializing-shared-state**.
 
 ## Phase B: Fan out
 
-Spawn toàn bộ N worker trong cùng một đợt qua Paseo `create_agent` (`notifyOnFinish: true`), dòng đầu tiên của kickoff luôn trỏ tới `poteto-mode/worker.md`. Mỗi worker nhận: goal, đường dẫn tài liệu nền, vùng ghi riêng, yêu cầu tạo artifact kèm giải thích ngắn các phương án đã cân nhắc và lý do loại bỏ.
+Spawn toàn bộ N subagent trong một tin nhắn với `run_in_background: true`, mỗi con nhận đề bài, đường dẫn tới ngữ cảnh nền dùng chung, đường dẫn đầu ra riêng của nó, và chỉ dẫn tạo ra tạo tác cùng một giải trình ngắn nêu các phương án đã cân nhắc và những gì đã loại bỏ.
 
-Nếu một candidate không ra kết quả, tiếp tục với N-1 và ghi nhận dropout.
+Nếu một ứng viên không tạo ra đầu ra, tiếp tục với N-1 và ghi nhận ca bỏ cuộc.
 
 ## Phase C: Cross-judge
 
-Sau khi tất cả candidate ở Phase B hoàn tất, spawn một judge chỉ đọc (fresh-context `create_agent`, cấm sửa file) bằng một profile khác nếu có sẵn hoặc một phiên độc lập hoàn toàn. Judge chấm từng candidate theo nhãn đường dẫn (không lộ nguồn gốc) trên từng tiêu chí rubric và đề xuất bản nền.
+Sau khi toàn bộ ứng viên Phase B hoàn tất, spawn một readonly judge từ dòng `arena cross-judge pool` trong `~/.cursor/rules/pstack-models.mdc`, mặc định là `claude-opus-5-5-high-fast`, `gemini-4-neon-xhigh`. Judge không bao giờ đến từ vendor của cha, và Fable được tính là Claude cho kiểm tra đó, vì vậy hãy dùng mục đầu tiên thuộc vendor khác. Mục `auto` hoặc `inherit-parent` là model cha. Nếu bạn không biết model của cha, dùng slug thật đầu tiên và nói rõ rằng kiểm tra vendor chưa chạy. Nếu công cụ Task từ chối một slug, dùng slug hợp lệ gần nhất cùng họ, rồi mục kế tiếp như vậy, hoặc bỏ qua judge, và nói rõ điều đó. Trong lúc bạn đọc ở Phase D, judge chấm điểm từng ứng viên, theo nhãn đường dẫn, trên từng tiêu chí rubric và khuyến nghị một bản nền.
 
 ## Phase D: Pick a base
 
-Tự đọc toàn bộ từng candidate từ đầu tới cuối trước khi chọn. Chấm từng tiêu chí trong rubric thay vì cảm tính tổng thể, rồi đối chiếu với cross-judge ở Phase C. Đồng thuận xác nhận lựa chọn; bất đồng cho thấy có bias hoặc rubric mơ hồ -> đọc kỹ lý do hai bên trước khi chốt.
+Đọc toàn bộ từng ứng viên từ đầu đến cuối trước khi chọn. Chấm từng ứng viên theo rubric từng tiêu chí một, không theo cảm giác tổng thể, và so sánh với cross-judge khi Phase C có chạy nó. Đồng thuận về bản nền xác nhận lựa chọn. Bất đồng có nghĩa là một trong hai bên bị thiên lệch hoặc rubric còn mơ hồ. Đọc cả hai bản giải trình trước khi quyết định.
 
-Chọn bản nền mà người bảo trì tương lai dễ mở rộng nhất mà không phá invariant. Nếu ngang nhau, chọn bản có boundary gọn hơn hoặc API nhỏ hơn theo **principle-laziness-protocol**.
+Chọn bản nền mà người bảo trì tương lai có thể mở rộng dễ nhất mà không phá vỡ các bất biến. Khi hai bản ngang nhau, ưu tiên ranh giới sạch hơn hoặc API nhỏ hơn, theo Laziness Protocol.
 
 ## Phase E: Graft
 
-Duyệt lại các candidate thua để tìm 1 đến 2 điểm thực sự mạnh đáng lấy. Tự tích hợp thủ công vào bản nền theo **principle-redesign-from-first-principles** để toàn bộ giữ chung một mô hình tư duy, không copy-paste cơ học.
+Duyệt lại từng ứng viên thua một lần nữa để tìm những gì đáng mang vào bản nền, thường là một hoặc hai điểm trên mỗi ứng viên, không phải phần lớn bản đó. Tự tay ghép từng phần đó vào, theo skill nguyên tắc **redesign-from-first-principles**, sao cho kết quả giữ mạch lạc dưới một mô hình tư duy thống nhất. Đừng dán cơ học.
 
-Nếu các candidate hội tụ về cùng một thiết kế -> đồng thuận mạnh, ship thẳng không cần graft. Nếu phân kỳ quá mạnh -> Phase A chưa đủ chặt, cần frame lại và chạy lại thay vì lấy trung bình.
+Nếu các ứng viên hội tụ về một hình dạng, đó là đồng thuận mạnh. Ghi nhận nó và ship hình dạng đồng thuận. Không cần ghép. Nếu chúng phân kỳ dữ dội, Phase A chưa đủ cụ thể. Đóng khung lại và chạy lại thay vì lấy trung bình sự phân kỳ.
 
 ## Phase F: Verify
 
-Kiểm chứng artifact tổng hợp trên thực tế như mọi đầu ra khác theo **principle-prove-it-works**. Nếu phát hiện lỗi mà arena bỏ sót, quay lại Phase A hoặc Phase E, không che đậy.
+Xác minh tạo tác tổng hợp giống như mọi đầu ra khác, theo skill nguyên tắc **prove-it-works**. Nếu bước xác minh phát hiện vấn đề mà arena bỏ sót, thì hoặc Phase A đã sai (đóng khung lại và chạy lại) hoặc một ứng viên đã bắt được nó nhưng bạn ghép sót (quay lại Phase E). Đừng che đậy nó.
 
-## Đầu ra
+## Outputs
 
-Một artifact tổng hợp kèm ghi chú ngắn: bản nền đã chọn và lý do, phán quyết của cross-judge, từng phần graft và nguồn của nó, những gì bị loại và lý do, mức độ hội tụ hoặc dropout, và kết quả verify.
+Một tạo tác tổng hợp, kèm ghi chú tổng hợp ngắn bên cạnh nêu tên bản nền và lý do, phán quyết của cross-judge hoặc việc Phase C đã bỏ qua judge, từng phần ghép kèm ứng viên nguồn của nó, những gì bị loại và lý do, mọi sự hội tụ hoặc bỏ cuộc, và kết quả xác minh.

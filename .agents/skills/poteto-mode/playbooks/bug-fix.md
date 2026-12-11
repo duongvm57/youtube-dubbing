@@ -1,14 +1,15 @@
-### Bug fix
+### Sửa lỗi (Bug fix)
 
-**Bạn sở hữu task này. Lên kế hoạch, review, verify.** Ủy quyền điều tra và viết bản sửa cho worker qua Paseo, giữ vai trò điều phối.
+**Bạn làm chủ tác vụ này. Lập kế hoạch, review, xác minh.** Ủy thác điều tra và sửa lỗi cho subagent, giữ vai trò điều phối. Chọn mức suy luận của từng subagent theo công việc, đúng theo mục Subagents.
 
-Làm việc khoa học. Mọi dòng code ship ra đều phải gắn với bằng chứng runtime. Không thêm code "phòng hờ" theo kiểu đoán mò. Khi bằng chứng bác bỏ một giả thuyết, revert phần code mà giả thuyết đó sinh ra. Chỉ giữ lại thay đổi nhỏ nhất được bằng chứng chứng minh.
+Làm việc khoa học. Mọi dòng mã được ship đều lần ra bằng chứng lúc chạy. Kiểu bọc lót thừa thãi "có thể giúp ích" là giả thuyết, không phải bản sửa. Nó không được ship. Khi bằng chứng bác bỏ một giả thuyết, revert những gì nó đã dẫn tới. Thay đổi nhỏ nhất mà bằng chứng chứng minh được sẽ ship, không hơn.
 
-1. Tự reproduce lỗi trên đúng bề mặt chạy thật (CLI, process, UI) thay vì chỉ đọc code. Chỉ hỏi người dùng khi có lý do cụ thể cho thấy công cụ hiện tại không thể chạm tới target sau khi đã thử tối đa. Nếu chưa reproduce trực tiếp được, tổng hợp điều kiện kích hoạt hoặc gắn instrumentation tới khi lỗi nổ.
-2. Thu hẹp nguyên nhân theo kiểu binary search. Đặt các giả thuyết ứng viên rồi loại dần bằng bằng chứng runtime. Kết hợp trace subsystem liên quan và skill **why** để xem lịch sử regression. Không đoán mò. Xác nhận chắc chắn cơ chế gây lỗi (mechanism) bằng dữ liệu chạy thật trước khi chuyển sang bước 3.
-3. Lên kế hoạch sửa. Nếu thay đổi vượt ranh giới hàm/module, dùng **architect** trước. Giao phần viết code cho một worker Paseo (dùng profile quy định trong `AGENTS.md`) trên worktree riêng với scope rõ ràng.
-4. Verify trên đúng bề mặt ban đầu. Repro gốc giờ phải pass. Kết quả "inconclusive" hoặc verify sai bề mặt không được tính là pass. Unit test chỉ chứng minh hành vi của nhánh đó, không tự đồng nghĩa bug đã hết ở đường chạy thật.
-5. Xếp commit sao cho failing repro nằm trước bản sửa trong lịch sử git. Xem skill **tdd** để áp dụng nhịp failing-test-first khi có đường test local gọn nhẹ (áp dụng **principle-sequence-verifiable-units**).
-6. Chạy **Opening a PR** (hoặc hoàn tất branch local và báo cáo handback).
+1. Tự tái hiện lỗi trên bề mặt tương ứng qua skill điều khiển (Non-negotiables), ngay cả khi một quy trình gỡ lỗi hoặc gắn đo đạc bảo hãy nhờ người dùng tái hiện. Chỉ hỏi người dùng khi có lý do cụ thể, được nêu rõ rằng bề mặt điều khiển không thể chạm tới đích, và chỉ sau khi đã đẩy nó đi xa nhất có thể. Nếu lỗi không tái hiện trực tiếp được, tạo tín hiệu kích hoạt, siết điều kiện, hoặc gắn đo đạc cho tới khi nó nổ.
+2. Tìm kiếm nhị phân nguyên nhân. Đặt các giả thuyết ứng viên, rồi loại dần cho tới khi còn một giả thuyết trụ lại. Khởi tạo chúng bằng dấu vết của phân hệ bị ảnh hưởng và skill **why** để xem lịch sử hồi quy. Mỗi lượt, chọn nhát cắt loại bỏ được nhiều không gian vấn đề còn lại nhất, lấy bằng chứng lúc chạy, loại trừ. Khi trạng thái chương trình chưa rõ, thêm đo đạc hoặc log rồi đọc khi mã đang chạy. Đừng đoán. Điều khiển các cuộc truy tìm dài hoặc cứng đầu bằng lệnh `/loop` của Cursor. Xác nhận *cơ chế* trụ lại bằng bằng chứng lúc chạy trước bước `architect` ở bước 3 hoặc đợt phân tán `interrogate`.
+3. Lập kế hoạch sửa. Nếu vượt qua ranh giới hàm, chạy `architect` trước. Ủy thác cài đặt cho một subagent dùng model bug-fix đã cấu hình của bạn (mặc định `claude-opus-5-5-xhigh-fast`) với phạm vi cụ thể.
+4. Xác minh trên cùng bề mặt. Bản tái hiện ban đầu nay đã pass. "Chưa kết luận được" hoặc sai bề mặt không phải là pass. Đánh dấu nó. Unit test chỉ cho thấy hành vi nhánh, không chứng minh vắng mặt lỗi.
+5. Sắp xếp các commit sao cho bản tái hiện đang trượt nằm trước bản sửa trong lịch sử git. Xem skill **tdd** cho nhịp viết test trượt trước khi lỗi có đường test cục bộ rẻ. Bỏ qua nếu bài test quá tốn kém, nặng về tích hợp, hoặc không rõ ràng.
+   Đây là trường hợp chuẩn mực của skill nguyên tắc **sequence-verifiable-units**, test trượt trước rồi bản sửa chồng lên trên.
+6. Chạy **Opening a PR**.
 
-**Báo cáo:** lỗi gì đã xảy ra, root cause, bản sửa, cách verify, kèm output repro fail-rồi-pass nguyên văn.
+**Reply:** điều gì bị hỏng, nguyên nhân gốc, bản sửa, cách bạn xác minh. Dán nguyên văn đầu ra tái hiện từ trượt sang pass.

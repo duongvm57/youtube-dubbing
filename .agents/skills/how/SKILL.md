@@ -1,21 +1,21 @@
 ---
 name: how
-description: "Dùng cho câu hỏi 'X hoạt động thế nào', code walkthrough trước khi sửa, và câu hỏi về vị trí/ownership/layering ('đặt ở đâu', 'module nào sở hữu'). Giải thích kiến trúc subsystem và luồng chạy thực tế. Dùng why cho lý do thiết kế."
+description: "Dùng cho \"how does X work\", duyệt mã nguồn trước khi sửa thứ gì đó, và các câu hỏi về vị trí đặt / quyền sở hữu / phân tầng (\"where should this live\", \"which package owns this\", \"is this the right layer\"). Giải thích kiến trúc phân hệ, luồng lúc chạy, mô hình tư duy nhập cuộc. Dùng why cho động cơ."
 disable-model-invocation: true
 ---
 
-# How (bản Paseo)
+# How
 
-Khám phá codebase để trả lời câu hỏi "X hoạt động thế nào?".
+Khám phá codebase để trả lời các câu hỏi "how does X work?".
 
-Nếu phạm vi còn mơ hồ, nêu rõ cách hiểu của bạn rồi khám phá luôn để người dùng điều chỉnh nếu cần.
+Nếu phạm vi còn mơ hồ, nêu cách hiểu của bạn rồi khám phá. Người dùng có thể chỉnh hướng.
 
-## 1. Giải thích
+## 1. Explain
 
-Nếu phạm vi lớn hoặc dễ làm đầy context, spawn một worker read-only qua Paseo `create_agent` (cấm sửa file, dùng profile trong `AGENTS.md`), hoặc đọc trực tiếp nếu phạm vi hẹp. Brief cho worker:
+Spawn một Task subagent với `subagent_type: generalPurpose` và `readonly: true` để vừa khám phá vừa giải thích trong một lượt. Giao cho nó câu hỏi của người dùng và brief này:
 
-> Bạn đang viết bản giải thích kiến trúc cho một kỹ sư senior chưa từng đọc vùng mã nguồn này. Khám phá codebase và trình bày rõ ràng để họ nắm được mental model vững chắc và có thể bắt tay vào sửa ngay một cách tự tin. Chỉ đọc, không sửa bất kỳ file nào.
+> Bạn đang viết một bài giải thích kiến trúc cho một kỹ sư cao cấp. Hãy khám phá codebase và viết một lời giải thích để một kỹ sư cao cấp chưa quen khu vực này đọc xong nắm được một mô hình tư duy vững chắc. Họ phải hiểu kiến trúc đủ sâu để bắt đầu làm việc trong đó một cách tự tin. Bạn có quyền truy cập chỉ đọc đối với codebase.
 
-## 2. Trình bày
+## 2. Present
 
-Trình bày đầu ra rõ ràng kèm trích dẫn file/symbol thực tế; chỉ biên tập nhẹ để hợp ngữ cảnh hội thoại, không viết lại làm sai lệch dữ kiện.
+Trình bày đầu ra của subagent. Chỉnh nhẹ cho rõ ràng hoặc bổ sung ngữ cảnh từ cuộc hội thoại là được. Không viết lại phần lớn nội dung đó.

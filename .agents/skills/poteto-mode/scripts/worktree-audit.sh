@@ -69,9 +69,18 @@ elif raw=$(gh pr list --author "@me" --state all --limit 1000 \
 fi
 [ -s "$prs" ] || echo "[]" > "$prs"
 
-# Transcripts dir: ~/.cursor/projects/<slugified-repo-path>/agent-transcripts.
+# Transcript and Paseo agent roots: scan Cursor, Paseo, Claude, Codex, and Antigravity.
 slug=$(printf '%s' "$main_wt" | sed 's#^/##; s#/#-#g')
-transcripts="$HOME/.cursor/projects/$slug/agent-transcripts"
+paseo_agents="$HOME/.paseo/agents"
+search_dirs=()
+for d in \
+	"$HOME/.cursor/projects/$slug/agent-transcripts" \
+	"$paseo_agents" \
+	"$HOME/.claude/projects" \
+	"$HOME/.codex/sessions" \
+	"$HOME/.gemini/antigravity-cli/brain"; do
+	[ -d "$d" ] && search_dirs+=("$d")
+done
 now=$(date +%s)
 
 echo "# base: $base"
@@ -108,14 +117,30 @@ git worktree list --porcelain | awk '/^worktree /{print $2}' | while read -r wt;
 		'.[] | select(.head==$b) | "#\(.number)/\(.state)"' "$prs" 2>/dev/null | head -1)
 	[ -z "$pr" ] && pr="-"
 
-	# Most recent chat whose transcript operated in this worktree. Match path
-	# followed by "/" or a quote so glint-482 does not match glint-482-r37.
+	# Most recent chat or Paseo agent record that operated in this worktree.
+	# Check direct Paseo agent records for this worktree's cwd slug, plus
+	# transcript/agent references matching path followed by "/" or a quote so
+	# glint-482 does not match glint-482-r37.
 	last="-"; last_ts=0
-	if [ -d "$transcripts" ]; then
-		f=$(rg -l -e "${wt}/" -e "${wt}\"" "$transcripts" 2>/dev/null \
+	wt_slug=$(printf '%s' "$wt" | sed 's#^/##; s#/#-#g')
+	if [ -d "$paseo_agents/$wt_slug" ]; then
+		f=$(find "$paseo_agents/$wt_slug" -maxdepth 1 -type f -name '*.json' 2>/dev/null \
 			| xargs stat "${stat_fmt[@]}" 2>/dev/null | sort -rn | head -1)
-		if [ -n "$f" ]; then last_ts=$(echo "$f" | awk '{print $1}')
-			last=$(fmt_day "$last_ts" 2>/dev/null); fi
+		if [ -n "$f" ]; then
+			ts=$(echo "$f" | awk '{print $1}')
+			[ "$ts" -gt "$last_ts" ] 2>/dev/null && last_ts="$ts"
+		fi
+	fi
+	if [ "${#search_dirs[@]}" -gt 0 ]; then
+		f=$(rg -l -e "${wt}/" -e "${wt}\"" "${search_dirs[@]}" 2>/dev/null \
+			| xargs stat "${stat_fmt[@]}" 2>/dev/null | sort -rn | head -1)
+		if [ -n "$f" ]; then
+			ts=$(echo "$f" | awk '{print $1}')
+			[ "$ts" -gt "$last_ts" ] 2>/dev/null && last_ts="$ts"
+		fi
+	fi
+	if [ "$last_ts" -gt 0 ] 2>/dev/null; then
+		last=$(fmt_day "$last_ts" 2>/dev/null)
 	fi
 	recent=$([ "$last_ts" -gt 0 ] 2>/dev/null && [ $(( (now - last_ts) / 86400 )) -le 4 ] && echo yes || echo no)
 

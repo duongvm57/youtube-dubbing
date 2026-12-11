@@ -1,25 +1,25 @@
 ### Eval
 
-**Bạn sở hữu thiết kế thí nghiệm. Lên kế hoạch, làm mù (blind), chạy và tổng hợp.** Thu gọn quy mô theo kích thước thay đổi: bỏ qua full eval với bản sửa cơ học, chỉ dùng những control thực sự có thể thay đổi quyết định merge.
+**Bạn làm chủ thiết kế thí nghiệm. Lập kế hoạch, làm mù, chạy, tổng hợp.** Co giãn thiết kế theo thay đổi: bỏ qua full eval cho các bản sửa cơ học, và chỉ dùng những nhóm đối chứng có thể làm thay đổi quyết định merge.
 
-**Quy tắc bắt buộc để đảm bảo blinding:**
+**Các quy tắc không thương lượng cho việc làm mù:**
 
-- Không để các từ `eval`, `test`, `judge`, `experiment`, `rubric`, `score`, `compare`, `benchmark`, `candidate` hay `arena` xuất hiện trong đường dẫn, tên file hoặc prompt mà candidate nhìn thấy.
-- Prompt của candidate phải giống hệt một yêu cầu tự nhiên từ người dùng (nêu goal, không nêu meta).
-- Không chèn gợi ý ép lộ quy trình (chain-eliciting cues). Không hỏi candidate đã dùng skill hay principle nào; đánh giá dựa trên code shape và hành vi thực, không tin self-report.
-- Làm sạch tên thư mục và slug bằng các tên dự án tự nhiên.
-- Không cho candidate biết có các candidate khác tồn tại.
-- Judge biết mình đang chấm điểm nhưng chỉ nhìn thấy output theo nhãn đã làm sạch, tuyệt đối không thấy tên model hay profile.
-- Khi so sánh 2 biến thể: một judge chấm cả 2 bộ trong một lượt trên cùng thang điểm và không biết output nào thuộc bộ nào. Với pairwise judging, đảo thứ tự A/B qua 2 lượt (nếu đảo thứ tự làm đảo kết quả thì tính hòa) để triệt tiêu position bias, và kiểm tra xem bên thắng có chỉ đơn thuần dài hơn (verbosity bias) hay không.
+- Không có các từ `eval`, `test`, `judge`, `experiment`, `rubric`, `score`, `compare`, `benchmark`, `candidate`, hay `arena` trong bất kỳ thư mục, file hoặc prompt nào mà candidate nhìn thấy.
+- Prompt cho candidate trông giống yêu cầu tự nhiên của người dùng. Nêu mục tiêu, không nêu phần meta.
+- Không có gợi ý kích chuỗi. Đừng hỏi candidate đã áp dụng skill, nguyên tắc hay file nào. Hãy hỏi ghi chú thiết kế nói chung và chấm việc tuân theo chuỗi dựa trên hình dạng mã nguồn, không dựa vào tự khai báo.
+- Làm sạch tên thư mục và slug. Dùng những tên mang dáng dấp dự án mà người dùng có thể chọn.
+- Đừng nói cho candidate biết có các candidate khác tồn tại.
+- Judge có thể biết mình đang chấm nhưng chỉ thấy đầu ra qua nhãn đã làm sạch, không bao giờ thấy tên model.
+- Khi so sánh hai biến thể: một judge chấm cả hai bộ trong một lượt trên cùng một thang điểm, mù hoàn toàn về việc đầu ra nào đến từ bộ nào. Với chấm từng cặp, đảo thứ tự A/B qua hai lượt (tính các ca lật khi đảo thứ tự là hòa) để triệt tiêu thiên lệch vị trí, và kiểm tra xem bên thắng có đơn giản chỉ dài hơn hay không (thiên lệch độ dài).
 
 **Các bước:**
 
-1. **Frame và preregister.** Đóng băng các biến thể, tập task, kiểm tra tự động, luật loại trừ và ngưỡng promote trước khi chạy. Ghép cặp biến thể với control arm giữ nguyên trên cùng ô `(task, profile)`. Thêm negative-control task khi sửa đổi có nguy cơ over-trigger. Với sửa đổi nhiều phần, chạy ablation để loại trừ điều khoản vô dụng. Định nghĩa kiểm tra hành vi xác định (deterministic checks) trước; chỉ viết rubric 3 đến 6 tiêu chí cho khía cạnh chủ quan.
-2. **Thiết lập môi trường sạch.** Mỗi candidate có thư mục/worktree riêng chứa đúng bối cảnh tự nhiên mà một task thực sẽ có.
-3. **Viết organic prompts.** Dùng cách diễn đạt người dùng thật sẽ gõ, không rò rỉ tiêu chí đo. Chạy pilot baseline một lần để loại trừ ceiling/floor effects trước khi mở rộng.
-4. **Spawn N candidate song song qua Paseo** theo Phase B của skill **arena**. Mỗi candidate chạy trong worktree/thư mục sạch riêng với cùng prompt trên từng ô `(task, profile)`. Chạy `k >= 2` lượt độc lập mỗi ô khi stochastic variance có thể làm đổi kết quả (báo cáo spread hoặc `pass^k`).
-5. **Chấm deterministic trước, rồi spawn 1 blinded judge** độc lập qua Paseo theo Phase C của **arena** (bỏ qua judge nếu deterministic checks đã định đoạt). Judge chỉ nhận output đã làm sạch nhãn và rubric chủ quan.
-6. **Xác minh tuân thủ và không nhiễm chéo từ lịch sử hoạt động thực tế** (`get_agent_activity` trong Paseo hoặc transcript workspace hiện tại), không dựa vào self-report. Đảm bảo nhóm treatment có mở biến thể và nhóm control không đọc nhầm biến thể đối chiếu hay git history của nhánh khác. Khi có dropout hoặc non-adherence, báo cáo tổng intention-to-treat trên toàn bộ lượt phân bổ trước khi cắt theo per-protocol.
-7. **Tự đọc toàn bộ output của từng candidate** từ đầu tới cuối và đối chiếu với phán quyết của judge. Bất đồng cho thấy bias hoặc rubric mơ hồ. Khi chất lượng đầu ra là văn bản hoặc đánh giá cho con người đọc, đính kèm cặp so sánh blinded baseline-vs-variant để operator tự chấm.
+1. **Đóng khung và đăng ký trước.** Đóng băng các biến thể, tác vụ, kiểm tra chấm điểm, quy tắc loại trừ và ngưỡng thúc đẩy trước khi chạy. Ghép cặp biến thể với một nhánh đối chứng chưa sửa trên các ô `(task, model)` giống hệt nhau. Thêm một tác vụ đối chứng âm khi chỉnh sửa có thể kích hoạt quá mức hoặc làm phình công việc không liên quan. Với chỉnh sửa nhiều phần, chạy cắt bỏ từng phần (tập con tối thiểu hoặc bỏ từng mục) để các mệnh đề chết không đi ké theo. Định nghĩa các kiểm tra hành vi tất định trước; chỉ viết rubric 3-6 tiêu chí cho các chiều chủ quan mà judge phải chấm, và giữ kín cả hai khỏi các candidate.
+2. **Dựng môi trường đã làm sạch.** Thư mục làm việc riêng cho từng candidate có cài sẵn biến thể vào đúng chỗ. Cấy mọi ngữ cảnh mà một tác vụ tự nhiên sẽ có: bộ khung dự án, các skill mà candidate sẽ đọc một cách tự nhiên.
+3. **Soạn prompt tự nhiên.** Dùng đúng những gì người dùng sẽ gõ. Không rò rỉ thứ đang được đo. Chạy thử baseline một lần để loại trừ hiệu ứng trần hoặc sàn trước khi mở rộng quy mô.
+4. **Spawn N candidate song song** trên các model khác nhau theo Phase B của skill **arena**. Mỗi con làm việc trong thư mục đã làm sạch của riêng nó với cùng một prompt trên mỗi ô `(task, model)`. Chạy `k >= 2` lượt độc lập mỗi ô khi phương sai ngẫu nhiên có thể lật phán quyết (báo cáo độ trải rộng hoặc `pass^k`, và gọi các chênh lệch nằm trong nhiễu là chưa kết luận được). Chọn mức suy luận của từng subagent theo công việc, đúng theo mục Subagents. Một agent chỉ điều phối, kiểm tra trạng thái hoặc đóng gói kết quả chạy trên `claude-opus-5-5-medium-fast`.
+5. **Chấm tất định trước, rồi spawn một blinded judge** thuộc vendor khác với vendor của bạn, theo Phase C của skill **arena** (bỏ qua judge khi các kiểm tra tất định đã chốt kết quả). Judge chỉ thấy đầu ra theo nhãn đã làm sạch và rubric chủ quan. Không bao giờ thấy tên model.
+6. **Xác minh tuân thủ tác động và không nhiễm chéo từ transcript, không từ tự khai báo.** Đọc transcript cục bộ của từng candidate dưới thư mục `agent-transcripts/` của workspace đang hoạt động (system prompt nêu đường dẫn này). Không glob xuyên qua `~/.cursor/projects/*/`. Việc đó vượt ranh giới workspace và đọc các cuộc chat riêng tư từ dự án không liên quan. Xác nhận nhánh thử nghiệm đã mở biến thể và nhánh đối chứng không bao giờ đọc các biến thể anh em, lịch sử git hay lượt chạy khác. Chấm việc tuân theo chuỗi từ các file thực sự đã đọc cộng hình dạng đầu ra, không bao giờ từ tự khai báo. Khi có ca bỏ cuộc hoặc không tuân thủ, báo cáo tổng theo ý định điều trị trên mọi lượt đã giao trước bất kỳ lát cắt theo giao thức nào.
+7. **Tự mình đọc toàn bộ đầu ra của từng candidate** từ đầu đến cuối. So sánh với phán quyết của judge. Bất đồng có nghĩa là một model bị thiên lệch hoặc rubric còn mơ hồ. Khi chất lượng đầu ra là văn xuôi hoặc phán đoán do người đọc, đưa kèm các cặp baseline-vs-variant đã làm mù để người vận hành tự đánh giá chất lượng trực tiếp. Tổng hợp lại.
 
-**Báo cáo:** biến thể đang thử nghiệm, bộ check và rubric, ghi chú từng candidate, phán quyết của judge (nếu chạy), cặp blinded (khi liên quan), tổng hợp và khuyến nghị promote, trim hay reject.
+**Reply:** biến thể đang thử nghiệm, các kiểm tra và rubric, ghi chú theo từng candidate, phán quyết của judge (nếu có chạy), các cặp đã làm mù (khi văn xuôi hoặc phán đoán quan trọng), tổng hợp của bạn, và khuyến nghị nên thúc đẩy, cắt gọn, hay bác bỏ biến thể.

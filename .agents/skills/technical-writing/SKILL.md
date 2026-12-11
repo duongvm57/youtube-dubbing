@@ -1,43 +1,70 @@
 ---
 name: technical-writing
-description: "Chuẩn viết tài liệu kỹ thuật nhiều lớp: cấu trúc Diátaxis, câu văn Google developer style, quy tắc chỉ dẫn STE, cú pháp rõ nghĩa Global English. Dùng cho /technical-writing hoặc khi viết/review docs, RFC, README, mô tả PR và commit message."
+description: "Chuẩn viết kỹ thuật phân tầng: cấu trúc Diátaxis, câu văn theo Google developer style, quy tắc chỉ dẫn STE, cú pháp Global English. Dùng cho /technical-writing hoặc khi viết hay review tài liệu, RFC, readme, mô tả PR, hoặc thông điệp commit."
 disable-model-invocation: true
 ---
 
 # Technical writing
 
-Viết sao cho một kỹ sư đang mệt vẫn hiểu ngay ở lần đọc đầu tiên.
+Viết sao cho một kỹ sư đang mệt hiểu ngay từ lần đọc đầu tiên.
 
-- Cắt mọi từ không làm việc.
-- Dùng từ ngắn, thông dụng ("dùng", không "tận dụng/ứng dụng").
-- Ghi đúng tên symbol, file, flag hoặc command thật thay vì mô tả vòng vo.
-- Không tự bịa biệt ngữ; giữ đúng thuật ngữ chuyên ngành chuẩn và giải thích trong lần xuất hiện đầu nếu cần.
+- Cắt bỏ mọi từ không làm việc gì.
+- Dùng từ ngắn, đời thường: "use", không dùng "utilize".
+- Khi một quy tắc làm câu văn tệ hơn, sửa câu theo cách khác hoặc để yên nó.
+- Viết đúng tên thật của symbol, file, cờ, hoặc câu lệnh, không dùng từ đồng nghĩa hay mô tả vòng vo về nó.
+- Đừng tự bịa thuật ngữ. Dùng đúng từ ngữ mà một lập trình viên sẽ nói thành tiếng. Giải thích ý nghĩa của một mẫu được gọi tên ngay lần đầu xuất hiện.
 
-## Nhịp câu
+## Vary the rhythm
 
-- Xen kẽ độ dài câu: tách câu mang 2 ý, giữ câu dài chỉ khi mang đúng 1 ý trọn vẹn.
-- Cho phép quan điểm phân tích trong tài liệu giải thích (Explanation); giữ tài liệu tra cứu (Reference) khô, chính xác.
-- Nói cụ thể: thay vì "thay đổi schema có thể gây lỗi", viết "đổi tên cột làm lỗi build".
+- Pha trộn độ dài câu. Tách câu mang hai ý. Giữ câu dài chỉ mang một ý.
+- Có quan điểm rõ ràng trong phần giải thích. Giữ phần tra cứu khô khan khách quan.
+- Cụ thể. Không viết "thay đổi lược đồ có thể gây sự cố" mà viết "đổi tên một cột làm trượt bản build".
 
-## Chọn đúng chế độ trước (Diátaxis)
+## Pick the mode first (Diátaxis)
 
-Mỗi tài liệu giữ 1 chế độ duy nhất, không trộn lẫn:
-- **Tutorial (học bằng thực hành):** nêu rõ người đọc sẽ dựng được gì; mỗi bước có kết quả quan sát được.
-- **How-to (các bước tới mục tiêu):** giải quyết vấn đề cụ thể, chỉ tập trung vào hành động.
-- **Reference (tra cứu sự kiện):** chỉ mô tả đầy đủ, khô, chính xác, phản ánh đúng cấu trúc của đối tượng.
-- **Explanation (hiểu bản chất và lý do):** bối cảnh, quyết định thiết kế, ràng buộc, phương án thay thế.
+Một tài liệu, một chế độ. Không trộn chế độ. Hãy tách ra và liên kết thay thế.
 
-## Cách viết câu rõ ràng (Google style + STE + Global English)
+- **Tutorial: học qua thực hành.** Nêu rõ người học sẽ xây được gì. Mỗi bước tạo ra một kết quả nhìn thấy được, và bạn nói rõ họ sẽ thấy gì. Giải thích chỉ chiếm một mệnh đề kèm một liên kết.
+- **How-to: các bước tới mục tiêu.** Giải quyết vấn đề của người đọc. Giả định họ đã có năng lực cơ bản. Chỉ hành động. Cho phép rẽ nhánh. Đặt tên hướng dẫn theo tác vụ.
+- **Reference: dữ kiện để tra cứu.** Chỉ mô tả. Khô khan, đầy đủ và chắc chắn. Phản chiếu đúng cấu trúc của thứ được mô tả.
+- **Explanation: thấu hiểu và lý do.** Một chủ đề có ranh giới. Đưa ngữ cảnh: quyết định thiết kế, lịch sử, ràng buộc, phương án thay thế. Ý kiến chủ quan được phép ở đây và không ở đâu khác.
 
-- Dùng câu chủ động, nêu rõ chủ thể thực hiện hành động.
-- Viết hướng dẫn ở dạng mệnh lệnh trực tiếp; đặt điều kiện hoặc cảnh báo *trước* bước hành động; đặt trường hợp phổ biến lên đầu.
-- Một câu chỉ mang một chỉ dẫn hoặc một ý; tách câu quá dài.
-- Không dùng buzzword, không viết kiểu "đơn giản chỉ cần", "dễ dàng", "nhanh chóng" trong hướng dẫn thao tác.
-- Tiêu đề dạng sentence case, không nhảy cấp heading; dùng danh sách đánh số cho chuỗi thứ tự và gạch đầu dòng cho danh sách không thứ tự.
-- Đưa code vào code font, dùng cùng một tên cho cùng một khái niệm xuyên suốt tài liệu, tránh đại từ mơ hồ ("điều này", "nó" trỏ cả mệnh đề), không dùng dấu chấm phẩy hay gạch ngang dài nối câu.
+## Write sentences to the reader (Google developer style)
 
-## Quy tắc áp dụng trong repo
+- Xưng hô với người đọc là "bạn" ("you"), ở thì hiện tại.
+- Nói rõ ai làm gì. Thể bị động chỉ ổn khi chủ thể không rõ hoặc không quan trọng.
+- Viết chỉ dẫn dưới dạng câu mệnh lệnh. Đặt điều kiện trước chỉ dẫn và trường hợp phổ biến lên trước.
+- Không từ ngữ sáo rỗng, không ngôn ngữ bóng bẩy, không "please", và không bao giờ dùng "simply", "easy", hay "quickly" trong một quy trình.
+- Đừng rào trước, và đừng bắt đầu các câu liên tiếp bằng cùng một cụm từ.
+- Gắn liên kết vào những từ nói rõ liên kết dẫn đi đâu.
+- Tiêu đề mang đúng ý chính, viết hoa đầu câu. Một h1 mỗi trang, không nhảy cóc cấp độ.
+- Danh sách đánh số cho trình tự, gạch đầu dòng cho mọi thứ khác. Mở đầu danh sách bằng một câu hoàn chỉnh. Giữ các mục song song về cấu trúc.
+- Mã nguồn dùng font mã. Thành phần UI in đậm. Dùng dấu phẩy trước từ nối cuối chuỗi (serial comma). Bỏ "etc.".
 
-- Luôn chạy qua skill **unslop** cho mọi tài liệu.
-- Mô tả PR/handback và commit message cũng tuân theo các lớp trên (trừ Diátaxis): đọc xong trong dưới 1 phút, không dán log dài hay bảng lớn mà trỏ link ra file riêng.
-- Mọi con số đếm hoặc cây thư mục phải đúng tại thời điểm commit và kèm lệnh tái tạo nếu cần.
+## Make statements load one at a time (STE rules)
+
+- Một chỉ dẫn mỗi câu. Một ý mỗi câu ở mọi nơi khác.
+- Tách các chỉ dẫn dài hơn khoảng 20 từ và các câu khác dài hơn khoảng 25 từ.
+- Đặt cảnh báo hoặc điều kiện trước bước mà nó bảo vệ.
+- Giữ mạo từ "the" và "a".
+- Gán cho mỗi từ một nghĩa duy nhất, và chọn một từ duy nhất cho mỗi hành động.
+- Viết quy trình dưới dạng mệnh lệnh trực tiếp, không bao giờ dạng tường thuật và không bao giờ ở thể bị động.
+- Tránh các từ đuôi "-ing" bất cứ khi nào có thể.
+
+## Leave no sentence open to two readings (Global English)
+
+- Đặt các từ như "only" và "not" ngay cạnh từ mà chúng bổ nghĩa.
+- Chia nhỏ các chuỗi danh từ dài.
+- Làm cho mọi từ "it", "they", và "this" trỏ tới một thứ hiển nhiên duy nhất. Không bao giờ dùng "this" hoặc "which" để trỏ tới cả một mệnh đề.
+- Đừng bỏ động từ, hay những từ nhỏ thể hiện cấu trúc như "that".
+- Lặp lại mạo từ trong một chuỗi khi việc đó ngăn hiểu nhầm. Nói rõ "and" hoặc "or" nối những phần nào.
+- Dùng dấu chấm, không dùng dấu chấm phẩy hay gạch ngang dài. Không dùng dấu gạch chéo, và không dùng "(s)". Văn bản trong ngoặc đơn phải là một đơn vị ngữ pháp đầy đủ.
+- Gọi mỗi sự vật bằng một tên duy nhất ở mọi nơi.
+- Bỏ thành ngữ, tiếng lóng, viết tắt tiếng Latin, và ẩn dụ.
+
+## Voice and repo specifics
+
+- Áp dụng skill **unslop** cho mọi tài liệu mà skill này chạm tới. Skill đó làm chủ danh mục mẫu câu AI: từ vựng AI, từ đệm, rào đón, dấu hiệu định dạng.
+- Mô tả PR và thông điệp commit cũng là văn bản viết. Mọi tầng ngoại trừ Diátaxis đều áp dụng cho chúng. Nội dung PR là bản tóm tắt để người review đọc xong trong dưới một phút. Không dán log swarm, danh sách SHA, hay bảng chỉ số. Hãy liên kết chúng.
+- Chuỗi UI sản phẩm không phải tài liệu kỹ thuật. Dùng hướng dẫn câu chữ sản phẩm của bạn cho chúng.
+- Thụt lề đoạn mã bằng tab. Viết đường dẫn thật. Đảm bảo mọi con số đếm hay cây thư mục đều đúng tại commit land nó, và kèm câu lệnh để sinh lại nó.

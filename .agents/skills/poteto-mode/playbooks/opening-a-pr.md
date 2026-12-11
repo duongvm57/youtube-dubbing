@@ -1,10 +1,9 @@
-### Opening a PR (hoặc hoàn tất branch local)
+### Mở PR (Opening a PR)
 
-Được gọi ở cuối các playbook triển khai code.
+Được gọi ở cuối mọi playbook khác.
 
-Làm việc trên một Git worktree tách từ trunk (`main`), không trộn thay đổi ngoài scope. Rebase thành các commit nhỏ, gọn, có thể land độc lập. Trước khi commit, tự rà diff bỏ code/comment thừa và chạy skill **no-comments** + **typescript-best-practices** (nếu là code TypeScript).
+Làm việc từ một git worktree tách từ trunk, và giữ các công việc không liên quan ra ngoài. Rebase thành các commit nhỏ, land được. Chạy `/deslop` từ `cursor-team-kit` trên diff trước khi commit.
 
-Tiêu đề: `type(scope): subject`, nêu tên symbol thực nếu thay đổi xoay quanh symbol đó. Nội dung tóm tắt dưới 40 dòng gồm đúng các mục `##` theo thứ tự (bỏ mục trống): `## Why`, `## What changed`, `## Scope`, `## Tradeoffs` (chỉ nêu phương án đã loại bỏ mà reviewer có thể thắc mắc), `## Blast Radius`, `## Verification`.
+Tiêu đề: `type(scope): subject`, gọi tên một symbol thật khi có symbol mang thay đổi chính. Nội dung: bản tóm tắt đọc trong một phút dưới 40 dòng với các tiêu đề `##` sau theo đúng thứ tự, bỏ các mục trống: `## Why`, `## What changed`, `## Scope`, `## Tradeoffs` (chỉ các phương án bị loại mà người review sẽ hỏi), `## Blast Radius`, `## Verification`.
 
-- **Khi repo có remote:** xếp chồng follow-up theo base branch và mở PR ở trạng thái sẵn sàng review (`gh pr create` không có `--draft`). Mở PR không tự động bắt đầu babysit.
-- **Khi repo làm việc local (không có remote):** đảm bảo working tree sạch trên branch worktree, giữ commit SHA cố định để fresh-context reviewer kiểm tra, và trả nguyên văn khối tóm tắt dưới 40 dòng trên trong báo cáo handback cho Lead.
+Xếp chồng các phần nối tiếp theo nhánh nền. Mở PR ở trạng thái sẵn sàng, qua công cụ PR của lượt chạy với `draft: false`. Khi không có công cụ đó, dùng `gh pr create` không có `--draft`, hoặc `origin pr create --status open` khi CLI của Origin phân giải được repository. Mở PR không bắt đầu một phiên babysit.

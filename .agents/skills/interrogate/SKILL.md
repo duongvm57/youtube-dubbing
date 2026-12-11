@@ -1,33 +1,31 @@
 ---
 name: interrogate
-description: "Dùng cho 'interrogate', 'adversarial review', 'challenge this', 'stress test this code', 'find blind spots'. Các reviewer đối kháng tìm cách phá vỡ thay đổi hoặc thiết kế, và chỉ những finding chứng minh được bằng lần chạy thật mới được giữ lại."
+description: "Dùng cho \"interrogate\", \"adversarial review\", \"multi-model review\", \"challenge this\", \"stress test this code\", \"find blind spots\", hoặc \"tear this apart\". Các tác nhân đối kháng tìm cách phá vỡ một thay đổi hoặc thiết kế, và chỉ những phát hiện được chứng minh bằng một lần chạy mới trụ lại."
 disable-model-invocation: true
 ---
 
-# Interrogate (bản Paseo)
+# Interrogate
 
-Các reviewer đối kháng (adversaries) tìm cách làm vỡ một thay đổi hoặc thiết kế. Một finding chỉ tồn tại khi có bằng chứng từ một lần chạy thật. Chỉ báo cáo findings, không tự ý sửa code sản phẩm.
+Các tác nhân đối kháng tìm cách phá vỡ một thay đổi hoặc một thiết kế. Một phát hiện chỉ trụ lại khi một lần chạy chứng minh được nó. Báo cáo các phát hiện. Không áp dụng bản sửa.
 
 ## Frame
 
-Phạm vi là phần người dùng chỉ định; nếu không nêu thì lấy diff của branch hiện tại so với base branch (`main`), bao gồm cả working tree. Diễn đạt lại intent bằng skill **in-your-own-words** từ tin nhắn người dùng, commit và mô tả thay đổi. Chỉ hỏi người dùng khi intent thực sự mù mờ.
+Phạm vi là những gì người dùng gọi tên. Nếu không, đó là diff của nhánh tính từ merge base với nhánh nền, xuyên qua cả working tree. Phát biểu lại ý định bằng skill **in-your-own-words**, từ tin nhắn người dùng, các commit và mô tả PR. Hỏi người dùng khi ý định chưa rõ.
 
 ## Fan out
 
-Áp dụng Phase A (bước 3 và 4) và Phase B của skill **arena** qua Paseo (`create_workspace` tạo worktree cô lập + `create_agent` fresh-context với profile từ `AGENTS.md`), điều chỉnh như sau:
-- Sao chép cả thay đổi chưa commit vào từng worktree thử nghiệm nếu cần.
-- Giao cho mỗi adversary phạm vi, intent và brief sau:
+Chạy bước 3 và bước 4 của Phase A và Phase B trong skill **arena**, với bốn thay đổi. Đọc dòng `interrogate reviewers` thay cho `arena runners`. Sao chép các thay đổi chưa commit trong phạm vi vào từng worktree. Spawn từng tác nhân đối kháng dưới dạng `generalPurpose`. Thay cho đề bài và giải trình của arena, giao cho từng tác nhân đối kháng phạm vi, ý định, và brief này:
 
-> Hãy tìm cách phá vỡ thay đổi này. Chứng minh từng finding bằng một lần chạy trên code thật (failing test, repro script, hoặc output lệnh chứng tỏ hành vi sai). Với thiết kế hoặc plan, chạy prototype hoặc probe trên mã nguồn hiện tại. Giữ mọi script repro trong worktree riêng của bạn. Báo cáo từng finding gồm: tiêu đề, lệnh chính xác đã chạy, output in ra, và output mà intent yêu cầu. Loại bỏ mọi thứ bạn chưa chạy thử (bao gồm góp ý style, đặt tên, cấu trúc thuần cảm tính hoặc rủi ro giả định tương lai). Không tìm thấy lỗi là một kết quả hợp lệ.
+> Hãy phá vỡ thay đổi này. Chứng minh từng phát hiện bằng một lần chạy trên mã thật, như một bài test trượt, một script tái hiện, hoặc đầu ra lệnh cho thấy hành vi sai. Với thiết kế hoặc kế hoạch, chạy một prototype hoặc dò trên cây mã hiện tại. Giữ các bản tái hiện trong worktree riêng của bạn. Báo cáo từng phát hiện kèm tiêu đề, câu lệnh chính xác, đầu ra nó in ra, và đầu ra mà ý định yêu cầu. Bỏ qua mọi thứ bạn chưa chạy. Điều đó bao gồm phong cách, đặt tên, cấu trúc, và các rủi ro cần một thay đổi tương lai mới phát sinh. Không có phát hiện nào là một kết quả hợp lệ.
 
 ## Verify
 
-Kiểm chứng lại từng finding theo Phase F của **arena** bằng cách tự chạy lại đúng lệnh đó. Chỉ giữ finding khi output thực sự cho thấy lỗi và lỗi đó phá vỡ intent. Loại bỏ phần còn lại. Gộp các finding có chung root cause.
+Xác minh từng phát hiện theo Phase F của arena bằng cách chạy lại câu lệnh của nó. Giữ một phát hiện khi đầu ra cho thấy lỗi và lỗi đó phá vỡ ý định. Bỏ phần còn lại. Gộp các phát hiện có chung nguyên nhân gốc.
 
-Bỏ qua Phase C, D và E của arena: các adversary tìm ra các lỗi khác nhau nên tổng hợp giữ mọi finding đã được xác minh.
+Bỏ qua các Phase C, D và E của arena. Các tác nhân đối kháng tìm ra các lỗi khác nhau, nên phán quyết giữ mọi phát hiện đã xác minh, không phải danh sách của riêng một tác nhân đối kháng.
 
-## Đầu ra
+## Output
 
-- **Intent:** bản diễn đạt lại mục tiêu.
-- **Findings:** mỗi finding đã xác minh kèm lệnh, output, cách nó phá intent, và adversary nào tìm ra (ghi "không có finding được xác minh" nếu không còn mục nào).
-- **Dropped:** với mỗi adversary, số finding bị loại và lý do.
+- **Intent**: phần phát biểu lại ý định.
+- **Findings**: với từng phát hiện đã xác minh, nêu câu lệnh, đầu ra của nó, cách nó phá vỡ ý định, và những tác nhân đối kháng đã tìm ra nó. Nói "no verified findings" khi không có phát hiện nào trụ lại.
+- **Dropped**: với từng tác nhân đối kháng, số phát hiện bị loại và lý do.

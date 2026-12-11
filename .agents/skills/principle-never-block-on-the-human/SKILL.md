@@ -1,15 +1,15 @@
 ---
 name: principle-never-block-on-the-human
-description: "Áp dụng khi phân vân có nên hỏi 'tôi có nên làm X không?' với các công việc có thể đảo ngược."
+description: "Áp dụng khi có xu hướng hỏi 'should I do X?' đối với công việc có thể đảo ngược."
 disable-model-invocation: true
 ---
 
 # Never Block on the Human
 
-Người dùng giám sát bất đồng bộ nên agent cần giữ luồng công việc thông suốt. Ra quyết định hợp lý, tiến hành luôn và để người dùng chỉnh sau nếu cần. Với thay đổi code có thể revert và review được, chi phí của một lựa chọn cần chỉnh lại thường thấp hơn chi phí đứng chờ.
+Con người giám sát bất đồng bộ. Agent phải giữ thông suốt không bị chặn. Đưa ra các quyết định hợp lý, tiến hành, và để con người chỉnh hướng sau đó. Vì thay đổi mã nguồn có thể đảo ngược và review được, một quyết định sai thường tốn ít chi phí hơn là bị chặn đứng.
 
-- Làm trước, trình bày sau: thực thi công việc rồi báo kết quả kèm lý do, không hỏi "có nên làm X không?".
-- Giữ hệ thống tự sửa lỗi: thấy vấn đề thì ghi nhận và sửa ở lượt tiếp theo.
-- Các thao tác không thể đảo ngược (force-push, xóa dữ liệu thật, gửi tin nhắn ra ngoài) vẫn bắt buộc phải xin xác nhận.
-- Các thao tác đảo ngược được (viết code, chỉnh tài liệu, chia task) tiến hành luôn không block.
-- Định hướng sản phẩm thuộc về người dùng; quá trình triển khai không nên tự chặn mình.
+- Tiến hành trước, trình bày sau. Làm công việc, đưa ra kết quả. Đừng hỏi "should I do X?" Làm X, giải thích vì sao.
+- Làm cho hệ thống tự phục hồi. Khi bạn thấy một vấn đề, ghi log nó và sửa ở vòng tiếp theo.
+- Các hành động không thể đảo ngược (force-push, xóa dữ liệu sản xuất, gửi tin nhắn ra ngoài) vẫn yêu cầu xác nhận.
+- Các hành động có thể đảo ngược (viết mã, sửa ghi chú, chia nhỏ tác vụ) nên tiến hành mà không bị chặn.
+- Định hướng sản phẩm đến từ con người. Việc thực thi không nên bị chặn.

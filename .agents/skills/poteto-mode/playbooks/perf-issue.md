@@ -1,25 +1,25 @@
-### Perf issue
+### Vấn đề hiệu năng (Perf issue)
 
-**Bạn sở hữu câu chuyện đo đạc. Lên kế hoạch, review, xác minh số liệu.** Mọi bản sửa phải gắn với phép đo thực, không đọc code rồi đoán thay cho việc đo.
+**Bạn làm chủ câu chuyện đo đạc. Lập kế hoạch, review, xác minh các con số.** Gắn mọi bản sửa với một phép đo, đừng đọc mã nguồn thay cho đo đạc.
 
-1. Thu thập baseline trace trên đúng bề mặt chạy thật. Kiểm định baseline và từng số liệu sau đó bằng skill **benchmark-checklist**.
-2. Trace mã nguồn để neo các giả thuyết. Không tuyên bố chạm trần hiệu năng khi chưa chạy thử.
-   Thử 7 nguyên lý tối ưu hiệu năng theo thứ tự rẻ nhất trước:
-   1. Đừng làm nữa (bỏ hẳn công việc mà không ai dùng kết quả thay vì tối ưu cho nó rẻ hơn).
-   2. Làm, nhưng đừng làm lại (cache/memoize hợp lý).
-   3. Làm ít hơn.
-   4. Làm muộn hơn (defer/lazy).
-   5. Làm lúc người dùng không chờ.
-   6. Làm đồng thời (concurrency).
-   7. Làm rẻ hơn (thuật toán/cấu trúc dữ liệu nhẹ hơn).
+1. Thu thập một trace nền qua skill điều khiển tương ứng. Kiểm duyệt số nền, và từng con số về sau, bằng skill **benchmark-checklist**.
+2. Lần theo mã nguồn để đặt giả thuyết có căn cứ. Đừng tuyên bố trần hiệu năng khi chưa chạy thử trước.
+   Thử các nguyên lý hiệu năng theo thứ tự, rẻ nhất trước:
+   1. Đừng làm việc đó. Dừng công việc mà không gì dùng tới kết quả của nó thay vì làm nó rẻ hơn.
+   2. Làm nó, nhưng đừng làm lại nữa.
+   3. Làm nó ít hơn.
+   4. Làm nó sau.
+   5. Làm nó khi người dùng không nhìn.
+   6. Làm nó đồng thời.
+   7. Làm nó rẻ hơn.
 
-   Nếu nguyên lý ở trên đã đạt mục tiêu thì dừng ngay.
-3. Lên kế hoạch sửa từ trace. Nếu thay đổi vượt ranh giới hàm/module, dùng **architect** trước. Ủy quyền viết code cho worker Paseo (theo profile `AGENTS.md`). Review diff. Thu thập trace sau khi sửa.
-   Áp dụng **principle-sequence-verifiable-units**, kiểm chứng từng lượt thử trước khi sang lượt kế tiếp.
-4. Phân tích và so sánh artifact trước và sau (ví dụ JSON sang sqlite, diff). Kết quả "inconclusive" hoặc đo sai bề mặt không được tính là pass.
-5. Trích dẫn số liệu đo trong mô tả PR hoặc báo cáo handback.
+   Khi một nguyên lý sớm hơn đạt mục tiêu, dừng lại.
+3. Lập kế hoạch sửa từ trace. Nếu vượt qua ranh giới hàm, chạy `architect` trước. Ủy thác cài đặt cho một subagent dùng model perf-issue đã cấu hình của bạn (mặc định `claude-opus-5-5-xhigh-fast`). Chọn mức suy luận của từng subagent theo công việc, đúng theo mục Subagents. Review diff. Thu thập trace sau khi sửa.
+   Áp dụng skill nguyên tắc **sequence-verifiable-units**, xác minh từng lượt thử trước khi thử lượt tiếp theo.
+4. Phân tích và so sánh các tạo tác (JSON sang sqlite, diff). "Chưa kết luận được" hoặc sai bề mặt không phải là pass. Đánh dấu nó.
+5. Trích dẫn phép đo trong PR.
 6. Chạy **Opening a PR**.
 
-Nếu cần cải thiện lặp nhiều vòng theo một metric thay vì sửa một lần, dùng playbook **Hillclimb** (`playbooks/hillclimb.md`).
+Với việc cải thiện bền bỉ theo một chỉ số thay vì sửa một lần, dùng playbook Hillclimb (`playbooks/hillclimb.md`).
 
-**Báo cáo:** số baseline, số sau sửa, delta, đường dẫn artifact.
+**Reply:** con số nền, con số sau khi sửa, độ chênh, đường dẫn tạo tác.

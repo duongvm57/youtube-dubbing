@@ -1,31 +1,31 @@
 ---
 name: typescript-best-practices
-description: Thực hành chuẩn cho TypeScript. Dùng khi đọc hoặc chỉnh sửa bất kỳ file .ts hoặc .tsx nào.
+description: Thực hành tốt nhất cho TypeScript. Dùng khi đọc hoặc chỉnh sửa bất kỳ file .ts hoặc .tsx nào.
 paths: ["**/*.ts", "**/*.tsx"]
 disable-model-invocation: true
 ---
 
 # TypeScript best practices
 
-Luôn áp dụng skill **principle-type-system-discipline** trước tiên.
+Áp dụng skill nguyên tắc **type-system-discipline** trước tiên.
 
 | Quy tắc | Tóm tắt |
-|---|---|
-| Discriminated unions | Mô hình hóa các biến thể bằng trường literal discriminant (như `kind`) để không biểu diễn được impossible states; tránh các object toàn optional field rời rạc. |
-| Branded types | Gắn brand cho primitive bằng `& { readonly __brand: "X" }` để tránh truyền nhầm (ví dụ ID khác loại). Validate 1 lần ở boundary qua type guard kiểm chứng thật (`input is GuildId`), không ép bằng `as`. |
-| Constructive modeling | Thiết kế cấu trúc sao cho giá trị bất hợp lệ không thể khởi tạo (`[T, ...T[]]` cho mảng không rỗng, `start` + `duration` cho khoảng) thay vì chỉ kiểm tra runtime. |
-| Simplest total type | Giữ `T[]` khi mọi thao tác trên nó đều total; chỉ nâng lên `NonEmpty<T>` ở nơi kiểu lỏng buộc phải dùng `!`, cast hoặc throw "should never happen". |
-| `unknown` thay cho `any` | Mọi dữ liệu bên ngoài đi vào đều có kiểu `unknown`. |
-| Schemas trước guards | Nếu dự án có thư viện runtime schema (như Zod), dùng schema và suy diễn type (`z.infer`) thay vì viết tay type guard cho từng property. |
-| Không dùng `as` cast bừa bãi | Mỗi phép `as` là một nguy cơ crash runtime; chỉ thu hẹp kiểu sau khi đã validate. |
-| Thứ tự ưu tiên narrowing | Discriminant `switch` > toán tử `in` > `typeof`/`instanceof` > user-defined type guard > `as`. |
-| Type guards trung thực | Type guard (`isX`, `hasX`) phải thực sự kiểm tra đúng điều kiện nó cam kết; guard nói dối còn tệ hơn `as`. |
-| Exhaustiveness | Đặt `const _exhaustive: never = x;` ở nhánh mặc định để trình biên dịch báo lỗi ngay khi thêm variant mới. |
-| `satisfies` thay cho `as` | Kiểm tra khớp kiểu mà không làm mất literal types. |
-| Boundary validation | Parse dữ liệu ngay tại system boundary thành domain type có tên; `Record<string, unknown>` dừng lại ở bước parse, bên trong tin vào types (**principle-boundary-discipline**). |
-| Schema-derived types | Dùng `Pick`/`Omit`/`Parameters`/`ReturnType`/`Awaited`/`typeof` trước khi khai báo thêm interface trùng lặp. |
-| Object args | Truyền object cho hàm nhiều tham số để tự giải thích thứ tự; bỏ qua trên hot path (parser, tokenizer, per-frame render). |
-| Real tests | Không mock thứ có thể chạy thật; ưu tiên test primitives thật của runtime/framework, chỉ mock thứ không chạy được ở local. |
-| Structured telemetry | Dùng structured logger đủ ngữ cảnh để debug từ ID; không để `console.log` rác trong code sản phẩm (và tuyệt đối không log secrets/tokens). |
+|------|---------|
+| Discriminated unions | Mô hình hóa các biến thể bằng trường phân biệt literal `kind` để không thể biểu diễn trạng thái bất khả thi. Không dùng túi trường tùy chọn. |
+| Branded types | Gắn nhãn kiểu nguyên thủy bằng `& { readonly __brand: "X" }` để không bị trộn lẫn. Xác thực một lần tại ranh giới. Một brand đến từ một type guard xác minh (`input is AgentId`), không bao giờ từ `as`. |
+| Constructive modeling | Dựng hình dạng sao cho giá trị bất hợp lệ không thể khởi tạo được. `[T, ...T[]]` cho mảng không rỗng, `[T, T][]` cho độ dài chẵn, `start` cộng `duration` cho một khoảng. Không phải guard lúc chạy, không phải mong ước kiểu tinh chỉnh. |
+| Simplest total type | Giữ `T[]` khi mọi thao tác trên nó vẫn toàn phần. Chỉ siết lên `NonEmpty<T>` ở nơi kiểu lỏng buộc dùng `!`, ép kiểu, hoặc ném lỗi "không bao giờ nên xảy ra". |
+| `unknown` over `any` | Dữ liệu bên ngoài là `unknown`. |
+| Schemas before guards | Trước khi viết tay type guard kiểm tra từng thuộc tính, dùng thư viện schema lúc chạy của repository và suy luận kiểu từ schema, như `z.infer`. |
+| No `as` casts | Mọi `as` là một lỗi sập lúc chạy đang chờ nổ. Chỉ ép kiểu sau khi xác thực. |
+| Narrowing hierarchy | Discriminant switch > toán tử `in` > `typeof`/`instanceof` > user-defined type guard > `as`. |
+| Type guards | Phải xác minh khẳng định của nó. Một guard nói dối tệ hơn `as` vì lỗi ẩn sau một cái tên nói rằng nó an toàn. Đặt tên chúng là `isX` hoặc `hasX`. |
+| Exhaustiveness | Đặt nội tuyến `const _exhaustive: never = x;` trong nhánh default để trình biên dịch báo lỗi khi thêm biến thể mới. |
+| `satisfies` over `as` | Xác thực giá trị mà không làm rộng kiểu literal. |
+| Boundary validation | Phân tích ngay nơi dữ liệu đi vào, thành một kiểu miền có tên. `Record<string, unknown>` (dù viết cách nào) dừng lại tại bước phân tích đó. Tin vào kiểu ở bên trong. Xem skill nguyên tắc **boundary-discipline**. |
+| Schema-derived types | Dùng `Pick`/`Omit`/`Parameters`/`ReturnType`/`Awaited`/`typeof` trước khi khai báo một interface mới. |
+| Object args | Truyền đối tượng, không truyền theo vị trí, để thứ tự tham số tự giải thích. Bỏ qua trên các đường nóng (kết xuất từng khung hình, bộ tách token, bộ phân tích cú pháp). |
+| Real tests | Đừng mock thứ bạn chạy được. Ưu tiên các công cụ test thật của framework kèm kiểm tra rò rỉ/giải phóng tài nguyên, và xác minh UI trên bản build đang chạy. Chỉ mock những gì bạn không chạy cục bộ được. |
+| Structured telemetry | Ưu tiên chẩn đoán bằng logger có cấu trúc với đủ ngữ cảnh để gỡ lỗi từ một id. Không dùng `console.log` trong mã ship. |
 
-Ví dụ chi tiết: `references/patterns.md`.
+Ví dụ: `references/patterns.md`.
