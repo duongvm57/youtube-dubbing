@@ -1,0 +1,16 @@
+# LoopForge node workspace
+.agentflow/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Node / extension build
+node_modules/
+dist/
+
+# Local env and OS files
+.env
+*.log
+.DS_Store
