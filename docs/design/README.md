@@ -5,7 +5,7 @@ Bộ thiết kế cho 4 bề mặt của extension DubFlow. Mọi màn hình do 
 - `PRODUCT.md`: sự thật sản phẩm (người dùng, mục đích, ràng buộc).
 - `DESIGN.md`: quyết định thị giác (thế giới, token, bộ dấu trạng thái, logo).
 - `*.html`: mỗi màn hình một file tự chứa. Không CDN, không phông tải ngoài, mở thẳng bằng trình duyệt được.
-- `screens/*.png`: 47 ảnh chụp, chụp từ chính các file HTML ở đây với `?capture=1`.
+- `screens/*.png`: 51 ảnh chụp, chụp từ chính các file HTML ở đây với `?capture=1`.
 
 ## Cách xem
 
@@ -34,10 +34,10 @@ Header (48 px), dòng server (36 px) và chân (64 px) đứng yên; thân cuộ
 | B0 | Tắt | icon trắng; tooltip "Bật lồng tiếng (Alt+D)" | `player-B0-normal.png`, `player-B0-shorts.png` |
 | B1 | Đang bật, phát bình thường | gạch chân xanh lam; phụ đề song ngữ | `player-B1-*.png` |
 | B2 | Đang chuẩn bị (dịch 48/148 câu, sinh giọng 3/6 câu đầu) | vòng tiến độ | `player-B2-*.png` |
-| B3 | Sinh không kịp, video tạm dừng chờ câu 37 | chấm hổ phách; lớp mờ trên video | `player-B3-*.png` |
+| B3 | Sinh không kịp, video tạm dừng chờ câu 37 | chấm hổ phách; lớp mờ và icon phát ở giữa video | `player-B3-*.png` |
 | B4 | Đang tách nền, tạm dùng tiếng gốc hạ nhỏ | gạch chân + nhãn "Nền" | `player-B4-*.png` |
-| B5 | Lỗi: server local không chạy | dấu "!"; nút "Cách bật server", "Thử lại" | `player-B5-*.png` |
-| B6 | Lỗi: Google Translate 429 | dấu "!"; nút "Thử lại ngay" | `player-B6-*.png` |
+| B5 | Lỗi: server local không chạy | dấu "!"; nút "Tắt lồng tiếng", "Cách bật server", "Thử lại" | `player-B5-*.png` |
+| B6 | Lỗi: Google Translate 429 | dấu "!"; nút "Tắt lồng tiếng", "Thử lại ngay" | `player-B6-*.png` |
 | B7 | Chưa hỗ trợ: video không có phụ đề | icon mờ gạch chéo | `player-B7-*.png` |
 | B8 | Chưa hỗ trợ: livestream | icon mờ gạch chéo; nhãn "TRỰC TIẾP" | `player-B8-*.png` |
 
@@ -48,12 +48,14 @@ Player thường: nút nằm ngay bên trái công tắc tự phát trong cụm 
 | Mã | Trạng thái | Kích thước | Ảnh |
 |---|---|---|---|
 | S1 | Bảng chỉnh, tab "Chỉ bản dịch", giá trị mặc định | 1280×800 | `subtitles-S1-light.png`, `subtitles-S1-dark.png` |
-| S2 | Bảng chỉnh, tab "Song ngữ", dòng gốc chỉnh riêng (#FFD27A, bóng đổ, 90%) | 1280×800 | `subtitles-S2-*.png` |
+| S1b | Như S1, cuộn xuống: đủ nhóm "Kiểu bản dịch", "Nền chung", nút "Khôi phục mặc định" | 1280×800 | `subtitles-S1b-*.png` |
+| S2 | Bảng chỉnh, tab "Song ngữ" đang chọn, đầu trang | 1280×800 | `subtitles-S2-*.png` |
+| S2b | Như S2, cuộn xuống: thẻ "Kiểu dòng gốc" (#FFD27A, bóng đổ, 90%) và "Nền chung" | 1280×800 | `subtitles-S2b-*.png` |
 | S3 | Overlay song ngữ, vị trí Dưới | 1280×720 | `subtitles-S3.png` |
 | S4 | Overlay chỉ bản dịch, vị trí Dưới | 1280×720 | `subtitles-S4.png` |
 | S5 | Overlay song ngữ, vị trí Trên, cỡ 130%, viền rõ | 1280×720 | `subtitles-S5.png` |
 
-Khung xem trước đổi ngay theo mọi điều khiển. Nhóm theo quyết định 9: "Vị trí", "Kiểu bản dịch" (phông, cỡ %, màu, độ dày, kiểu viền), "Kiểu dòng gốc" (chỉ ở tab Song ngữ, có "Giống bản dịch" và "Thứ tự dòng"), "Nền chung" (màu nền, độ mờ nền).
+Khung xem trước đổi ngay theo mọi điều khiển. Nhóm theo quyết định 9: "Vị trí", "Kiểu bản dịch" (phông, cỡ %, màu, độ dày, kiểu viền), "Kiểu dòng gốc" (chỉ ở tab Song ngữ, có "Giống bản dịch" và "Thứ tự dòng"), "Nền chung" (màu nền, độ mờ nền). Cuối bảng có "Khôi phục mặc định". Trang cài đặt không có bảng phụ đề riêng: mục "Kiểu phụ đề" ở sidebar mở thẳng `subtitles.html`.
 
 ### 4. Trang cài đặt / kết nối server (`settings.html`), 1280×800, sáng + tối
 
@@ -143,6 +145,27 @@ Critique chạy trên ảnh render ở đúng kích thước (360×600, 1280×72
 | 18 | Cài đặt | Chữ mồ côi ở C5, C6; ô "Giới hạn" rộng, số căn phải | `text-wrap: pretty`; ô 96 px, số căn trái, hậu tố "GB" | `10256341` |
 | 19 | Cài đặt | C1 không cho biết lần kiểm tra gần nhất | Thêm "Kiểm tra lúc 14:32" | `10256341` |
 
+### Vòng 2 (sau review ở head `ff6c8b1`)
+
+| # | Màn | Lỗi tìm ra | Xử lý | Run sửa |
+|---|---|---|---|---|
+| R1 | Player | Gán `.hidden` lên `<svg>` (không có IDL `hidden`) nên vòng tiến độ (B2), dấu "!" (B5, B6), gạch chéo (B7, B8) luôn bị ẩn; nút trông như B0 | Helper `setHidden()` dùng `toggleAttribute('hidden')` thay mọi phép gán `.hidden`; `aria-label` của nút đổi theo trạng thái | `cb7bbc4e` |
+| R1 | Popup | Cùng lỗi: vòng quay "Đang lưu", icon dừng của nút nghe thử không bao giờ hiện | Như trên | `a70fb03e` |
+| R1 | Cài đặt | Cùng lỗi: icon mắt đóng của ô khoá API | Như trên | `e2c0f973` |
+| R1 | Phụ đề | Cùng lỗi: icon phát/tạm dừng, bật/tắt tiếng ở overlay | Như trên | `52756c3a` |
+| R2 | Cài đặt | Có trang "Kiểu phụ đề" thứ hai chỉ có Nhỏ/Vừa/Lớn (px) và công tắc song ngữ, trái quyết định 9 | Bỏ section; mục sidebar thành link sang `subtitles.html#S1-light` / `#S1-dark` theo theme | `e2c0f973` |
+| F12 | Phụ đề | Ảnh S1/S2 không thấy đủ các nhóm chỉnh | S2 mở ở đầu trang (thấy tab "Song ngữ"); thêm S1b, S2b cuộn xuống | `52756c3a` |
+| F11 | Phụ đề | Không có "Khôi phục mặc định" | Thêm nút cuối bảng | `52756c3a` |
+| F20 | Phụ đề | Ô màu tối chìm vào nền tối | Viền 1 px màu `border` | `52756c3a` |
+| Audit | Phụ đề | Thanh trượt chỉ cao 6 px, khó nắm | Vùng bấm cao 20 px, rãnh vẫn 6 px | `52756c3a` |
+| Chữ | Phụ đề, Cài đặt | "Serif", "Model" chưa Việt hoá | "Có chân (Serif)", "Mô hình" | `52756c3a`, `e2c0f973` |
+| F13 | Cài đặt | Placeholder ở C3 dùng phông đơn cách, trông như đã điền | Phông UI, màu `text-muted` | `e2c0f973` |
+| F16 | Player | Chữ B4 lệch brief, "tới 02:10" rớt dòng | "Đang tách nền: tạm dùng tiếng gốc hạ nhỏ" / "nền sẵn sàng tới 02:10", giữ cụm giờ trên một dòng | `cb7bbc4e` |
+| F5 | Player | B3 đang dừng mà giữa video hiện icon tạm dừng | Đổi sang icon phát | `cb7bbc4e` |
+| F7 | Player | Thẻ lỗi B5/B6 không có lối tắt lồng tiếng | Thêm nút chữ "Tắt lồng tiếng" | `cb7bbc4e` |
+
+Các ghi chú không chặn còn lại của review (F4, F6, F8, F9, F10, F14, F17–F19, F21–F23) chưa sửa ở vòng này.
+
 Còn lại, có chủ ý:
 - Thẻ trạng thái player **không** căn theo nút như brief ghi ("căn theo nút"): căn theo nút thì thẻ 320 px đè lên phụ đề ở giữa dưới, trái luật "thẻ không che phụ đề". Thẻ đặt ở góc dưới phải, sát cụm nút.
 - Thẻ cao cố định nên ở B7/B8 có khoảng trống dưới đường đi tín hiệu. Đổi lại, khung không xê dịch khi đổi trạng thái.
@@ -166,3 +189,9 @@ Còn lại, có chủ ý:
 | Phụ đề | Polish 1 | `6f4a00f9-9364-44c6-9417-9fa490bc1d3a` | `709ce811-10d7-48d8-8078-7166543b788b` |
 | Cài đặt | Sinh | `977f8b2b-f3aa-4fd6-8e9a-93d13d8f2dc6` | `9a36c92b-8d54-478c-96f0-e5808ead2ff5` → `0edc094a-3fa6-4908-937e-454c57c6ec20` |
 | Cài đặt | Polish 1 | `0b485788-5201-449d-8626-3803ed0a52b9` | `10256341-b793-4b7f-8223-2fe842499bf2` |
+| Popup | Polish 3 (vòng 2) | `1d022bf9-7a7e-48ec-9dbc-d3032d3a7bd9` | `a70fb03e-5d17-4ba4-86ca-6ffbc141c8ac` |
+| Player | Polish 3 (vòng 2) | `9da5311a-813a-47b9-86fd-549204cad019` | `cb7bbc4e-60f1-474c-95fb-dbed581d619e` |
+| Phụ đề | Polish 2 (vòng 2) | `bac42e0f-0372-4d63-b9e6-b3f27a3acb48` | `52756c3a-1d4f-4d2f-ae41-18aaef530f0c` |
+| Cài đặt | Polish 2 (vòng 2) | `71740b43-ae80-44b9-b692-9bc1d4e156f0` | `e2c0f973-7d7b-4966-900e-a8ba25e98de7` |
+
+Các lượt vòng 2 không tách kế hoạch/sản xuất: mỗi lượt tự `edit_file` đúng file của mình và kết thúc `succeeded`.
