@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Popup · Lồng tiếng</title>
+<style>
+:root {
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Ubuntu Sans", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "Ubuntu Mono", "DejaVu Sans Mono", monospace;
+  --ink: #15201f; --ink-2: #465452; --ink-3: #5a6866;
+  --line: #d6dfdd; --line-2: #e6ecea;
+  --bg: #ffffff; --bg-2: #f3f6f5; --bg-3: #e8eeec;
+  --accent: #0b7a6c; --accent-hover: #08665a; --accent-weak: #e0f1ed; --accent-ink: #ffffff;
+  --ok: #15784a; --ok-weak: #e3f3e9;
+  --warn: #8f5300; --warn-weak: #fcf0da;
+  --danger: #b3312a; --danger-weak: #fbe8e6;
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-pill: 999px;
+  --t-xs: 12px; --t-sm: 13px; --t-md: 14px; --t-lg: 16px;
+  --focus: 0 0 0 3px rgb(11 122 108 / 0.32);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font: 400 var(--t-md)/1.45 var(--font);
+  color: var(--ink);
+  background: var(--bg-3);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--accent-weak); color: var(--ink); }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: none; box-shadow: var(--focus); }
+
+.popup {
+  width: 360px;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  height: 100vh;
+}
+body.full .popup { height: auto; }
+body.full main { overflow: visible; }
+
+/* Header */
+.top {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 12px 12px 16px;
+  border-bottom: 1px solid var(--line-2);
+}
+.mark { width: 24px; height: 24px; flex: none; }
+.name { font-weight: 600; font-size: var(--t-lg); letter-spacing: -0.01em; white-space: nowrap; }
+.top .spacer { flex: 1; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 26px; padding: 0 10px;
+  border-radius: var(--r-pill);
+  font-size: var(--t-xs); font-weight: 500;
+  white-space: nowrap;
+}
+.chip .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.chip.ok { background: var(--ok-weak); color: var(--ok); }
+.chip.danger { background: var(--danger-weak); color: var(--danger); }
+.icon-btn {
+  width: 32px; height: 32px; display: grid; place-items: center;
+  border: 0; background: transparent; border-radius: var(--r-sm); color: var(--ink-2);
+}
+.icon-btn:hover { background: var(--bg-2); color: var(--ink); }
+.icon-btn svg { width: 20px; height: 20px; }
+
+/* Banner */
+.banner {
+  margin: 12px 16px 0;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--danger-weak);
+  color: var(--ink);
+  font-size: var(--t-sm);
+  display: grid; grid-template-columns: 20px 1fr; gap: 2px 8px;
+}
+.banner svg { width: 18px; height: 18px; color: var(--danger); margin-top: 1px; }
+.banner strong { font-weight: 600; }
+.banner.neutral { background: var(--bg-2); border: 1px solid var(--line-2); }
+.banner.neutral svg { color: var(--ink-2); }
+.banner .actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.banner > div { min-width: 0; }
+
+/* Body */
+main { padding: 0 16px 4px; flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+section { padding: 12px 0 14px; }
+section + section { border-top: 1px solid var(--line-2); }
+h2 {
+  margin: 0 0 10px;
+  font-size: var(--t-sm); font-weight: 600; color: var(--ink);
+}
+.field-label {
+  display: block; margin: 12px 0 6px;
+  font-size: var(--t-xs); font-weight: 500; color: var(--ink-2);
+}
+.hint { margin: 8px 0 0; font-size: var(--t-xs); color: var(--ink-3); line-height: 1.5; }
+.hint a, .link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+
+/* Segmented control */
+.seg {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  padding: 3px; gap: 3px;
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+}
+.seg button {
+  height: 34px; border: 0; border-radius: 7px; background: transparent; white-space: nowrap; padding: 0 8px; letter-spacing: -0.005em;
+  font-size: var(--t-sm); font-weight: 500; color: var(--ink-2);
+  transition: background-color 160ms ease-out, color 160ms ease-out;
+}
+.seg button:hover { color: var(--ink); }
+.seg button[aria-checked="true"] {
+  background: var(--bg); color: var(--accent); font-weight: 600;
+  box-shadow: 0 1px 2px rgb(21 32 31 / 0.10), 0 0 0 1px rgb(21 32 31 / 0.06);
+}
+.seg.sm button { height: 30px; }
+
+/* Select */
+.select-row { display: flex; gap: 8px; }
+.select {
+  appearance: none; width: 100%; height: 38px;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23465452' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+  font-size: var(--t-sm);
+}
+.select:hover { border-color: #b9c6c3; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 38px; padding: 0 14px;
+  border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--bg);
+  font-size: var(--t-sm); font-weight: 500; white-space: nowrap;
+}
+.btn:hover { background: var(--bg-2); }
+.btn svg { width: 16px; height: 16px; }
+.btn.square { width: 38px; padding: 0; flex: none; }
+.btn.sm { height: 30px; padding: 0 10px; font-size: var(--t-xs); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn:disabled { background: var(--bg-2); border-color: var(--line-2); color: #8a9694; cursor: not-allowed; }
+
+/* AI summary */
+.ai-box {
+  margin-top: 10px; padding: 10px 12px;
+  border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--bg-2);
+  font-size: var(--t-xs); color: var(--ink-2);
+  display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: center;
+}
+.ai-box dt { color: var(--ink-3); }
+.ai-box dd { margin: 0; font-family: var(--mono); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai-box .edit { grid-column: 3; grid-row: 1 / span 3; }
+.ai-box dd.ok-text { font-family: var(--font); color: var(--ok); }
+
+/* Volumes */
+.volumes {
+  margin-top: 12px; padding: 4px 12px;
+  border: 1px solid var(--line-2); border-radius: var(--r-md);
+}
+.vol { display: grid; grid-template-columns: 72px 1fr 40px; align-items: center; gap: 8px; height: 36px; }
+.vol + .vol { border-top: 1px solid var(--line-2); }
+.vol label { font-size: var(--t-sm); color: var(--ink-2); }
+.vol output { font-size: var(--t-xs); color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+
+.disabled-note {
+  margin-top: 12px; padding: 10px 12px;
+  border: 1px dashed var(--line); border-radius: var(--r-md);
+  font-size: var(--t-xs); color: var(--ink-3);
+}
+
+.label-row { display: flex; align-items: baseline; justify-content: space-between; }
+.label-row .link { font-size: var(--t-xs); }
+
+/* Footer */
+footer {
+  position: sticky; bottom: 0;
+  padding: 12px 16px 14px;
+  background: var(--bg);
+  border-top: 1px solid var(--line-2);
+}
+footer .btn.primary, footer .btn.secondary { width: 100%; height: 42px; font-size: var(--t-md); font-weight: 600; }
+footer .btn.secondary { color: var(--danger); }
+.why-disabled { margin: 8px 0 0; font-size: var(--t-xs); color: var(--ink-3); text-align: center; }
+kbd {
+  font: 500 11px/1 var(--font);
+  padding: 3px 5px; border-radius: 4px;
+  background: rgb(0 0 0 / 0.22); border: 1px solid rgb(255 255 255 / 0.4); color: #fff;
+}
+.btn.secondary kbd, .btn:disabled kbd { background: var(--bg-2); border-color: var(--line); color: var(--ink-2); }
+.now-playing {
+  margin-bottom: 10px; display: flex; gap: 8px; align-items: center;
+  font-size: var(--t-xs); color: var(--ink-2);
+}
+.now-playing .bars { display: inline-flex; gap: 2px; align-items: end; height: 12px; color: var(--accent); }
+.now-playing .bars i { width: 3px; background: currentColor; border-radius: 1px; }
+.now-playing > span:not(.title) { white-space: nowrap; flex: none; }
+.now-playing .title { color: var(--ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* State switching: an element with data-when shows only while that state holds. */
+body:not([data-mode="dub"]) [data-when="dub"],
+body:not([data-mode="subs"]) [data-when="subs"],
+body:not([data-engine="google"]) [data-when="google"],
+body:not([data-engine="ai"]) [data-when="ai"],
+body:not([data-server="off"]) [data-when="server-off"],
+body:not([data-server="ok"]) [data-when="server-ok"],
+body:not([data-active="on"]) [data-when="active"],
+body:not([data-server="off"][data-seen="yes"]) [data-when="seen-before"],
+body:not([data-server="off"][data-seen="no"]) [data-when="never-seen"],
+body:not([data-engine="ai"][data-key="yes"]) [data-when="ai-configured"],
+body:not([data-engine="ai"][data-key="no"]) [data-when="no-key"],
+body:not([data-tab="other"]) [data-when="not-youtube"],
+body:not([data-blocked]) [data-when="blocked"] { display: none; }
+.f-dub, .f-subs { display: none; }
+body[data-active="off"][data-mode="dub"] .f-dub,
+body[data-active="off"][data-mode="subs"] .f-subs { display: flex; }
+</style>
+</head>
+<body data-mode="dub" data-engine="google" data-server="ok" data-active="off" data-seen="yes" data-key="yes" data-tab="youtube">
+<div class="popup">
+  <header class="top">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
+      <rect width="24" height="24" rx="6" fill="#0b7a6c"/>
+      <path d="M6.5 6.5h11a2 2 0 0 1 2 2v5.5a2 2 0 0 1-2 2h-5.2l-3.6 2.6v-2.6H6.5a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2Z" fill="#fff"/>
+      <path d="M9 10v2.5M12 8.8v4.9M15 10.4v1.7" stroke="#0b7a6c" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <span class="name">Lồng tiếng</span>
+    <span class="spacer"></span>
+    <span class="chip ok" data-when="server-ok" title="Server local tại 127.0.0.1 đang chạy"><i class="dot"></i>Server sẵn sàng</span>
+    <span class="chip danger" data-when="server-off"><i class="dot"></i>Chưa kết nối server</span>
+    <button class="icon-btn" aria-label="Mở trang cài đặt" title="Cài đặt">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+    </button>
+  </header>
+
+  <div class="banner" role="alert" data-when="server-off">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
+    <div data-when="seen-before"><strong>Không kết nối được server local.</strong><br>Server trên máy này (127.0.0.1) đang tắt hoặc dùng cổng khác. Trong lúc chờ, bạn vẫn xem được phụ đề dịch.</div>
+    <div data-when="never-seen"><strong>Chưa cài server local.</strong><br>Lồng tiếng cần một server nhỏ chạy trên máy này. Cài bằng một lệnh, mất vài phút. Trong lúc chờ, bạn vẫn xem được phụ đề dịch.</div>
+    <div class="actions">
+      <button class="btn sm" data-when="seen-before">Thử lại</button>
+      <button class="btn sm" data-when="seen-before">Cách bật server</button>
+      <button class="btn sm" data-when="never-seen">Cách cài server</button>
+      <button class="btn sm" data-set-mode="subs">Dùng chỉ phụ đề</button>
+    </div>
+  </div>
+
+  <div class="banner neutral" role="status" data-when="no-key">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></svg>
+    <div><strong>Chưa có khoá API cho dịch bằng AI.</strong><br>Thêm địa chỉ, khoá và model trong cài đặt, hoặc dùng Google Translate.</div>
+    <div class="actions"><button class="btn sm">Mở cài đặt AI</button><button class="btn sm" data-set-engine="google">Dùng Google Translate</button></div>
+  </div>
+
+  <div class="banner neutral" role="status" data-when="not-youtube">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></svg>
+    <div><strong>Tab này không phải video YouTube.</strong><br>Mở một video hoặc Shorts trên YouTube để lồng tiếng. Cài đặt bên dưới vẫn chỉnh được.</div>
+  </div>
+
+  <main>
+    <section aria-labelledby="h-translate">
+      <h2 id="h-translate">Dịch phụ đề</h2>
+      <div class="seg" role="radiogroup" aria-labelledby="h-translate" data-group="engine">
+        <button role="radio" data-value="google" aria-checked="true">Google Translate</button>
+        <button role="radio" data-value="ai" aria-checked="false">AI (tương thích OpenAI)</button>
+      </div>
+      <p class="hint" data-when="google">Không cần khoá API. Phụ đề được gửi tới Google để dịch.</p>
+      <div data-when="ai-configured">
+        <dl class="ai-box">
+          <dt>Model</dt><dd>gpt-4o-mini</dd>
+          <dt>Địa chỉ</dt><dd>https://api.openai.com/v1</dd>
+          <dt>Kiểm tra</dt><dd class="ok-text">Kết nối được, lúc 10:40</dd>
+          <button class="btn sm edit">Sửa</button>
+        </dl>
+        <p class="hint">Phụ đề được gửi tới địa chỉ AI ở trên để dịch.</p>
+      </div>
+      <div data-when="no-key">
+        <p class="hint">Phụ đề sẽ được gửi tới dịch vụ AI bạn cấu hình trong cài đặt.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-voice">
+      <h2 id="h-voice">Giọng và phụ đề</h2>
+      <div class="seg" role="radiogroup" aria-labelledby="h-voice" data-group="mode">
+        <button role="radio" data-value="dub" aria-checked="true">Lồng tiếng + phụ đề</button>
+        <button role="radio" data-value="subs" aria-checked="false">Chỉ phụ đề</button>
+      </div>
+      <p class="hint" data-when="dub">Video có thể chậm lại một chút để giọng đọc theo kịp.</p>
+      <p class="hint" data-when="subs">Giữ tiếng gốc và tốc độ đang xem, không chờ tạo giọng.</p>
+
+      <div data-when="dub">
+        <label class="field-label" for="voice">Giọng đọc</label>
+        <div class="select-row">
+          <select class="select" id="voice">
+            <option>Giọng mẫu 1 · Nữ, miền Bắc</option>
+            <option>Giọng mẫu 2 · Nam, miền Bắc</option>
+            <option>Giọng mẫu 3 · Nữ, miền Nam</option>
+            <option>Giọng mẫu 4 · Nam, miền Nam</option>
+          </select>
+          <button class="btn square" aria-label="Nghe thử giọng đã chọn" title="Nghe thử">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+          </button>
+        </div>
+
+        <div class="volumes" role="group" aria-label="Âm lượng">
+          <div class="vol">
+            <label for="v-orig">Tiếng gốc</label>
+            <input id="v-orig" type="range" min="0" max="100" value="15">
+            <output for="v-orig">15%</output>
+          </div>
+          <div class="vol">
+            <label for="v-dub">Giọng đọc</label>
+            <input id="v-dub" type="range" min="0" max="100" value="100">
+            <output for="v-dub">100%</output>
+          </div>
+        </div>
+      </div>
+
+      <div class="disabled-note" data-when="subs">Giọng đọc và âm lượng chỉ dùng khi lồng tiếng.</div>
+
+      <div class="label-row">
+        <span class="field-label" id="h-substyle">Phụ đề trên video</span>
+        <a class="link" href="subtitles.html">Chỉnh cỡ chữ, màu, vị trí</a>
+      </div>
+      <div class="seg sm" role="radiogroup" aria-labelledby="h-substyle" data-group="substyle">
+        <button role="radio" data-value="bi" aria-checked="true">Song ngữ</button>
+        <button role="radio" data-value="vi" aria-checked="false">Chỉ bản dịch</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="now-playing" data-when="active">
+      <span class="bars" aria-hidden="true"><i style="height:6px"></i><i style="height:12px"></i><i style="height:8px"></i></span>
+      <span data-when="dub">Đang lồng tiếng:</span><span data-when="subs">Đang hiện phụ đề dịch:</span>
+      <span class="title">Cách người Nhật làm dao bếp thủ công</span>
+    </div>
+    <button class="btn primary f-dub" data-needs="server ai-key youtube">Bật lồng tiếng <kbd>Alt+D</kbd></button>
+    <button class="btn primary f-subs" data-needs="ai-key youtube">Bật phụ đề dịch <kbd>Alt+D</kbd></button>
+    <button class="btn secondary" data-when="active"><span data-when="dub">Tắt lồng tiếng</span><span data-when="subs">Tắt phụ đề dịch</span> <kbd>Alt+D</kbd></button>
+    <p class="why-disabled" data-when="blocked"></p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const body = document.body;
+  const base = { mode: "dub", engine: "google", server: "ok", active: "off", seen: "yes", key: "yes", tab: "youtube" };
+  const presets = {
+    dub: {},
+    "dub-on": { active: "on" },
+    subs: { mode: "subs" },
+    "subs-on": { mode: "subs", active: "on" },
+    ai: { engine: "ai" },
+    "ai-nokey": { engine: "ai", key: "no" },
+    "server-off": { server: "off" },
+    "first-run": { server: "off", seen: "no" },
+    "not-youtube": { tab: "other" },
+  };
+  const params = new URLSearchParams(location.search);
+  const state = params.get("state") || "dub";
+  if (params.has("full")) body.classList.add("full");
+  Object.assign(body.dataset, base, presets[state] || {});
+
+  // Why the main button cannot run, first match wins.
+  const reasons = [
+    ["youtube", () => body.dataset.tab !== "youtube", "Chỉ dùng được trên trang video YouTube."],
+    ["server", () => body.dataset.server === "off", "Cần server local để lồng tiếng."],
+    ["ai-key", () => body.dataset.engine === "ai" && body.dataset.key === "no", "Cần khoá API để dịch bằng AI."],
+  ];
+  const sync = () => {
+    document.querySelectorAll("[data-group]").forEach(group => {
+      const key = group.dataset.group;
+      if (!(key in body.dataset)) return;
+      group.querySelectorAll("[role=radio]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.value === body.dataset[key])));
+    });
+    let why = "";
+    document.querySelectorAll("[data-needs]").forEach(b => {
+      const needs = b.dataset.needs.split(" ");
+      const hit = reasons.find(([need, blocked]) => needs.includes(need) && blocked());
+      b.disabled = !!hit;
+      if (hit && getComputedStyle(b).display !== "none") why = hit[2];
+    });
+    if (why) body.dataset.blocked = ""; else delete body.dataset.blocked;
+    document.querySelector(".why-disabled").textContent = why;
+  };
+  document.querySelectorAll("[data-set-mode]").forEach(b => b.addEventListener("click", () => { body.dataset.mode = b.dataset.setMode; sync(); }));
+  document.querySelectorAll("[data-set-engine]").forEach(b => b.addEventListener("click", () => { body.dataset.engine = b.dataset.setEngine; sync(); }));
+  document.querySelectorAll("[data-group]").forEach(group => {
+    group.addEventListener("click", e => {
+      const btn = e.target.closest("[role=radio]");
+      if (!btn) return;
+      const key = group.dataset.group;
+      if (key in body.dataset) { body.dataset[key] = btn.dataset.value; sync(); }
+      else group.querySelectorAll("[role=radio]").forEach(b => b.setAttribute("aria-checked", String(b === btn)));
+    });
+  });
+  document.querySelectorAll("input[type=range]").forEach(r => {
+    const out = document.querySelector(`output[for=${r.id}]`);
+    r.addEventListener("input", () => { out.textContent = r.value + "%"; });
+  });
+  sync();
+})();
+</script>
+</body>
+</html>
