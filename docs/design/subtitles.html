@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểu phụ đề · Lồng tiếng</title>
+<style>
+:root {
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Ubuntu Sans", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ink: #15201f; --ink-2: #465452; --ink-3: #5a6866;
+  --line: #d6dfdd; --line-2: #e6ecea;
+  --bg: #ffffff; --bg-2: #f3f6f5; --bg-3: #e8eeec;
+  --accent: #0b7a6c; --accent-hover: #08665a; --accent-weak: #e0f1ed; --accent-ink: #ffffff;
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-pill: 999px;
+  --t-xs: 12px; --t-sm: 13px; --t-md: 14px; --t-lg: 16px; --t-xl: 20px;
+  --focus: 0 0 0 3px rgb(11 122 108 / 0.32);
+  /* Subtitle style, driven by the controls below */
+  --sub-k: 1; --sub-color: #ffffff; --sub-bg: 0.72; --sub-offset: 6%; --sub-shadow: none;
+  --src-size: 0.75; --src-color: #d4dad8;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 400 var(--t-md)/1.5 var(--font); color: var(--ink); background: var(--bg-2); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent-weak); color: var(--ink); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: none; box-shadow: var(--focus); }
+
+.appbar { height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 24px; background: var(--bg); border-bottom: 1px solid var(--line-2); }
+.appbar .mark { width: 26px; height: 26px; }
+.appbar .name { font-weight: 600; font-size: var(--t-lg); }
+.appbar .ver { font-size: var(--t-xs); color: var(--ink-3); }
+.layout { display: grid; grid-template-columns: 232px 1fr; min-height: calc(100vh - 56px); }
+nav.side { background: var(--bg); border-right: 1px solid var(--line-2); padding: 16px 12px; }
+nav.side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+nav.side a { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px; border-radius: var(--r-sm); color: var(--ink-2); text-decoration: none; font-size: var(--t-sm); font-weight: 500; }
+nav.side a:hover { background: var(--bg-2); color: var(--ink); }
+nav.side a[aria-current] { background: var(--accent-weak); color: var(--accent-hover); font-weight: 600; }
+nav.side svg { width: 18px; height: 18px; flex: none; }
+main { padding: 32px 40px 64px; }
+.content { max-width: 880px; margin: 0 auto; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.page-head h1 { margin: 0; font-size: var(--t-xl); font-weight: 600; letter-spacing: -0.01em; }
+.page-head p { margin: 4px 0 0; color: var(--ink-3); font-size: var(--t-sm); }
+
+.seg { display: inline-grid; grid-auto-flow: column; padding: 3px; gap: 3px; background: var(--bg-3); border-radius: var(--r-md); }
+.seg button { height: 32px; padding: 0 14px; border: 0; border-radius: 7px; background: transparent; font-size: var(--t-sm); font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-checked="true"] { background: var(--bg); color: var(--accent); font-weight: 600; box-shadow: 0 1px 2px rgb(21 32 31 / 0.10), 0 0 0 1px rgb(21 32 31 / 0.06); }
+
+.tab-field { display: grid; gap: 4px; justify-items: end; }
+.tab-label { font-size: var(--t-xs); color: var(--ink-3); }
+.studio { display: grid; gap: 20px; }
+
+/* Preview */
+.preview { }
+.frame { container-type: size; position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-lg); overflow: hidden; background: #2a1e16; box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+.scene { position: absolute; inset: 0; background:
+    radial-gradient(60% 50% at 70% 38%, rgb(255 196 120 / 0.55), transparent 70%),
+    radial-gradient(40% 35% at 24% 62%, rgb(120 82 52 / 0.9), transparent 70%),
+    radial-gradient(30% 25% at 52% 70%, rgb(196 150 98 / 0.7), transparent 70%),
+    linear-gradient(180deg, #3b2a1f 0%, #5c4330 45%, #2a1e16 100%); }
+.scene::before { content: ""; position: absolute; left: -5%; right: -5%; top: 64%; height: 40%; background: linear-gradient(180deg, #6d4d33, #3a281b); transform: rotate(-3deg); }
+.scene::after { content: ""; position: absolute; left: 38%; top: 50%; width: 30%; height: 3.2%; background: linear-gradient(90deg, #8d9aa0, #e8eef0 60%, #9aa6ab); border-radius: 0 60% 60% 0 / 0 100% 100% 0; transform: rotate(-8deg); }
+.ghost-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 7.2cqh; background: linear-gradient(transparent, rgb(0 0 0 / 0.6)); border-top: 1px dashed rgb(255 255 255 / 0.35); }
+.ghost-title { position: absolute; top: 2.2cqh; left: 2cqh; font-size: 2.4cqh; color: rgb(255 255 255 / 0.7); }
+.tag { position: absolute; top: 12px; right: 12px; padding: 3px 8px; border-radius: var(--r-pill); background: rgb(0 0 0 / 0.55); color: #fff; font-size: var(--t-xs); }
+.subs { position: absolute; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.8cqh; text-align: center; width: max-content; max-width: 86%; }
+.subs[data-pos="bottom"] { bottom: calc(7.2cqh + var(--sub-offset)); }
+.subs[data-pos="top"] { top: var(--sub-offset); }
+.subs[data-pos="middle"] { top: 50%; transform: translate(-50%, -50%); }
+.subs[data-order="src-first"] { flex-direction: column-reverse; }
+.subs span { padding: 2px 10px; border-radius: 4px; background: rgb(8 10 10 / var(--sub-bg)); line-height: 1.3; text-shadow: var(--sub-shadow); }
+.subs .vi { font-size: calc(3.9cqh * var(--sub-k)); color: var(--sub-color); font-weight: 500; }
+.subs .src { font-size: calc(3.9cqh * var(--sub-k) * var(--src-size)); color: var(--src-color); }
+body[data-tab="translated"] .subs .src { display: none; }
+.caption { margin: 10px 2px 0; font-size: var(--t-xs); color: var(--ink-3); }
+
+/* Controls */
+.panel { background: var(--bg); border: 1px solid var(--line-2); border-radius: var(--r-lg); display: grid; grid-template-columns: repeat(3, 1fr); }
+body[data-tab="translated"] .panel { grid-template-columns: repeat(2, 1fr); }
+.group { padding: 16px 18px; }
+.group + .group { border-left: 1px solid var(--line-2); }
+.group h2 { margin: 0 0 12px; font-size: var(--t-sm); font-weight: 600; }
+.ctl + .ctl { margin-top: 14px; }
+.ctl .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.ctl label, .ctl .label { font-size: var(--t-sm); color: var(--ink-2); }
+.ctl output { font-size: var(--t-xs); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+.seg.full { display: grid; grid-auto-columns: 1fr; width: 100%; }
+.swatches { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sw { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--ink-3); padding: 0; position: relative; }
+.sw[aria-checked="true"]::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--accent); }
+.sw-custom { width: 28px; height: 28px; border-radius: 50%; border: 1.5px dashed var(--ink-3); padding: 0; overflow: hidden; background: var(--bg); }
+.sw-custom input { opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.sw-custom { display: grid; place-items: center; position: relative; }
+.sw-custom svg { position: absolute; width: 14px; height: 14px; color: var(--ink-2); pointer-events: none; }
+.footer-row { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; border-top: 1px solid var(--line-2); }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--bg); font-size: var(--t-xs); font-weight: 500; }
+.btn:hover { background: var(--bg-2); }
+.hint { margin: 6px 0 0; font-size: var(--t-xs); color: var(--ink-3); }
+.hint:empty { display: none; }
+.saved { font-size: var(--t-xs); color: var(--ink-3); }
+[data-only="bilingual"] { display: block; }
+body[data-tab="translated"] [data-only="bilingual"] { display: none; }
+</style>
+</head>
+<body data-tab="bilingual">
+<header class="appbar">
+  <svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
+    <rect width="24" height="24" rx="6" fill="#0b7a6c"/>
+    <path d="M6.5 6.5h11a2 2 0 0 1 2 2v5.5a2 2 0 0 1-2 2h-5.2l-3.6 2.6v-2.6H6.5a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2Z" fill="#fff"/>
+    <path d="M9 10v2.5M12 8.8v4.9M15 10.4v1.7" stroke="#0b7a6c" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>
+  <span class="name">Lồng tiếng</span><span class="ver">bản 0.1</span>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Mục cài đặt">
+    <ul>
+      <li><a href="settings.html#server"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="6" rx="1.5"/><rect x="3.5" y="13.5" width="17" height="6" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>Server local</a></li>
+      <li><a href="settings.html#ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 3-3 7-7 8"/><path d="m12.5 20 4-9 4 9M14 17h5"/></svg>Dịch bằng AI</a></li>
+      <li><a href="settings.html#cache"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7.5" ry="2.5"/><path d="M4.5 6v12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5V6M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg>Bộ nhớ đệm</a></li>
+      <li><a href="settings.html#install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15"/></svg>Cài và gỡ server</a></li>
+      <li><a href="subtitles.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M7.5 14.5h4M13.5 14.5h3M7.5 11h9"/></svg>Kiểu phụ đề</a></li>
+      <li><a href="settings.html#keys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="11" rx="2"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M7.5 14h9"/></svg>Phím tắt</a></li>
+    </ul>
+  </nav>
+  <main>
+    <div class="content">
+      <div class="page-head">
+        <div><h1>Kiểu phụ đề</h1><p>Phụ đề dịch hiện trên video khi lồng tiếng và khi chỉ xem phụ đề. Xem trước cập nhật ngay khi bạn chỉnh.</p></div>
+        <div class="tab-field"><span class="tab-label" id="tab-l">Cách hiện (giống lựa chọn trong popup)</span>
+        <div class="seg" role="radiogroup" aria-labelledby="tab-l" id="tab">
+          <button role="radio" data-value="bilingual" aria-checked="true">Song ngữ</button>
+          <button role="radio" data-value="translated" aria-checked="false">Chỉ bản dịch</button>
+        </div></div>
+      </div>
+
+      <div class="studio">
+        <div class="preview">
+          <div class="frame" role="img" aria-label="Xem trước phụ đề trên khung video">
+            <div class="scene"></div>
+            <span class="ghost-title" aria-hidden="true">Tiêu đề video</span>
+            <span class="ghost-bar" aria-hidden="true"></span>
+            <span class="tag">Xem trước</span>
+            <div class="subs" id="subs" data-pos="bottom" data-order="vi-first">
+              <span class="vi">Mỗi lớp thép phải được gấp lại ít nhất mười lần.</span>
+              <span class="src">Each layer of steel has to be folded at least ten times.</span>
+            </div>
+          </div>
+          <p class="caption">Khung xem trước theo tỉ lệ player 16:9. Cỡ chữ tính theo chiều cao player: 100% bằng 28px trên player cao 720px. Đường gạch dưới là mép trên thanh điều khiển của YouTube.</p>
+        </div>
+
+        <div class="panel">
+          <div class="group">
+            <h2>Vị trí</h2>
+            <div class="ctl">
+              <div class="seg full" role="radiogroup" aria-label="Vị trí phụ đề" id="pos">
+                <button role="radio" data-value="top" aria-checked="false">Trên</button>
+                <button role="radio" data-value="middle" aria-checked="false">Giữa</button>
+                <button role="radio" data-value="bottom" aria-checked="true">Dưới</button>
+              </div>
+            </div>
+            <div class="ctl">
+              <div class="top"><label for="offset">Cách mép</label><output for="offset" id="offset-out">6%</output></div>
+              <input type="range" id="offset" min="0" max="30" value="6" aria-describedby="offset-help">
+              <p class="hint" id="offset-help"></p>
+            </div>
+          </div>
+          <div class="group">
+            <h2>Bản dịch</h2>
+            <div class="ctl">
+              <div class="top"><label for="size">Cỡ chữ</label><output for="size" id="size-out">100%</output></div>
+              <input type="range" id="size" min="60" max="200" step="10" value="100">
+            </div>
+            <div class="ctl">
+              <div class="top"><span class="label" id="color-l">Màu chữ</span><output id="color-out">Trắng</output></div>
+              <div class="swatches" role="radiogroup" aria-labelledby="color-l" id="color">
+                <button class="sw" role="radio" aria-checked="true" data-value="#ffffff" data-name="Trắng" style="background:#ffffff" aria-label="Trắng"></button>
+                <button class="sw" role="radio" aria-checked="false" data-value="#ffe14d" data-name="Vàng" style="background:#ffe14d" aria-label="Vàng"></button>
+                <button class="sw" role="radio" aria-checked="false" data-value="#9be7d8" data-name="Xanh ngọc" style="background:#9be7d8" aria-label="Xanh ngọc"></button>
+                <button class="sw" role="radio" aria-checked="false" data-value="#ffc6a8" data-name="Cam nhạt" style="background:#ffc6a8" aria-label="Cam nhạt"></button>
+                <label class="sw-custom" title="Màu khác"><input type="color" id="color-custom" value="#ffffff" aria-label="Chọn màu khác"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></label>
+              </div>
+            </div>
+            <div class="ctl">
+              <div class="top"><label for="bg">Độ đậm nền</label><output for="bg" id="bg-out">72%</output></div>
+              <input type="range" id="bg" min="0" max="100" value="72">
+            </div>
+          </div>
+          <div class="group" data-only="bilingual">
+            <h2>Câu gốc</h2>
+            <div class="ctl">
+              <div class="label" style="margin-bottom:6px" id="order-l">Thứ tự</div>
+              <div class="seg full" role="radiogroup" aria-labelledby="order-l" id="order">
+                <button role="radio" data-value="vi-first" aria-checked="true">Bản dịch ở trên</button>
+                <button role="radio" data-value="src-first" aria-checked="false">Câu gốc ở trên</button>
+              </div>
+            </div>
+            <div class="ctl">
+              <div class="top"><label for="src-size">Cỡ so với bản dịch</label><output for="src-size" id="src-size-out">75%</output></div>
+              <input type="range" id="src-size" min="50" max="100" step="5" value="75">
+            </div>
+          </div>
+          <div class="footer-row"><span class="saved">Đã lưu</span><button class="btn" id="reset">Khôi phục mặc định</button></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+(() => {
+  const root = document.documentElement.style;
+  const body = document.body;
+  const subs = document.getElementById("subs");
+  const DEFAULTS = { tab: "bilingual", pos: "bottom", offset: 6, size: 100, color: "#ffffff", bg: 72, order: "vi-first", srcSize: 75 };
+  const PRESETS = {
+    bilingual: {},
+    translated: { tab: "translated" },
+    custom: { pos: "top", offset: 8, size: 120, color: "#ffe14d", bg: 20, order: "src-first" },
+  };
+  let s;
+
+  const radio = (id, value) => document.querySelectorAll(`#${id} [role=radio]`).forEach(b => b.setAttribute("aria-checked", String(b.dataset.value === value)));
+  function render() {
+    body.dataset.tab = s.tab; radio("tab", s.tab);
+    subs.dataset.pos = s.pos; radio("pos", s.pos);
+    subs.dataset.order = s.order; radio("order", s.order);
+    root.setProperty("--sub-offset", s.offset + "%");
+    root.setProperty("--sub-k", String(s.size / 100));
+    root.setProperty("--sub-color", s.color);
+    root.setProperty("--sub-bg", String(s.bg / 100));
+    root.setProperty("--src-size", String(s.srcSize / 100));
+    const named = document.querySelector(`#color [data-value="${s.color}"]`);
+    radio("color", s.color);
+    document.getElementById("color-out").textContent = named ? named.dataset.name : s.color.toUpperCase();
+    for (const [id, key, unit] of [["offset", "offset", "%"], ["size", "size", "%"], ["bg", "bg", "%"], ["src-size", "srcSize", "%"]]) {
+      document.getElementById(id).value = s[key];
+      document.getElementById(id + "-out").textContent = s[key] + unit;
+    }
+    document.getElementById("offset").disabled = s.pos === "middle";
+    document.getElementById("offset-help").textContent = s.pos === "middle" ? "Không áp dụng khi phụ đề ở giữa." : s.pos === "bottom" ? "Tính từ mép trên thanh điều khiển." : "Tính từ mép trên video.";
+    // Below 40% background the text gets an outline so it stays readable on bright footage.
+    root.setProperty("--sub-shadow", s.bg < 40 ? "0 0 3px #000, 0 0 3px #000, 0 1px 2px #000" : "none");
+  }
+  const bindRadio = (id, key) => document.getElementById(id).addEventListener("click", e => {
+    const b = e.target.closest("[role=radio]"); if (b) { s[key] = b.dataset.value; render(); }
+  });
+  bindRadio("tab", "tab"); bindRadio("pos", "pos"); bindRadio("order", "order"); bindRadio("color", "color");
+  for (const [id, key] of [["offset", "offset"], ["size", "size"], ["bg", "bg"], ["src-size", "srcSize"]])
+    document.getElementById(id).addEventListener("input", e => { s[key] = Number(e.target.value); render(); });
+  document.getElementById("color-custom").addEventListener("input", e => { s.color = e.target.value; render(); });
+  document.getElementById("reset").addEventListener("click", () => { s = { ...DEFAULTS, tab: s.tab }; render(); });
+
+  const preset = new URLSearchParams(location.search).get("state") || "bilingual";
+  s = { ...DEFAULTS, ...(PRESETS[preset] || {}) };
+  render();
+})();
+</script>
+</body>
+</html>

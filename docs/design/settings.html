@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài đặt · Lồng tiếng</title>
+<style>
+:root {
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Ubuntu Sans", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "Ubuntu Mono", "DejaVu Sans Mono", monospace;
+  --ink: #15201f; --ink-2: #465452; --ink-3: #5a6866;
+  --line: #d6dfdd; --line-2: #e6ecea;
+  --bg: #ffffff; --bg-2: #f3f6f5; --bg-3: #e8eeec;
+  --accent: #0b7a6c; --accent-hover: #08665a; --accent-weak: #e0f1ed; --accent-ink: #ffffff;
+  --ok: #15784a; --ok-weak: #e3f3e9;
+  --warn: #8f5300; --warn-weak: #fcf0da;
+  --danger: #b3312a; --danger-weak: #fbe8e6;
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-pill: 999px;
+  --t-xs: 12px; --t-sm: 13px; --t-md: 14px; --t-lg: 16px; --t-xl: 20px;
+  --focus: 0 0 0 3px rgb(11 122 108 / 0.32);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 400 var(--t-md)/1.5 var(--font); color: var(--ink); background: var(--bg-2); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent-weak); color: var(--ink); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: none; box-shadow: var(--focus); }
+a { color: var(--accent); text-underline-offset: 2px; text-decoration-thickness: 1px; }
+
+/* Shell */
+.appbar { height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 24px; background: var(--bg); border-bottom: 1px solid var(--line-2); position: sticky; top: 0; z-index: 2; }
+.appbar .mark { width: 26px; height: 26px; }
+.appbar .name { font-weight: 600; font-size: var(--t-lg); }
+.appbar .ver { font-size: var(--t-xs); color: var(--ink-3); }
+.layout { display: grid; grid-template-columns: 232px 1fr; min-height: calc(100vh - 56px); }
+nav.side { background: var(--bg); border-right: 1px solid var(--line-2); padding: 16px 12px; }
+nav.side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; position: sticky; top: 72px; }
+nav.side a { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px; border-radius: var(--r-sm); color: var(--ink-2); text-decoration: none; font-size: var(--t-sm); font-weight: 500; }
+nav.side a:hover { background: var(--bg-2); color: var(--ink); }
+nav.side a[aria-current] { background: var(--accent-weak); color: var(--accent-hover); font-weight: 600; }
+nav.side svg { width: 18px; height: 18px; flex: none; }
+main { padding: 32px 40px 64px; }
+.content { max-width: 720px; margin: 0 auto; display: grid; gap: 28px; }
+.page-head h1 { margin: 0; font-size: var(--t-xl); font-weight: 600; letter-spacing: -0.01em; }
+.page-head p { margin: 4px 0 0; color: var(--ink-3); font-size: var(--t-sm); }
+
+/* Sections and cards */
+.sec h2 { margin: 0 0 4px; font-size: var(--t-lg); font-weight: 600; }
+.sec > .lead { margin: 0 0 12px; color: var(--ink-3); font-size: var(--t-sm); }
+.card { background: var(--bg); border: 1px solid var(--line-2); border-radius: var(--r-lg); }
+.card .row { padding: 16px 20px; }
+.card .row + .row { border-top: 1px solid var(--line-2); }
+.field { display: grid; gap: 6px; }
+.field + .field { margin-top: 14px; }
+.field label, .label { font-size: var(--t-sm); font-weight: 500; color: var(--ink); }
+.help { font-size: var(--t-xs); color: var(--ink-3); }
+.input {
+  height: 38px; padding: 0 12px; width: 100%;
+  border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg);
+  font-size: var(--t-sm);
+}
+.input:hover { border-color: #b9c6c3; }
+.input.mono { font-family: var(--mono); font-size: 13px; }
+.input[readonly] { background: var(--bg-2); color: var(--ink-2); }
+.input-group { display: flex; }
+.input-group .input { border-radius: var(--r-sm) 0 0 var(--r-sm); }
+.input-group .btn { border-radius: 0 var(--r-sm) var(--r-sm) 0; border-left: 0; }
+.select { appearance: none; padding-right: 34px; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23465452' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 38px; padding: 0 14px; border-radius: var(--r-sm);
+  border: 1px solid var(--line); background: var(--bg);
+  font-size: var(--t-sm); font-weight: 500; white-space: nowrap;
+}
+.btn:hover { background: var(--bg-2); }
+.btn svg { width: 16px; height: 16px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.danger { color: var(--danger); }
+.btn.danger:hover { background: var(--danger-weak); border-color: #f0c4bf; }
+.btn.sm { height: 30px; padding: 0 10px; font-size: var(--t-xs); }
+.actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* Server status */
+.status { display: grid; grid-template-columns: 40px 1fr auto; gap: 4px 14px; align-items: center; }
+.status .glyph { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; grid-row: span 2; }
+.status .glyph svg { width: 22px; height: 22px; }
+.status h3 { margin: 0; font-size: var(--t-md); font-weight: 600; }
+.status p { margin: 0; font-size: var(--t-sm); color: var(--ink-2); grid-column: 2; }
+.status .btn { grid-row: 1 / span 2; grid-column: 3; }
+.status.ok .glyph { background: var(--ok-weak); color: var(--ok); }
+.status.off .glyph { background: var(--danger-weak); color: var(--danger); }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0; }
+.facts div { display: grid; gap: 2px; }
+.facts dt { font-size: var(--t-xs); color: var(--ink-3); }
+.facts dd { margin: 0; font-size: var(--t-sm); font-weight: 500; font-variant-numeric: tabular-nums; }
+.addr { display: grid; grid-template-columns: 1fr 120px; gap: 8px; align-items: end; }
+
+/* Inline result */
+.result { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r-md); font-size: var(--t-sm); margin-top: 14px; }
+.result svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.result.ok { background: var(--ok-weak); color: #0f5c38; }
+.result.err { background: var(--danger-weak); color: #8a241f; }
+.result.note { background: var(--bg-2); color: var(--ink-2); }
+
+/* Cache meter */
+.usage { display: grid; gap: 8px; }
+.usage .nums { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--t-sm); }
+.usage .nums strong { font-size: var(--t-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.meter { display: flex; height: 10px; border-radius: 5px; background: var(--bg-3); overflow: hidden; }
+.meter i { display: block; height: 100%; }
+.legend { display: flex; gap: 16px; font-size: var(--t-xs); color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.c-bg { background: var(--accent); } .c-voice { background: #6fc2b4; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: end; }
+
+/* Install tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line-2); padding: 0 20px; }
+.tabs button { height: 44px; padding: 0 12px; border: 0; background: none; font-size: var(--t-sm); font-weight: 500; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.panel { padding: 16px 20px 20px; }
+.panel[hidden] { display: none; }
+.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 24px 1fr; gap: 4px 10px; }
+.steps li::before { counter-increment: s; content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--bg-2); border: 1px solid var(--line); display: grid; place-items: center; font-size: var(--t-xs); font-weight: 600; color: var(--ink-2); grid-row: span 2; }
+.steps .t { font-size: var(--t-sm); font-weight: 500; }
+.cmd { display: flex; align-items: center; gap: 8px; background: #14201e; color: #e6efed; border-radius: var(--r-sm); padding: 0 6px 0 14px; min-height: 42px; }
+.cmd code { flex: 1; font: 13px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; padding: 10px 0; }
+.cmd .copy { height: 30px; padding: 0 10px; border-radius: 5px; border: 1px solid rgb(255 255 255 / 0.2); background: rgb(255 255 255 / 0.06); color: #e6efed; font-size: var(--t-xs); display: inline-flex; gap: 6px; align-items: center; }
+.cmd .copy:hover { background: rgb(255 255 255 / 0.14); }
+.cmd .copy svg { width: 14px; height: 14px; }
+.placeholder-note { margin-top: 12px; }
+.uninstall { border-top: 1px solid var(--line-2); padding: 16px 20px 20px; }
+.uninstall h3 { margin: 0 0 4px; font-size: var(--t-sm); font-weight: 600; }
+.uninstall p { margin: 0 0 10px; font-size: var(--t-xs); color: var(--ink-3); }
+.kbd-row { display: flex; justify-content: space-between; align-items: center; }
+kbd { font: 500 12px/1 var(--font); padding: 4px 7px; border-radius: 5px; border: 1px solid var(--line); background: var(--bg-2); box-shadow: 0 1px 0 var(--line); }
+.highlight { box-shadow: 0 0 0 2px var(--accent); }
+.confirm { margin-top: 14px; padding: 12px 14px; border-radius: var(--r-md); background: var(--danger-weak); font-size: var(--t-sm); display: grid; gap: 10px; }
+.btn.danger-fill { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.danger-fill:hover { background: #962821; }
+.btn:disabled, .input:disabled { opacity: 0.55; cursor: not-allowed; }
+
+[data-when] { display: none; }
+body[data-server="ok"] [data-when~="ok"],
+body[data-server="off"] [data-when~="off"],
+body[data-ai="ok"] [data-when~="ai-ok"],
+body[data-ai="err"] [data-when~="ai-err"],
+body[data-confirm] [data-when~="confirm"] { display: revert; }
+body[data-confirm] .confirm { display: grid; }
+body[data-server="ok"] .status[data-when~="ok"], body[data-server="off"] .status[data-when~="off"] { display: grid; }
+body[data-ai="ok"] .result[data-when~="ai-ok"], body[data-ai="err"] .result[data-when~="ai-err"] { display: flex; }
+</style>
+</head>
+<body data-server="ok" data-ai="ok">
+<header class="appbar">
+  <svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
+    <rect width="24" height="24" rx="6" fill="#0b7a6c"/>
+    <path d="M6.5 6.5h11a2 2 0 0 1 2 2v5.5a2 2 0 0 1-2 2h-5.2l-3.6 2.6v-2.6H6.5a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2Z" fill="#fff"/>
+    <path d="M9 10v2.5M12 8.8v4.9M15 10.4v1.7" stroke="#0b7a6c" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>
+  <span class="name">Lồng tiếng</span><span class="ver">bản 0.1</span>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Mục cài đặt">
+    <ul>
+      <li><a href="#server" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="6" rx="1.5"/><rect x="3.5" y="13.5" width="17" height="6" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>Server local</a></li>
+      <li><a href="#ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 3-3 7-7 8"/><path d="m12.5 20 4-9 4 9M14 17h5"/></svg>Dịch bằng AI</a></li>
+      <li><a href="#cache"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7.5" ry="2.5"/><path d="M4.5 6v12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5V6M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg>Bộ nhớ đệm</a></li>
+      <li><a href="#start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v8"/><path d="M7.2 6.5a7 7 0 1 0 9.6 0"/></svg>Bật lại server</a></li>
+      <li><a href="#install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15"/></svg>Cài và gỡ server</a></li>
+      <li><a href="subtitles.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M7.5 14.5h4M13.5 14.5h3M7.5 11h9"/></svg>Kiểu phụ đề</a></li>
+      <li><a href="#keys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="11" rx="2"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M7.5 14h9"/></svg>Phím tắt</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <div class="content">
+      <div class="page-head">
+        <h1>Cài đặt</h1>
+        <p>Mọi thay đổi được lưu ngay khi bạn rời ô nhập.</p>
+      </div>
+
+      <!-- Server -->
+      <section class="sec" id="server">
+        <h2>Server local</h2>
+        <p class="lead">Giọng đọc và tách nhạc nền chạy trên máy này. Extension chỉ gọi tới 127.0.0.1.</p>
+        <div class="card">
+          <div class="row">
+            <div class="status ok" data-when="ok" role="status">
+              <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+              <h3>Đang chạy</h3>
+              <p>Đã kết nối 127.0.0.1:8765 · kiểm tra lúc 10:42</p>
+              <button class="btn">Kiểm tra lại</button>
+            </div>
+            <div class="status off" data-when="off" role="alert">
+              <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></span>
+              <h3>Không kết nối được</h3>
+              <p>Không có server ở 127.0.0.1:8765. Server đang tắt hoặc dùng cổng khác. <a href="#start">Cách bật server</a></p>
+              <button class="btn primary">Thử lại</button>
+            </div>
+          </div>
+          <div class="row" data-when="ok">
+            <dl class="facts">
+              <div><dt>Phiên bản server</dt><dd>0.1.0</dd></div>
+              <div><dt>Model giọng</dt><dd>VieNeu · đã nạp</dd></div>
+              <div><dt>Thiết bị</dt><dd>CPU · 8 luồng</dd></div>
+            </dl>
+          </div>
+          <div class="row">
+            <div class="addr">
+              <div class="field"><label for="host">Địa chỉ</label><input id="host" class="input mono" value="127.0.0.1" readonly aria-describedby="host-help"></div>
+              <div class="field"><label for="port">Cổng</label><input id="port" class="input mono" value="8765" inputmode="numeric"></div>
+            </div>
+            <p class="help" id="host-help" style="margin:8px 0 0">Server chỉ nghe trên 127.0.0.1 nên máy khác trong mạng không gọi được. Nếu đổi cổng ở đây, chạy server với cùng cổng đó.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI -->
+      <section class="sec" id="ai">
+        <h2>Dịch bằng AI</h2>
+        <p class="lead">Dùng khi chọn “AI (tương thích OpenAI)” trong popup. Hợp với mọi dịch vụ có API giống OpenAI.</p>
+        <div class="card">
+          <div class="row">
+            <div class="field"><label for="ai-url">Địa chỉ API</label><input id="ai-url" class="input mono" value="https://api.openai.com/v1"><span class="help">Ví dụ: https://api.openai.com/v1 hoặc địa chỉ của dịch vụ tương thích.</span></div>
+            <div class="field"><label for="ai-key">Khoá API</label>
+              <div class="input-group"><input id="ai-key" class="input mono" type="password" value="sk-demo-0000000000000000"><button class="btn" aria-controls="ai-key">Hiện</button></div>
+              <span class="help">Khoá chỉ lưu trong trình duyệt này.</span>
+            </div>
+            <div class="field"><label for="ai-model">Model</label><input id="ai-model" class="input mono" value="gpt-4o-mini"></div>
+            <div class="actions" style="margin-top:16px"><button class="btn primary">Kiểm tra kết nối</button></div>
+            <div class="result ok" data-when="ai-ok" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Kết nối được lúc 10:40. Model dịch thử một câu trong 1,2 giây.</span></div>
+            <div class="result err" data-when="ai-err" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13M12 16.5v.01"/></svg><span><strong>Lỗi 401: khoá API không đúng hoặc đã hết hạn.</strong> Kiểm tra lại khoá, hoặc tạo khoá mới ở trang của nhà cung cấp. Kiểm tra lúc 10:40.</span></div>
+            <div class="result note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></svg><span>Khi dịch bằng AI, phụ đề của video được gửi tới địa chỉ API ở trên. Giọng đọc vẫn sinh trên máy bạn.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cache -->
+      <section class="sec" id="cache">
+        <h2>Bộ nhớ đệm</h2>
+        <p class="lead">Lưu giọng đọc và nhạc nền đã tách để lần xem lại không phải chờ. Khi đầy, server tự xoá video lâu không xem nhất.</p>
+        <div class="card">
+          <div class="row">
+            <div class="usage">
+              <div class="nums"><span><strong>3,2 GB</strong> / 10 GB</span><span class="help"><span data-when="off">Số liệu lần cuối lúc 10:42 · </span>27 video</span></div>
+              <div class="meter" role="img" aria-label="Đã dùng 3,2 trên 10 GB"><i class="c-bg" style="width:28%"></i><i class="c-voice" style="width:4%"></i></div>
+              <div class="legend"><span><i class="c-bg"></i>Nhạc nền đã tách 2,8 GB</span><span><i class="c-voice"></i>Giọng đọc 0,4 GB</span></div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="two">
+              <div class="field"><label for="limit">Giới hạn dung lượng</label>
+                <select id="limit" class="input select" data-needs-server><option>2 GB</option><option>5 GB</option><option selected>10 GB</option><option>20 GB</option><option>50 GB</option></select>
+              </div>
+              <div class="actions" style="justify-content:flex-end"><button class="btn danger" data-needs-server>Xoá toàn bộ bộ nhớ đệm…</button></div>
+            </div>
+            <div class="confirm" data-when="confirm" role="alert">
+              <span><strong>Xoá 3,2 GB của 27 video?</strong> Lần xem lại các video này sẽ phải tạo giọng và tách nhạc nền lại từ đầu.</span>
+              <span class="actions"><button class="btn">Giữ lại</button><button class="btn danger-fill">Xoá 3,2 GB</button></span>
+            </div>
+            <p class="help" style="margin:8px 0 0">Thư mục: <code>~/.youtube-dubbing/cache</code><span data-when="off"> · Cần server đang chạy để đổi giới hạn hoặc xoá.</span></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Start -->
+      <section class="sec" id="start">
+        <h2>Bật lại server</h2>
+        <p class="lead">Đã cài rồi nhưng server đang tắt, ví dụ sau khi khởi động lại máy. Chạy lệnh tương ứng với cách bạn đã cài.</p>
+        <div class="card" id="start-card"><div class="row">
+          <div class="field"><span class="label">Cài bằng một lệnh (macOS, Windows, WSL, Linux)</span>
+            <div class="cmd"><code>youtube-dubbing-server start</code><button class="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Chép</button></div></div>
+          <div class="field"><span class="label">Cài bằng Docker</span>
+            <div class="cmd"><code>docker start youtube-dubbing</code><button class="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Chép</button></div></div>
+          <p class="help" style="margin:12px 0 0">Chưa cài lần nào? Xem <a href="#install">Cài và gỡ server</a> bên dưới.</p>
+        </div></div>
+      </section>
+
+      <!-- Install -->
+      <section class="sec" id="install">
+        <h2>Cài và gỡ server</h2>
+        <p class="lead">Chọn đúng máy của bạn. Mac dùng bản cài thẳng vì Docker trên Mac không dùng được chip Apple để tăng tốc.</p>
+        <div class="card" id="install-card">
+          <div class="tabs" role="tablist" aria-label="Cách cài">
+            <button role="tab" aria-selected="true" aria-controls="p-mac" id="t-mac">macOS (Apple Silicon)</button>
+            <button role="tab" aria-selected="false" aria-controls="p-cpu" id="t-cpu">Windows, WSL, Linux</button>
+            <button role="tab" aria-selected="false" aria-controls="p-docker" id="t-docker">Docker (máy CPU)</button>
+          </div>
+          <div class="panel" role="tabpanel" id="p-mac" aria-labelledby="t-mac">
+            <ol class="steps">
+              <li><span class="t">Mở Terminal và chạy một lệnh</span>
+                <div class="cmd"><code>curl -fsSL https://example.invalid/youtube-dubbing/install.sh | sh</code><button class="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Chép</button></div></li>
+              <li><span class="t">Chờ tải model lần đầu (khoảng vài phút), server tự chạy</span><span class="help">Trang này tự chuyển sang “Đang chạy” khi server sẵn sàng.</span></li>
+            </ol>
+          </div>
+          <div class="panel" role="tabpanel" id="p-cpu" aria-labelledby="t-cpu" hidden>
+            <ol class="steps">
+              <li><span class="t">Windows: mở PowerShell và chạy</span>
+                <div class="cmd"><code>irm https://example.invalid/youtube-dubbing/install.ps1 | iex</code><button class="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Chép</button></div></li>
+              <li><span class="t">WSL hoặc Linux: mở terminal và chạy</span>
+                <div class="cmd"><code>curl -fsSL https://example.invalid/youtube-dubbing/install.sh | sh</code><button class="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Chép</button></div></li>
+              <li><span class="t">Chờ tải model lần đầu (khoảng vài phút), server tự chạy</span><span class="help">Trang này tự chuyển sang “Đang chạy” khi server sẵn sàng.</span></li>
+            </ol>
+          </div>
+          <div class="panel" role="tabpanel" id="p-docker" aria-labelledby="t-docker" hidden>
+            <ol class="steps">
+              <li><span class="t">Chạy container, chỉ mở cổng cho 127.0.0.1</span>
+                <div class="cmd"><code>docker run -d --name youtube-dubbing --restart unless-stopped -p 127.0.0.1:8765:8765 -v youtube-dubbing-data:/data example.invalid/youtube-dubbing-server</code><button class="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Chép</button></div></li>
+              <li><span class="t">Chờ tải model lần đầu (khoảng vài phút)</span><span class="help">Trang này tự chuyển sang “Đang chạy” khi server sẵn sàng.</span></li>
+            </ol>
+          </div>
+          <div class="uninstall">
+            <h3>Gỡ cài đặt</h3>
+            <p>Chỉ xoá thư mục model và bộ nhớ đệm của dự án này. Model dùng chung với app khác không bị đụng tới.</p>
+            <div class="cmd"><code>sh ~/.youtube-dubbing/uninstall.sh</code><button class="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Chép</button></div>
+            <p style="margin:12px 0 6px">Nếu cài bằng Docker:</p>
+            <div class="cmd"><code>docker rm -f youtube-dubbing &amp;&amp; docker volume rm youtube-dubbing-data</code><button class="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>Chép</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Shortcut -->
+      <section class="sec" id="keys">
+        <h2>Phím tắt</h2>
+        <div class="card"><div class="row kbd-row">
+          <div><div class="label">Bật hoặc tắt lồng tiếng trên video đang xem</div><div class="help">Đổi phím ở trang phím tắt tiện ích của trình duyệt.</div></div>
+          <kbd>Alt+D</kbd>
+        </div></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const state = params.get("state") || "ok";
+  document.body.dataset.server = state === "off" ? "off" : "ok";
+  document.body.dataset.ai = state === "ai-error" ? "err" : "ok";
+  if (state === "off") document.getElementById("start-card").classList.add("highlight");
+  if (state === "clear-confirm") document.body.dataset.confirm = "";
+  document.querySelectorAll("[data-needs-server]").forEach(el => { el.disabled = state === "off"; });
+
+  // Scroll-spy: mark the sidebar link of the section nearest the top.
+  const links = [...document.querySelectorAll('nav.side a[href^="#"]')];
+  const spy = () => {
+    let current = links[0];
+    for (const a of links) {
+      const sec = document.querySelector(a.getAttribute("href"));
+      if (sec && sec.getBoundingClientRect().top <= 120) current = a;
+    }
+    links.forEach(a => a === current ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  };
+  addEventListener("scroll", spy, { passive: true });
+
+  const tabs = [...document.querySelectorAll("[role=tab]")];
+  const select = tab => tabs.forEach(t => {
+    const on = t === tab;
+    t.setAttribute("aria-selected", String(on));
+    document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+  });
+  tabs.forEach(t => t.addEventListener("click", () => select(t)));
+  const want = params.get("tab");
+  if (want) select(document.getElementById(`t-${want}`) || tabs[0]);
+
+  const key = document.getElementById("ai-key");
+  document.querySelector("[aria-controls=ai-key]").addEventListener("click", e => {
+    const show = key.type === "password";
+    key.type = show ? "text" : "password";
+    e.currentTarget.textContent = show ? "Ẩn" : "Hiện";
+  });
+  if (params.has("scroll")) document.getElementById(params.get("scroll"))?.scrollIntoView();
+  spy();
+})();
+</script>
+</body>
+</html>
