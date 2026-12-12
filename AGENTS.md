@@ -11,6 +11,12 @@
 - Fresh clone: chạy `git config core.hooksPath .githooks` trước commit đầu tiên.
 - Ngôn ngữ: mọi worker kickoff, báo cáo tiến độ, review và handback đều viết bằng tiếng Việt (giữ thuật ngữ kỹ thuật/học thuật bằng tiếng Anh).
 
+## Tiếp tục chạy tự chủ
+
+- Sau mỗi handback, CI hoặc heartbeat, đối chiếu HEAD, review còn mở và việc chưa làm trong `docs/STATUS.md` với phụ thuộc trong Plan. Không coi `running = 0` hay CI xanh của nhánh nền là hoàn thành.
+- Nếu không có worker đang làm cùng việc, tiếp tục ngay bước khả thi tiếp theo: sửa blocker, kiểm lại bản sửa, tích hợp, hoặc làm phần offline độc lập. Không kết thúc lượt chỉ bằng báo cáo trạng thái khi còn việc tự làm và không có tiến trình nào sẽ đánh thức lead.
+- Khi chờ, ghi rõ sự kiện sẽ đánh thức lead và việc cần làm sau đó. Nếu chỉ còn việc cần người hoặc mốc chờ duyệt thì dừng heartbeat, báo chính xác thao tác cần người, điều kiện tiếp tục và nhánh cần dùng. Không vượt các điểm dừng chủ dự án đã đặt.
+
 ## AEL
 
 - Lead, worker và reviewer đọc [skill AEL](.agents/skills/ael/SKILL.md) và chạy `ael map` trong đúng worktree trước khi làm việc với code hoặc spec.

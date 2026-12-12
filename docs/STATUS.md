@@ -2,7 +2,16 @@
 
 ## Đang làm
 
-Sáu spike song song từ `local-dev`: nguồn audio, phụ đề, model, MV3 gọi server, đồng bộ phát và dịch theo batch. [Spike phụ đề](plan.md#spike-phụ-đề) quyết định có tiếp tục các PR tính năng hay không. Chưa có kết quả trên YouTube thật.
+Sáu spike có commit trên các nhánh riêng, chưa tích hợp vào `local-dev`. [Spike phụ đề](plan.md#spike-phụ-đề) vẫn `INCONCLUSIVE`: chưa có ma trận Chrome/Edge thật. Không dùng kết quả fixture để mở các PR tính năng.
+
+| Nhánh | Đã kiểm | Việc còn lại |
+|---|---|---|
+| `spike/captions` | Probe Chromium, runner yt-dlp offline, import đồng thời | Nối phép đo playhead nguồn server; review lại importer và probe trước khi giao đo tay |
+| `spike/audio-source` | Oracle gặp bot-check ở metadata video đầu; test offline | Review lại nhận diện track và offset. Không tự thử lại khi bị chặn |
+| `spike/batch-translation` | HTTP mock và backoff | Review lại gate, chuẩn bị đo provider thật; chưa có baseline |
+| `spike/playback-sync` | Đo đồng hồ media, có rủi ro cắt đuôi | Kiểm tín hiệu cuối clip ở đầu ra WebAudio và review |
+| `spike/server-access` | Chromium loopback, job 62 giây qua restart 3/3 | Review; chưa xác nhận LNA, optional permission, phím thật hoặc bốn đích khác |
+| `spike/tts-models` | Runner và analyzer tổng hợp | Review, chuẩn bị adapter và bằng chứng license trước khi đo model thật |
 
 ## Đã xong
 
@@ -14,7 +23,7 @@ Sáu spike song song từ `local-dev`: nguồn audio, phụ đề, model, MV3 g�
 
 ## Việc tiếp theo
 
-Cần chủ dự án kiểm tra phụ đề trên Chrome và Edge thật có đăng nhập, đo nguồn audio từ mạng nhà và thử model trên máy đích. Spike cài và gỡ chờ kết quả chọn model.
+Lead tiếp tục các việc offline trong bảng trước khi yêu cầu chủ dự án đo. Phiên cần người đầu tiên là kiểm tra phụ đề trên Chrome và Edge thật, cả đăng nhập và không đăng nhập. Đo nguồn audio từ mạng nhà và thử model trên máy đích là các phiên riêng. Spike cài và gỡ chờ kết quả chọn model.
 
 ## Quyết định và việc chờ
 
