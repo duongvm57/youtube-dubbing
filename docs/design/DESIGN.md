@@ -1,12 +1,12 @@
 # DESIGN.md: DubFlow
 
-Quyết định thị giác bền vững cho mọi bề mặt của extension DubFlow. Sự thật sản phẩm nằm ở `PRODUCT.md`. Danh sách màn hình, ảnh chụp và nguồn gốc Open Design nằm ở `README.md`.
+Quyết định thị giác bền vững cho mọi bề mặt của extension DubFlow. Sự thật sản phẩm nằm ở [PRODUCT.md](PRODUCT.md), đồng bộ với [Product Decisions](../decisions.md) và [Plan](../plan.md). Danh sách màn hình, ảnh chụp và nguồn gốc Open Design nằm ở [UI Design](README.md).
 
 ## Thế giới
 
 - **Mode:** Operate. Người dùng đến để làm một việc rồi quay lại xem video. Ưu tiên lướt nhanh, nhất quán, ít trang trí.
 - **Luận đề:** extension nói thật nó đang làm gì. Mọi trạng thái là một chặng sáng lên trên cùng một "đường đi tín hiệu", thay cho spinner và mã lỗi chung chung.
-- **Dấu ấn duy nhất:** đường đi tín hiệu `Phụ đề → Dịch → Giọng (máy bạn) → Nền → Loa`. Một đường kẻ 1 px nối 5 nút tròn, cao khoảng 20 px. Dùng ở dòng server của popup, thẻ trạng thái trên player và trạng thái kết nối trong trang cài đặt.
+- **Dấu ấn duy nhất:** đường đi tín hiệu `Phụ đề → Dịch → Giọng (server) → Nền → Loa` (chặng Dịch bỏ qua khi chọn phụ đề Việt có sẵn; nhãn chặng Giọng phản ánh server thực tế là hosted hay local; mock HTML/PNG cũ là snapshot còn ghi "Giọng (máy bạn)"). Một đường kẻ 1 px nối 5 nút tròn, cao khoảng 20 px. Dùng ở dòng server của popup, thẻ trạng thái trên player và trạng thái kết nối trong trang cài đặt.
 - **Bố cục:** bám bản mẫu v4.8 (popup có header/dòng server/chân cố định, trang cài đặt có sidebar trái và cột thẻ giữa, nút player ở cụm phải). Không lấy màu, logo, icon hay chữ của bản mẫu.
 
 ## Bộ dấu của đường đi tín hiệu
@@ -72,7 +72,7 @@ Luật màu:
 
 ## Nút trên player
 
-Năm tín hiệu, không bao giờ dùng hai cái cùng lúc (trừ nhãn "Nền" ở trạng thái tách nền): gạch chân xanh lam (bật), vòng tiến độ (chuẩn bị), chấm hổ phách (chờ), dấu "!" viền (lỗi), icon mờ có gạch chéo (chưa hỗ trợ). Thẻ trạng thái rộng 320 px, cao cố định, đặt cố định: player thường ở góc dưới phải ngay trên thanh tiến độ, Shorts ngay dưới cụm điều khiển trên. Thẻ không che phụ đề.
+Năm tín hiệu, không bao giờ dùng hai cái cùng lúc (trừ nhãn "Nền" ở trạng thái tách nền): gạch chân xanh lam (bật), vòng tiến độ (chuẩn bị), chấm hổ phách (chờ), dấu "!" viền (lỗi), icon mờ có gạch chéo (chưa hỗ trợ). Tooltip của nút hiện đúng phím tắt thực tế đang đăng ký (lead chọn mặc định `Ctrl+Shift+Y`, macOS là `Command+Shift+Y`, chờ kiểm ở spike; mock HTML/PNG cũ là snapshot còn ghi `Alt+D`). Thẻ trạng thái rộng 320 px, cao cố định, đặt cố định: player thường ở góc dưới phải ngay trên thanh tiến độ, Shorts ngay dưới cụm điều khiển trên. Thẻ không che phụ đề.
 
 ## Phụ đề
 

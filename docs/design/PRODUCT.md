@@ -2,7 +2,7 @@
 
 <!-- impeccable:product-schema 1 -->
 
-> Nguồn: kickoff của requirement thiết kế UI (11/12/2026), `yd-notes/idea-v2.md`, `yd-notes/decisions.md`. Không có vòng phỏng vấn trực tiếp: node LOOP cấm tool hỏi người, nên mọi dòng dưới đây lấy từ văn bản chủ dự án đã chốt. Dòng nào là suy luận thì ghi "(suy luận)".
+> Nguồn ban đầu: kickoff thiết kế UI (11/12/2026), đã đồng bộ với quyết định mới của chủ dự án tại [Product Decisions](../decisions.md) và [Plan](../plan.md). Dòng nào là suy luận thì ghi "(suy luận)".
 
 ## Platform
 
@@ -10,31 +10,31 @@ web
 
 ## Users
 
-Chủ dự án và vài người quen. Họ xem YouTube tiếng nước ngoài (chủ yếu tiếng Anh) trên Chrome hoặc Edge desktop và muốn nghe tiếng Việt. Họ tự cài extension bằng Developer mode và tự chạy server TTS trên máy mình, nên chịu được một bước cài đặt kỹ thuật (một lệnh hoặc Docker). Lúc dùng, họ đang xem video: chỉ muốn bấm một nút rồi xem tiếp, chỉ mở popup hay trang cài đặt khi cần đổi giọng, đổi nguồn dịch hoặc sửa lỗi server.
+Chủ dự án dùng cá nhân. Người dùng xem YouTube tiếng nước ngoài (chủ yếu tiếng Anh) trên Chrome hoặc Edge desktop, tự cài extension dạng unpacked bằng Developer mode và muốn nghe tiếng Việt. Khi hosted server sẵn sàng sau implementation, extension mặc định dùng hosted server. Chạy server local (một lệnh hoặc Docker) là tùy chọn và là cấu hình dùng khi dev. Lúc xem video, người dùng chỉ muốn bấm một nút rồi xem tiếp, chỉ mở popup hay trang cài đặt khi cần đổi giọng, đổi nguồn phụ đề/dịch hoặc chỉnh kết nối server.
 
 ## Product Purpose
 
-Lồng tiếng Việt trực tiếp lên video YouTube (video thường và Shorts) từ phụ đề có sẵn của video, kể cả phụ đề tự động. Bản dịch đi qua Google Translate (mặc định) hoặc một API kiểu OpenAI do người dùng tự cấu hình. Giọng đọc do VieNeu-TTS sinh trên server local ở `127.0.0.1`. Thành công nghĩa là bấm nút xong video phát tiếp với giọng Việt khớp nhịp, chỉ dừng chờ khi sinh không kịp, và người dùng luôn biết extension đang ở trạng thái nào.
+Lồng tiếng Việt trực tiếp lên video YouTube (video thường và Shorts) từ phụ đề có sẵn của video, kể cả phụ đề tự động. Người dùng có thể chọn dùng phụ đề tiếng Việt có sẵn hoặc dịch từ phụ đề gốc bằng Google Translate (mặc định) hay một API kiểu OpenAI tự cấu hình. Giọng đọc do VieNeu-TTS sinh trên server đã kết nối (mặc định hosted server khi có sau implementation; server local ở `127.0.0.1` là tùy chọn và dùng khi dev). Thành công nghĩa là bấm nút xong video phát tiếp với giọng Việt khớp nhịp, chỉ dừng chờ khi sinh không kịp, và người dùng luôn biết extension đang ở trạng thái nào.
 
 ## Positioning
 
-Giọng đọc sinh hoàn toàn trên máy người dùng (VieNeu-TTS local), không qua server chung, không tài khoản, không gói trả phí. Phụ đề vẫn gửi tới nhà cung cấp dịch đã chọn.
+Extension dùng cá nhân với VieNeu-TTS, không tài khoản công khai và không gói trả phí. Mặc định dùng hosted server của dự án khi có sau implementation; server local trên máy người dùng là tùy chọn (dev dùng local). Dữ liệu phụ đề rời khỏi máy tới nhà cung cấp dịch đã chọn, và tới hosted server nếu không chạy local.
 
 ## Operating Context
 
 - Bề mặt: popup của extension (tối đa 600 px cao, khoảng 360 px rộng), nút và trạng thái gắn vào thanh điều khiển player YouTube (thường và Shorts), phụ đề overlay trên video, trang cài đặt mở trong tab riêng.
-- Máy: Mac Apple Silicon và máy chỉ có CPU (Windows, WSL, Linux). Máy CPU tách nền chậm (Demucs khoảng 15 phút cho 10 phút audio), nên có công tắc tắt âm nền.
-- Phím tắt bật/tắt: Alt+D.
+- Máy: Mac Apple Silicon và máy chỉ có CPU (Windows, WSL, Linux). Máy CPU tách nền chậm (Demucs khoảng 15 phút cho 10 phút audio), nên có công tắc tắt âm nền và nút "Chuẩn bị trước" khi tách nền chậm hơn realtime.
+- Phím tắt bật/tắt: lead chọn mặc định `Ctrl+Shift+Y` (`Command+Shift+Y` trên macOS), chờ kiểm ở spike; UI hiện đúng phím tắt thực tế đang đăng ký.
 
 ## Capabilities and Constraints
 
 - Hai chế độ: "Lồng tiếng + phụ đề" và "Chỉ phụ đề" (giữ tiếng gốc, đúng tốc độ, không chờ sinh giọng).
 - Giọng: các giọng mẫu có sẵn của VieNeu.
-- Âm lượng: thanh trượt âm gốc và âm dịch. Công tắc âm nền (bật/tắt tách nền).
+- Âm lượng và âm nền: thanh trượt âm gốc và âm dịch, công tắc bật/tắt tách nền, và nút "Chuẩn bị trước" nếu tách nền chậm hơn realtime.
+- Nguồn lời thoại tiếng Việt: chọn phụ đề tiếng Việt có sẵn của video hoặc dịch từ phụ đề gốc bằng Google Translate (mặc định) hay API kiểu OpenAI. Dịch AI là tính năng nâng cao; khi chưa cấu hình thì dùng Google và không hiện cảnh báo.
 - Phụ đề: song ngữ hoặc chỉ bản dịch; chỉnh phông, cỡ (%, mặc định 100%), màu chữ, độ dày, kiểu viền, màu nền, độ mờ nền, vị trí; áp dụng riêng cho dòng gốc và dòng dịch.
-- Dịch AI là tính năng nâng cao: chưa cấu hình thì chỉ dùng Google và không hiện cảnh báo.
-- Trạng thái phát cần hiển thị: tắt, đang phát, đang chuẩn bị, chờ sinh giọng (video tạm dừng), đang tách nền (tiếng gốc hạ nhỏ), lỗi server local không chạy, lỗi dịch (ví dụ 429), chưa hỗ trợ (không có phụ đề, livestream).
-- Cache âm nền có giới hạn dung lượng chỉnh được, đầy thì tự xoá video lâu không xem.
+- Trạng thái phát cần hiển thị: tắt, đang phát, đang chuẩn bị, chờ sinh giọng (video tạm dừng), đang tách nền (tiếng gốc hạ nhỏ), lỗi không nối được server (hosted hoặc local), lỗi dịch (ví dụ 429), chưa hỗ trợ (không có phụ đề, livestream).
+- Cache âm nền mặc định 5 GB, giới hạn dung lượng chỉnh được, đầy thì tự xoá video lâu không xem.
 - Chỉ tiếng Việt là ngôn ngữ đích. Mọi chữ trên UI bằng tiếng Việt.
 - Chưa có: nhiều nhân vật, clone giọng, phụ đề AI, video cục bộ, livestream, Firefox/Safari.
 
@@ -55,8 +55,8 @@ Giọng đọc sinh hoàn toàn trên máy người dùng (VieNeu-TTS local), kh
 
 1. Xem video là việc chính. Extension chỉ lên tiếng khi trạng thái đổi hoặc khi người dùng cần làm gì đó.
 2. Luôn nói thật trạng thái: đang chờ gì, vì sao video dừng, lỗi ở đâu và cách sửa.
-3. Mặc định chạy được ngay (Google Translate, giọng mẫu); phần nâng cao để sau một lớp.
-4. Mọi thứ chạy trên máy người dùng; nói rõ dữ liệu nào rời khỏi máy (phụ đề gửi đi dịch).
+3. Mặc định chạy được ngay (hosted server khi có sau implementation, Google Translate, giọng mẫu); phần nâng cao để sau một lớp.
+4. Nói rõ đang nối server nào (hosted hay local) và dữ liệu nào rời khỏi máy (phụ đề gửi đi dịch, và yêu cầu gửi tới hosted server nếu không chạy local).
 
 ## Accessibility & Inclusion
 

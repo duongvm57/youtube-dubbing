@@ -2,10 +2,12 @@
 
 Bộ thiết kế cho 4 bề mặt của extension DubFlow. Mọi màn hình do **Open Design** sinh (agent `antigravity`, model `gemini-4-neon-high`) trong project `youtube-dubbing-ui`. Không có chỉnh sửa tay sau khi lấy về: 4 file HTML trong thư mục này giống từng byte với file trong project Open Design lúc commit.
 
-- `PRODUCT.md`: sự thật sản phẩm (người dùng, mục đích, ràng buộc).
+- `PRODUCT.md`: sự thật sản phẩm (người dùng, mục đích, ràng buộc), đã đồng bộ với [Product Decisions](../decisions.md) và [Plan](../plan.md).
 - `DESIGN.md`: quyết định thị giác (thế giới, token, bộ dấu trạng thái, logo).
 - `*.html`: mỗi màn hình một file tự chứa. Không CDN, không phông tải ngoài, mở thẳng bằng trình duyệt được.
 - `screens/*.png`: 51 ảnh chụp, chụp từ chính các file HTML ở đây với `?capture=1`.
+
+> Lưu ý snapshot: 4 file `*.html` và 51 ảnh `screens/*.png` là **snapshot** của đợt dựng Open Design ban đầu (chưa sinh lại), nên vẫn giữ vài nhãn cũ như phím tắt `Alt+D`, server local "máy bạn" hoặc địa chỉ mặc định `127.0.0.1:8765`, và chưa thể hiện lựa chọn dùng phụ đề Việt có sẵn hay nút "Chuẩn bị trước". Khi implement, lấy `PRODUCT.md`, `DESIGN.md`, bảng đối chiếu bên dưới cùng [Product Decisions](../decisions.md) và [Plan](../plan.md) làm chuẩn hành vi.
 
 ## Cách xem
 
@@ -22,26 +24,26 @@ Mỗi file có một bảng chọn trạng thái nằm **ngoài** khung màn hì
 | P1 | Lồng tiếng + phụ đề, server đã nối, cuộn ở đầu, đã lưu | `popup-P1-light.png`, `popup-P1-dark.png` |
 | P2 | Cuộn giữa thân (bóng mép trên và dưới), có thay đổi chưa lưu | `popup-P2-*.png` |
 | P3 | Chỉ phụ đề: điều khiển lồng tiếng gom vào ô đứt nét, bị làm mờ | `popup-P3-*.png` |
-| P4 | Server máy bạn không chạy, có lối tắt "Cách bật server ›" | `popup-P4-*.png` |
+| P4 | Không nối được server (snapshot cũ ghi "Server máy bạn không chạy" và lối tắt "Cách bật server ›") | `popup-P4-*.png` |
 | P5 | Mở "Nâng cao": "Dịch bằng AI · Chưa cấu hình", không màu cảnh báo | `popup-P5-*.png` |
 
-Header (48 px), dòng server (36 px) và chân (64 px) đứng yên; thân cuộn. Nút Lưu có 3 trạng thái: đã lưu (mờ), có thay đổi (nhấn được), đang lưu (có vòng quay; chỉ có trong HTML, bấm Lưu để xem).
+Header (48 px), dòng server (36 px) và chân (64 px) đứng yên; thân cuộn. Nút Lưu có 3 trạng thái: đã lưu (mờ), có thay đổi (nhấn được), đang lưu (có vòng quay; chỉ có trong HTML, bấm Lưu để xem). Dòng server phản ánh server đang cấu hình (mặc định hosted server khi có sau implementation, local tùy chọn, dev dùng local), và nguồn lời thoại cho phép chọn phụ đề Việt có sẵn hoặc dịch từ gốc bằng Google/AI.
 
 ### 2. Nút + trạng thái trên player (`player.html`), 1280×720
 
 | Mã | Trạng thái | Tín hiệu trên nút | Ảnh |
 |---|---|---|---|
-| B0 | Tắt | icon trắng; tooltip "Bật lồng tiếng (Alt+D)" | `player-B0-normal.png`, `player-B0-shorts.png` |
+| B0 | Tắt | icon trắng; tooltip hiện phím tắt thực tế (lead chọn `Ctrl+Shift+Y`, macOS là `Command+Shift+Y`, chờ kiểm spike; snapshot cũ ghi `Alt+D`) | `player-B0-normal.png`, `player-B0-shorts.png` |
 | B1 | Đang bật, phát bình thường | gạch chân xanh lam; phụ đề song ngữ | `player-B1-*.png` |
 | B2 | Đang chuẩn bị (dịch 48/148 câu, sinh giọng 3/6 câu đầu) | vòng tiến độ | `player-B2-*.png` |
 | B3 | Sinh không kịp, video tạm dừng chờ câu 37 | chấm hổ phách; lớp mờ và icon phát ở giữa video | `player-B3-*.png` |
 | B4 | Đang tách nền, tạm dùng tiếng gốc hạ nhỏ | gạch chân + nhãn "Nền" | `player-B4-*.png` |
-| B5 | Lỗi: server local không chạy | dấu "!"; nút "Tắt lồng tiếng", "Cách bật server", "Thử lại" | `player-B5-*.png` |
+| B5 | Lỗi: không nối được server (snapshot cũ ghi server local không chạy và nút "Cách bật server") | dấu "!"; nút "Tắt lồng tiếng", lối xử lý server, "Thử lại" | `player-B5-*.png` |
 | B6 | Lỗi: Google Translate 429 | dấu "!"; nút "Tắt lồng tiếng", "Thử lại ngay" | `player-B6-*.png` |
 | B7 | Chưa hỗ trợ: video không có phụ đề | icon mờ gạch chéo | `player-B7-*.png` |
 | B8 | Chưa hỗ trợ: livestream | icon mờ gạch chéo; nhãn "TRỰC TIẾP" | `player-B8-*.png` |
 
-Player thường: nút nằm ngay bên trái công tắc tự phát trong cụm phải. Shorts: nút nằm trong cụm điều khiển trên khung (quyết định 4). Thẻ trạng thái rộng 320 px, cao cố định, nằm cố định (góc dưới phải trên thanh tiến độ / ngay dưới cụm trên của Shorts) và không che phụ đề.
+Player thường: nút nằm ngay bên trái công tắc tự phát trong cụm phải. Shorts: nút nằm trong cụm điều khiển trên khung (quyết định 4). Thẻ trạng thái rộng 320 px, cao cố định, nằm cố định (góc dưới phải trên thanh tiến độ / ngay dưới cụm trên của Shorts) và không che phụ đề. Nếu tách nền chậm hơn realtime, bổ sung nút "Chuẩn bị trước" cho video (chưa có trong snapshot HTML/PNG cũ).
 
 ### 3. Phụ đề overlay (`subtitles.html`)
 
@@ -61,14 +63,14 @@ Khung xem trước đổi ngay theo mọi điều khiển. Nhóm theo quyết đ
 
 | Mã | Trạng thái | Ảnh |
 |---|---|---|
-| C1 | Kết nối: đã nối (127.0.0.1:8765, phiên bản, model, thiết bị) + công tắc Âm nền | `settings-C1-light.png`, `settings-C1-dark.png` |
-| C2 | Kết nối: server không chạy, các bước bật server | `settings-C2-*.png` |
+| C1 | Kết nối: đã nối (snapshot cũ minh họa local 127.0.0.1:8765, phiên bản, model, thiết bị) + công tắc Âm nền | `settings-C1-light.png`, `settings-C1-dark.png` |
+| C2 | Kết nối: không nối được server (snapshot cũ minh họa các bước bật server local) | `settings-C2-*.png` |
 | C3 | Dịch bằng AI · nâng cao: chưa cấu hình (URL, key ẩn, model) | `settings-C3-*.png` |
 | C4 | Dịch bằng AI: kiểm tra lỗi "401" ngay dưới ô key | `settings-C4-*.png` |
 | C5 | Bộ nhớ đệm: 2,1 GB / 5 GB, giới hạn, xoá | `settings-C5-*.png` |
-| C6 | Cài đặt và gỡ: tab Mac / Windows·WSL·Linux / Docker, lệnh gỡ | `settings-C6-*.png` |
+| C6 | Cài đặt và gỡ server local (tùy chọn, dùng khi dev): tab Mac / Windows·WSL·Linux / Docker, lệnh gỡ | `settings-C6-*.png` |
 
-Cổng `8765`, tên giọng "Ngọc Anh · Nữ · miền Bắc", "VieNeu-TTS", phiên bản server và mọi lệnh cài/gỡ là **dữ liệu mẫu** (có nhãn "mẫu"/"Lệnh mẫu" trên UI).
+Mặc định sau implementation là kết nối hosted server khi sẵn sàng; server local là tùy chọn và dùng khi dev. Trong snapshot HTML/PNG cũ, cổng `8765`, địa chỉ `127.0.0.1`, tên giọng "Ngọc Anh · Nữ · miền Bắc", "VieNeu-TTS", phiên bản server và mọi lệnh cài/gỡ là **dữ liệu mẫu** (có nhãn "mẫu"/"Lệnh mẫu" trên UI).
 
 ## Design token
 
@@ -92,29 +94,29 @@ Chi tiết và luật dùng ở `DESIGN.md`. Tóm tắt:
 - **Bo góc:** 6 ô nhập/menu · 8 nút chính/thanh chọn · 12 thẻ/nhóm/thẻ trạng thái · 999 công tắc/chấm.
 - **Bóng:** chỉ lớp nổi, `0 4px 16px` (sáng .16, tối .5).
 
-## Nối control với cài đặt trong bản ý tưởng
+## Nối control với cài đặt theo quyết định sản phẩm
 
-"Ý tưởng" là `idea-v2.md` và `decisions.md`. Cột "Khoá tham chiếu" lấy tên trường tương ứng trong báo cáo reverse `youtube-dubbing-storage-and-settings.md` để làm mốc; DubFlow chưa có schema riêng.
+Bảng này đối chiếu control UI với [Product Decisions](../decisions.md) và [Plan](../plan.md). Cột "Khoá tham chiếu" lấy tên trường tương ứng trong báo cáo reverse `youtube-dubbing-storage-and-settings.md` để làm mốc.
 
-| Control | Màn hình | Cài đặt trong bản ý tưởng | Khoá tham chiếu (bản mẫu) | Mặc định |
+| Control | Màn hình | Cài đặt theo quyết định | Khoá tham chiếu (bản mẫu) | Mặc định |
 |---|---|---|---|---|
 | "Lồng tiếng + phụ đề" / "Chỉ phụ đề" | Popup | Hai chế độ | (không có khoá riêng) | Lồng tiếng + phụ đề |
 | Giọng đọc + Nghe thử | Popup | Giọng mẫu VieNeu | `voice` | giọng mẫu đầu |
-| Nguồn dịch | Popup | Google (mặc định) / AI kiểu OpenAI | `translateEngine` | Google Translate |
+| Nguồn phụ đề / dịch | Popup | Chọn phụ đề Việt có sẵn hoặc dịch từ gốc bằng Google (mặc định) / AI kiểu OpenAI | `translateEngine` | Google Translate |
 | Âm gốc | Popup | Hai thanh trượt âm lượng | `originalVolume` | 0% |
 | Âm dịch | Popup | Hai thanh trượt âm lượng | `translationVolume` | 100% |
-| Âm nền (công tắc) | Popup, Cài đặt C1 | Âm nền / quyết định 7 | (mới) | Bật |
+| Âm nền (công tắc) + nút "Chuẩn bị trước" | Popup, Cài đặt C1 (nút chuẩn bị trước chưa có trong snapshot cũ) | Bật/tắt âm nền; thêm nút "Chuẩn bị trước" nếu tách nền chậm hơn realtime | (mới) | Bật |
 | Phụ đề: Song ngữ / Chỉ bản dịch | Popup, Kiểu phụ đề | Phụ đề song ngữ hoặc chỉ bản dịch | `bilingualSubtitleEnabled` | Song ngữ |
 | Vị trí + Cách mép | Kiểu phụ đề | Chỉnh vị trí | `subtitleStyle.position`, `positionOffsets` | Dưới, 10% |
 | Phông chữ, Cỡ chữ %, Màu chữ, Độ dày, Kiểu viền (bản dịch) | Kiểu phụ đề | Chỉnh cỡ chữ, màu; quyết định 9 | `subtitleStyle.fontPreset`, `textColor`, `fontWeight`, `edgeStyle` | Mặc định, 100%, #FFFFFF, 400, Không |
 | Kiểu dòng gốc + "Giống bản dịch" | Kiểu phụ đề (Song ngữ) | Quyết định 9 | `bilingualSubtitleStyle.original.*`, `followTranslatedStyle` | #D1D5DB, 100%, 400, Bóng đổ |
 | Thứ tự dòng | Kiểu phụ đề (Song ngữ) | Quyết định 9 | `bilingualSubtitleStyle.order` | Bản dịch ở trên |
 | Màu nền, Độ mờ nền | Kiểu phụ đề | Nền chung, quyết định 9 | `subtitleStyle.backgroundColor`, `backgroundOpacity` | #000000, 75% |
-| Địa chỉ, Cổng server | Cài đặt C1/C2 | Server local ở máy mỗi người | (mới) | 127.0.0.1 : 8765 (mẫu) |
+| Kết nối server (URL, token / tùy chọn local) | Cài đặt C1/C2 | Mặc định hosted server khi có sau implementation; local tùy chọn, dev dùng local | (mới) | Hosted server khi có (dev dùng `127.0.0.1:8765` mẫu) |
 | Địa chỉ API, Khoá API, Model | Cài đặt C3/C4 | AI qua API kiểu OpenAI: URL, key, model | (mới) | trống |
-| Giới hạn bộ nhớ đệm (GB) + Xoá | Cài đặt C5 | Cache có giới hạn, đầy thì tự xoá cũ | (mới) | 5 GB |
-| Lệnh cài / gỡ | Cài đặt C6 | Một lệnh hoặc Docker; gỡ chỉ xoá model/cache của dự án | (mới) | lệnh mẫu |
-| Nút trên player + Alt+D | Player | Bật/tắt lồng tiếng | (không lưu) | Tắt |
+| Giới hạn bộ nhớ đệm (GB) + Xoá | Cài đặt C5 | Cache mặc định 5 GB, giới hạn chỉnh được, đầy thì tự xoá cũ | (mới) | 5 GB |
+| Lệnh cài / gỡ | Cài đặt C6 | Server local tùy chọn (một lệnh hoặc Docker); gỡ chỉ xoá model/cache của dự án | (mới) | lệnh mẫu |
+| Nút trên player + phím tắt | Player | Bật/tắt lồng tiếng; lead chọn `Ctrl+Shift+Y` (`Command+Shift+Y` macOS) chờ kiểm spike, UI hiện phím thực tế (snapshot cũ ghi `Alt+D`) | (không lưu) | Tắt |
 | Chủ đề Sáng / Tối / Theo hệ thống | Cài đặt, Kiểu phụ đề | Quyết định 3 (dark mode) | (mới) | Theo hệ thống |
 
 Khác với bản mẫu: cỡ dòng gốc mặc định 100% (bản mẫu 80%), theo cách đọc quyết định 9. Đây là câu hỏi mở cho chủ dự án.
