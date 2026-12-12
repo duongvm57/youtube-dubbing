@@ -52,6 +52,25 @@ class SanitizeTest(unittest.TestCase):
 
 
 class InputAndCommandTest(unittest.TestCase):
+    def test_duplicate_video_id_rejected_even_with_different_selectors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "videos.tsv"
+            path.write_text(
+                "video_id\turl\texpected_audio_track\tformat_selector\tallow_download\n"
+                "abc123\t\ten\tbestaudio\tyes\n"
+                "abc123\t\tfr\tbest\tyes\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(SystemExit, "trùng video_id"):
+                run_spike.read_rows(path)
+
+    def test_language_aliases_and_unmapped_codes(self):
+        for code in ("dut", "nld"):
+            self.assertTrue(run_spike.track_matches("nl", code))
+        self.assertTrue(run_spike.track_matches("sv", "swe-SE"))
+        self.assertIsNone(run_spike.track_matches("fi", "fin"))
+        self.assertIsNone(run_spike.track_matches("fin-FI", "fi-FI"))
+
     def test_read_rows_defaults_selector_and_url(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "videos.tsv"
@@ -436,6 +455,20 @@ class OfflineIntegrationTest(unittest.TestCase):
 
 
 class SummaryTest(unittest.TestCase):
+    def test_duplicate_successes_cannot_share_a_manual_offset(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "offsets.tsv"
+            original = ("run_id\tenvironment\tscenario\tvideo_id\toffset_ms\tnote\n"
+                        "run1\thome\twith-deno\tabc\t42\t\n")
+            path.write_text(original, encoding="utf-8")
+            row = dict(run_id="run1", environment="home", scenario="with-deno", video_id="abc", status="ok")
+            rows = [row, row.copy()]
+            with self.assertRaisesRegex(SystemExit, "trùng khóa"):
+                run_spike.write_offsets_template(rows, path)
+            self.assertEqual(path.read_text(encoding="utf-8"), original)
+            with self.assertRaisesRegex(SystemExit, "trùng khóa"):
+                run_spike.apply_offsets(rows, str(path))
+
     def test_apply_offsets_matches_exact_successful_attempt(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "offsets.tsv"

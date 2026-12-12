@@ -65,7 +65,7 @@ Checklist tay tối thiểu cho video tự đăng 10 phút có hai audio track:
 
 ## Phân loại lỗi offline
 
-Test offline đạt 25/25 sau đợt sửa. Các hành vi được khóa bằng test:
+Test offline kiểm cả mã ngôn ngữ chưa xác định, `video_id` trùng và việc từ chối áp offset cho hai lượt thành công cùng khóa. Các hành vi khác được kiểm tra:
 
 - phân loại `bot_check`, `cookie_required`, `http_403`, `http_429`, `network_error` và `none`.
 - `bot_check` thắng khi thông báo đồng thời khuyên dùng cookie, để harness không đổi sang hướng cookie.

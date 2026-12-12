@@ -13,7 +13,7 @@ cp spikes/audio-source/videos.example.tsv spikes/audio-source/videos.local.tsv
 
 Sửa `videos.local.tsv` thành 20 video của run chính thức. Cột `allow_download=yes` chỉ dùng khi video là của bạn hoặc giấy phép video cho phép tải. Một dòng phải là video tự đăng 10 phút có hai audio track. Đặt `expected_audio_track` bằng mã ngôn ngữ như `en` hoặc `en-US`, và nếu cần đặt `format_selector`, ví dụ `bestaudio[language=en-US]/bestaudio/best`.
 
-Input không còn chứa `offset_ms`. Offset là phép đo tay theo từng lượt download thành công và được giữ trong `offsets.local.tsv` riêng.
+Mỗi `video_id` và mỗi scenario chỉ xuất hiện một lần trong danh sách tương ứng. Muốn thử selector khác cho cùng video, chạy một run riêng. `offsets.local.tsv` lưu số đo tay cho từng lượt thành công. Nếu nhiều lượt thành công trùng khóa, harness từ chối tạo template hoặc áp offset. Mã ngôn ngữ ba chữ chưa có trong bảng quy đổi cho kết quả `null`, không phải sai track.
 
 Nếu Deno không nằm trong `PATH`, truyền binary đã cài riêng:
 

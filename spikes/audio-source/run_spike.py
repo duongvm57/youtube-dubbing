@@ -38,6 +38,7 @@ WHITESPACE_RE = re.compile(r"\s+")
 ISO_639_2_TO_1 = {
     "chi": "zh",
     "deu": "de",
+    "dut": "nl",
     "eng": "en",
     "fra": "fr",
     "fre": "fr",
@@ -47,9 +48,11 @@ ISO_639_2_TO_1 = {
     "ita": "it",
     "jpn": "ja",
     "kor": "ko",
+    "nld": "nl",
     "por": "pt",
     "rus": "ru",
     "spa": "es",
+    "swe": "sv",
     "tha": "th",
     "vie": "vi",
     "zho": "zh",
@@ -176,11 +179,15 @@ def read_rows(path: Path) -> list[VideoRow]:
     if missing:
         raise SystemExit(f"File input thiếu cột: {', '.join(sorted(missing))}")
     rows = []
+    video_ids = set()
     for index, raw in enumerate(reader, start=2):
         video_id = (raw.get("video_id") or "").strip()
         url = (raw.get("url") or "").strip()
         if not video_id:
             raise SystemExit(f"Dòng {index}: thiếu video_id")
+        if video_id in video_ids:
+            raise SystemExit(f"Dòng {index}: trùng video_id {video_id}; dùng run riêng để đo lại")
+        video_ids.add(video_id)
         if not url:
             url = f"https://www.youtube.com/watch?v={video_id}"
         selector = (raw.get("format_selector") or "").strip() or "bestaudio/best"
@@ -281,6 +288,8 @@ def normalize_language_tag(value: Any) -> str | None:
         return None
     parts = tag.split("-", 1)
     parts[0] = ISO_639_2_TO_1.get(parts[0], parts[0])
+    if not re.fullmatch(r"[a-z]{2}", parts[0]):
+        return None
     return "-".join(parts)
 
 
@@ -616,9 +625,21 @@ def read_offsets(path: Path) -> dict[tuple[str, str, str, str], dict[str, Any]]:
         raise SystemExit(f"Không parse được offsets TSV: {exc}") from exc
 
 
+def validate_offset_keys(rows: list[dict[str, Any]]) -> None:
+    seen = set()
+    for row in rows:
+        if row.get("status") != "ok":
+            continue
+        key = result_key(row)
+        if not all(key) or key in seen:
+            raise SystemExit("JSONL thiếu hoặc trùng khóa lượt thành công; không thể gán offset")
+        seen.add(key)
+
+
 def apply_offsets(rows: list[dict[str, Any]], offsets_path: str | None) -> list[dict[str, Any]]:
     if not offsets_path:
         return rows
+    validate_offset_keys(rows)
     offsets = read_offsets(Path(offsets_path))
     merged = []
     for row in rows:
@@ -633,16 +654,13 @@ def apply_offsets(rows: list[dict[str, Any]], offsets_path: str | None) -> list[
 
 
 def write_offsets_template(rows: list[dict[str, Any]], output_path: Path) -> None:
+    validate_offset_keys(rows)
     existing = read_offsets(output_path) if output_path.exists() else {}
     merged = dict(existing)
-    seen: set[tuple[str, str, str, str]] = set()
     for row in rows:
         if row.get("status") != "ok":
             continue
         key = result_key(row)
-        if key in seen:
-            continue
-        seen.add(key)
         merged.setdefault(key, {"offset_ms": None, "note": ""})
     with output_path.open("w", encoding="utf-8", newline="") as fh:
         writer = csv.writer(fh, delimiter="\t", lineterminator="\n")
@@ -694,8 +712,10 @@ def command_run(args: argparse.Namespace) -> int:
     invalid = sorted(set(scenarios) - {"with-deno", "without-deno"})
     if invalid:
         raise SystemExit(f"scenario không hợp lệ: {', '.join(invalid)}")
+    if not scenarios or len(set(scenarios)) != len(scenarios):
+        raise SystemExit("Danh sách scenario trống hoặc trùng lặp")
     max_duration_s = None if args.full else args.max_duration_s
-    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     jsonl_path = output_dir / f"{run_id}-{args.environment}.jsonl"
@@ -704,7 +724,7 @@ def command_run(args: argparse.Namespace) -> int:
     written: list[dict[str, Any]] = []
     stop_all = False
 
-    with jsonl_path.open("w", encoding="utf-8") as fh:
+    with jsonl_path.open("x", encoding="utf-8") as fh:
         for scenario in scenarios:
             deno_executable = None
             missing_deno = False
