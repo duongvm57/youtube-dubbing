@@ -1,6 +1,14 @@
 # Spike model TTS và tách nền
 
-Thư mục này chứa harness đo lặp lại được cho spike `tts-models`. Harness chưa chứa adapter của model thật, không tải artifact và không chọn model. Kết quả sinh ra từ `matrix.synthetic.json` chỉ chứng minh rằng runner, protocol và phân tích hoạt động offline.
+Thư mục này chứa harness đo và adapter VieNeu v3 ONNX. Không tự tải trọng số hoặc chọn model. Kết quả từ `matrix.synthetic.json` chỉ kiểm tra runner, protocol và phân tích offline.
+
+## Adapter VieNeu v3
+
+Trong bản sao matrix cùng thư mục, đặt `adapterCommand` thành `["python", "vieneu_adapter.py"]` với Python đã cài `vieneu==3.8.7`, và `adapterConfig.modelDir` là đường dẫn tuyệt đối tới snapshot local của từng model. Đặt `ttsVoiceId` là ID preset đã xác nhận trên mọi model thử nghiệm. Không tự đổi giọng khi thiếu preset.
+
+- Turbo fp32 đọc `onnx_update/` theo SDK 3.8.7, **không phải** `onnx/` trong ví dụ metadata. Turbo int8 đọc `onnx_int8/`. Nano đọc trực tiếp thư mục gốc. Kiểm hash đúng graph và các file phụ trước khi chạy; adapter không xác minh checksum thay người đo.
+- Adapter bật `HF_HUB_OFFLINE`, kiểm sample rate và số luồng của engine. `first_audio` tính khi nhận chunk PCM float32 không rỗng đầu tiên, không phải thời điểm nghe được. Stream toàn số 0, rỗng hoặc có NaN/Inf báo lỗi. Không lưu audio.
+- Từ gốc repo chạy `uv run --no-project --with numpy python -m unittest discover -s spikes/tts-models`. Test dùng engine giả, chưa chứng minh SDK nạp được trọng số trên máy đích.
 
 ## Mục tiêu đo
 
