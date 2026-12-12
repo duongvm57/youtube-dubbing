@@ -14,12 +14,12 @@ git diff --stat local-dev...spike/tts-models
 
 | Nhánh | Đã kiểm | Việc còn lại |
 |---|---|---|
-| `spike/captions` | Probe Chromium, runner yt-dlp offline, import đồng thời và playhead cùng máy | Review lại importer và probe trước khi giao đo tay, nhất là khi cue dày hoặc player đổi video |
+| `spike/captions` | `36ad168`: đo cue liền nhau, nhập đồng thời 120 hàng tổng hợp rồi nhập lại không đổi CSV | Chờ review hai nguồn trước khi giao đo tay |
 | `spike/audio-source` | Oracle gặp bot-check ở metadata video đầu; test offline | Review lại nhận diện track và offset. Không tự thử lại khi bị chặn |
-| `spike/batch-translation` | HTTP mock và backoff | Review lại gate, chuẩn bị đo provider thật; chưa có baseline |
-| `spike/playback-sync` | `db759a7`: AudioWorklet thời gian thực xác nhận mất marker cuối khi chủ động trễ 100 ms và dừng ở biên | Review đường phát của Scheduler; chưa chốt chính sách khi câu tràn slot |
+| `spike/batch-translation` | `98bdab5`: review chưa đạt, thiếu p95 hoặc bỏ kiểm tra lỗi vẫn được công nhận | Sửa và kiểm lại bộ đánh giá trước khi đo provider thật |
+| `spike/playback-sync` | `db759a7`: review độc lập đạt phần offline. Không phát câu cũ hay tự phát lại sau pause. Giữ `pausedBy` và `epoch` | Không chốt dừng clip tại biên. AudioWorklet mất marker cuối khi cố ý trễ 100 ms. Đây không phải phép đo loa |
 | `spike/server-access` | Chromium loopback, job 62 giây qua restart 3/3 | Review; chưa xác nhận LNA, optional permission, phím thật hoặc bốn đích khác |
-| `spike/tts-models` | VieNeu v3 `2f3daae`, 0.3B/0.5B `e47a60f`, Demucs CPU `8a9adad`, MDX-Net `7bed4e6`. Chưa chạy trọng số thật | Xác minh MLX trên Mac, phụ thuộc và license tách nền, review trước khi đo model thật |
+| `spike/tts-models` | `1becf22`: đã nối năm cấu hình VieNeu và ba backend tách nền. Chưa chạy trọng số thật | Xác minh MLX trên Mac, phụ thuộc và license tách nền, review trước khi đo model thật |
 
 ## Đã xong
 
