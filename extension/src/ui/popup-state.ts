@@ -257,3 +257,67 @@ export function mergePopupDraftIntoSettings(settings: DubFlowSettings, draft: Po
     translationSource: draft.translationSource,
   };
 }
+
+export function buildPopupSettingsPatch(draft: PopupFormDraft): PopupFormDraft {
+  return {
+    playbackMode: draft.playbackMode,
+    voice: draft.voice,
+    originalVolume: draft.originalVolume,
+    dubVolume: draft.dubVolume,
+    bgAudioEnabled: draft.bgAudioEnabled,
+    subtitleMode: draft.subtitleMode,
+    translationSource: draft.translationSource,
+  };
+}
+
+export function resolveVoiceMenuOptions(
+  availableVoices: readonly VoiceOption[],
+  selectedVoiceId: string,
+): { options: VoiceOption[]; activeOption: VoiceOption } {
+  const baseList = availableVoices.length > 0 ? [...availableVoices] : [...SAMPLE_VOICES];
+  const trimmed = selectedVoiceId.trim();
+  if (trimmed.length === 0) {
+    return {
+      options: baseList,
+      activeOption: baseList[0]!,
+    };
+  }
+  const matched = baseList.find((item) => item.id === trimmed || item.label === trimmed);
+  if (matched) {
+    return {
+      options: baseList,
+      activeOption: matched,
+    };
+  }
+  const placeholder: VoiceOption = {
+    id: trimmed,
+    label: `${trimmed} (đã lưu)`,
+  };
+  return {
+    options: [placeholder, ...baseList],
+    activeOption: placeholder,
+  };
+}
+
+export function reconcilePopupDraftOnExternalUpdate(
+  savedDraft: PopupFormDraft,
+  currentDraft: PopupFormDraft,
+  nextSettings: DubFlowSettings,
+): { nextSavedDraft: PopupFormDraft; nextDraft: PopupFormDraft } {
+  const nextSavedDraft = extractPopupDraft(nextSettings);
+  const nextDraft: PopupFormDraft = {
+    playbackMode: currentDraft.playbackMode === savedDraft.playbackMode ? nextSavedDraft.playbackMode : currentDraft.playbackMode,
+    voice: currentDraft.voice === savedDraft.voice ? nextSavedDraft.voice : currentDraft.voice,
+    originalVolume:
+      currentDraft.originalVolume === savedDraft.originalVolume ? nextSavedDraft.originalVolume : currentDraft.originalVolume,
+    dubVolume: currentDraft.dubVolume === savedDraft.dubVolume ? nextSavedDraft.dubVolume : currentDraft.dubVolume,
+    bgAudioEnabled:
+      currentDraft.bgAudioEnabled === savedDraft.bgAudioEnabled ? nextSavedDraft.bgAudioEnabled : currentDraft.bgAudioEnabled,
+    subtitleMode: currentDraft.subtitleMode === savedDraft.subtitleMode ? nextSavedDraft.subtitleMode : currentDraft.subtitleMode,
+    translationSource:
+      currentDraft.translationSource === savedDraft.translationSource
+        ? nextSavedDraft.translationSource
+        : currentDraft.translationSource,
+  };
+  return { nextSavedDraft, nextDraft };
+}

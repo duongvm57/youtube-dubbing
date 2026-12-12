@@ -1,4 +1,11 @@
-import type { ServerEndpoint, ServerEndpointKind } from "../shared/server-endpoint.ts";
+import {
+  DEFAULT_SERVER_ENDPOINT,
+  LOCAL_SERVER_URL,
+  type ServerEndpoint,
+  type ServerEndpointKind,
+} from "../shared/server-endpoint.ts";
+
+export { DEFAULT_SERVER_ENDPOINT, LOCAL_SERVER_URL };
 
 export type ServerUrlClassification =
   | {

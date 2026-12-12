@@ -2,12 +2,14 @@ import { fetchServerHealth } from "../background/health.ts";
 import { type ServerEndpoint } from "../shared/server-endpoint.ts";
 import { formatEndpointHost, serverKindLabel, voiceStageLabel } from "./endpoint-classifier.ts";
 import {
+  buildPopupSettingsPatch,
   checkPopupServerHealth,
   createCheckingView,
   extractPopupDraft,
   fetchVoicesFromServer,
   isPopupDraftDirty,
-  mergePopupDraftIntoSettings,
+  reconcilePopupDraftOnExternalUpdate,
+  resolveVoiceMenuOptions,
   type PopupFormDraft,
   type PopupHealthView,
   type SignalStageState,
@@ -19,9 +21,10 @@ import {
   isAiConfigured,
   loadSettings,
   openExtensionPage,
+  patchSettings,
   resolveEffectiveEndpoint,
   SAMPLE_VOICES,
-  saveSettings,
+  subscribeSettings,
   watchSystemTheme,
   type DubFlowSettings,
   type PlaybackMode,
@@ -114,11 +117,13 @@ export function startPopup(doc: Document = document): { refresh: () => Promise<P
   let voices: VoiceOption[] = [...SAMPLE_VOICES];
   let activeEndpoint: ServerEndpoint = resolveEffectiveEndpoint(persistedSettings);
   let saveState: "saved" | "dirty" | "saving" = "saved";
+  let saveErrorMessage: string | null = null;
   let voiceMenuOpen = false;
   let previewingVoice = false;
   let advancedOpen = false;
   let voicePreviewTimer: ReturnType<typeof setTimeout> | null = null;
   let healthSequence = 0;
+  let settingsVersion = 0;
 
   const serverRow = doc.querySelector<HTMLElement>("[data-dubflow-server-row]");
   const serverInfo = doc.getElementById("server-info");
@@ -245,21 +250,17 @@ export function startPopup(doc: Document = document): { refresh: () => Promise<P
     if (!voiceMenu || !voiceTriggerText) {
       return;
     }
-    const matched = voices.find((item) => item.id === draft.voice || item.label === draft.voice);
-    const activeVoice = matched ?? voices[0] ?? SAMPLE_VOICES[0]!;
-    if (activeVoice.id !== draft.voice) {
-      draft.voice = activeVoice.id;
-    }
-    voiceTriggerText.textContent = activeVoice.label;
+    const { options, activeOption } = resolveVoiceMenuOptions(voices, draft.voice);
+    voiceTriggerText.textContent = activeOption.label;
 
     voiceMenu.textContent = "";
-    voices.forEach((voice, idx) => {
+    options.forEach((voice, idx) => {
       const option = doc.createElement("button");
       option.type = "button";
       option.className = "voice-option";
       option.setAttribute("role", "option");
       option.dataset.voiceId = voice.id;
-      option.setAttribute("aria-selected", voice.id === draft.voice ? "true" : "false");
+      option.setAttribute("aria-selected", voice.id === activeOption.id ? "true" : "false");
 
       const textSpan = doc.createElement("span");
       textSpan.textContent = voice.label;
@@ -369,11 +370,15 @@ export function startPopup(doc: Document = document): { refresh: () => Promise<P
       btnSaveLabel.textContent = saveState === "saving" ? "Đang lưu…" : "Lưu";
     }
     if (saveStatusEl) {
-      saveStatusEl.classList.toggle("is-dirty", saveState === "dirty");
-      if (saveState === "dirty") {
-        saveStatusEl.textContent = "Có thay đổi chưa lưu";
-      } else if (saveState === "saving") {
+      const hasError = Boolean(saveErrorMessage) && saveState !== "saving";
+      saveStatusEl.classList.toggle("is-error", hasError);
+      saveStatusEl.classList.toggle("is-dirty", !hasError && saveState === "dirty");
+      if (saveState === "saving") {
         saveStatusEl.textContent = "Đang lưu thay đổi…";
+      } else if (hasError && saveErrorMessage) {
+        saveStatusEl.textContent = saveErrorMessage;
+      } else if (saveState === "dirty") {
+        saveStatusEl.textContent = "Có thay đổi chưa lưu";
       } else {
         saveStatusEl.textContent = "Đã lưu";
       }
@@ -381,6 +386,7 @@ export function startPopup(doc: Document = document): { refresh: () => Promise<P
   }
 
   function syncDirtyState(): void {
+    saveErrorMessage = null;
     if (saveState === "saving") {
       return;
     }
@@ -536,15 +542,29 @@ export function startPopup(doc: Document = document): { refresh: () => Promise<P
       return;
     }
     saveState = "saving";
+    saveErrorMessage = null;
     renderSaveFooter();
-    const nextSettings = mergePopupDraftIntoSettings(persistedSettings, draft);
-    void saveSettings(nextSettings).then((saved) => {
-      persistedSettings = saved;
-      savedDraft = extractPopupDraft(saved);
-      draft = { ...savedDraft };
-      saveState = "saved";
-      renderAll();
-    });
+    const patch = buildPopupSettingsPatch(draft);
+    void (async () => {
+      try {
+        const saved = await patchSettings(patch);
+        settingsVersion += 1;
+        persistedSettings = saved;
+        savedDraft = extractPopupDraft(saved);
+        draft = { ...savedDraft };
+        saveErrorMessage = null;
+        saveState = "saved";
+      } catch (error: unknown) {
+        const detail = error instanceof Error && error.message.trim().length > 0 ? ` (${error.message.trim()})` : "";
+        saveErrorMessage = `Không lưu được cài đặt${detail}.`;
+        saveState = isPopupDraftDirty(savedDraft, draft) ? "dirty" : "saved";
+      } finally {
+        if (saveState === "saving") {
+          saveState = isPopupDraftDirty(savedDraft, draft) ? "dirty" : "saved";
+        }
+        renderAll();
+      }
+    })();
   });
 
   btnOpenSettings?.addEventListener("click", () => openExtensionPage("settings.html"));
@@ -555,16 +575,50 @@ export function startPopup(doc: Document = document): { refresh: () => Promise<P
   popupBody?.addEventListener("scroll", updateScrollShadows, { passive: true });
   win?.addEventListener("resize", updateScrollShadows);
 
+  subscribeSettings(
+    (next) => {
+      const prevEndpoint = activeEndpoint;
+      const prevToken = getPairingTokenForOrigin(persistedSettings, prevEndpoint.url);
+      const nextEndpoint = resolveEffectiveEndpoint(next);
+      const nextToken = getPairingTokenForOrigin(next, nextEndpoint.url);
+
+      settingsVersion += 1;
+      persistedSettings = next;
+      const reconciled = reconcilePopupDraftOnExternalUpdate(savedDraft, draft, next);
+      savedDraft = reconciled.nextSavedDraft;
+      draft = reconciled.nextDraft;
+      activeEndpoint = nextEndpoint;
+      applyDocumentTheme(doc, next.theme);
+      if (saveState !== "saving") {
+        saveState = isPopupDraftDirty(savedDraft, draft) ? "dirty" : "saved";
+      }
+      renderAll();
+
+      if (prevEndpoint.url !== nextEndpoint.url || prevToken !== nextToken) {
+        void refresh();
+      }
+    },
+    { win },
+  );
+
   applyDocumentTheme(doc, persistedSettings.theme);
   watchSystemTheme(doc, () => persistedSettings.theme);
   renderAll();
 
+  const initialLoadVersion = settingsVersion;
   void loadSettings().then((loaded) => {
+    if (settingsVersion !== initialLoadVersion) {
+      return;
+    }
     persistedSettings = loaded;
-    savedDraft = extractPopupDraft(loaded);
-    draft = { ...savedDraft };
+    const reconciled = reconcilePopupDraftOnExternalUpdate(savedDraft, draft, loaded);
+    savedDraft = reconciled.nextSavedDraft;
+    draft = reconciled.nextDraft;
     activeEndpoint = resolveEffectiveEndpoint(loaded);
     applyDocumentTheme(doc, loaded.theme);
+    if (saveState !== "saving") {
+      saveState = isPopupDraftDirty(savedDraft, draft) ? "dirty" : "saved";
+    }
     renderAll();
     void refresh();
   });

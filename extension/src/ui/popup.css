@@ -1135,6 +1135,11 @@ body {
   font-weight: 500;
 }
 
+.save-status.is-error {
+  color: var(--error);
+  font-weight: 500;
+}
+
 .save-btn {
   appearance: none;
   width: 120px;

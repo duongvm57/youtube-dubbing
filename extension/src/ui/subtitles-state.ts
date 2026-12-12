@@ -81,6 +81,87 @@ export function createDefaultSubtitleDraft(mode: SubtitleDisplayMode = "bilingua
   };
 }
 
+export function resetSubtitleDraftStyle(draft: SubtitleEditorDraft): SubtitleEditorDraft {
+  return {
+    subtitleMode: draft.subtitleMode,
+    style: createDefaultSubtitleStyle(),
+  };
+}
+
+export function buildSubtitleSettingsPatch(draft: SubtitleEditorDraft): {
+  subtitleMode: SubtitleDisplayMode;
+  subtitleStyle: SubtitleStyleConfig;
+} {
+  const cloned = cloneSubtitleDraft(draft);
+  return {
+    subtitleMode: cloned.subtitleMode,
+    subtitleStyle: cloned.style,
+  };
+}
+
+function reconcileTextStyle(
+  saved: SubtitleTextStyle,
+  current: SubtitleTextStyle,
+  next: SubtitleTextStyle,
+): SubtitleTextStyle {
+  return {
+    font: current.font === saved.font ? next.font : current.font,
+    size: current.size === saved.size ? next.size : current.size,
+    color: current.color === saved.color ? next.color : current.color,
+    weight: current.weight === saved.weight ? next.weight : current.weight,
+    edge: current.edge === saved.edge ? next.edge : current.edge,
+  };
+}
+
+export function reconcileSubtitleDraftOnExternalUpdate(
+  savedDraft: SubtitleEditorDraft,
+  currentDraft: SubtitleEditorDraft,
+  nextSettings: DubFlowSettings,
+): { nextSavedDraft: SubtitleEditorDraft; nextDraft: SubtitleEditorDraft } {
+  const nextSavedDraft = extractSubtitleDraft(nextSettings);
+  const nextDraft: SubtitleEditorDraft = {
+    subtitleMode:
+      currentDraft.subtitleMode === savedDraft.subtitleMode ? nextSavedDraft.subtitleMode : currentDraft.subtitleMode,
+    style: {
+      position:
+        currentDraft.style.position === savedDraft.style.position
+          ? nextSavedDraft.style.position
+          : currentDraft.style.position,
+      edgePct:
+        currentDraft.style.edgePct === savedDraft.style.edgePct
+          ? nextSavedDraft.style.edgePct
+          : currentDraft.style.edgePct,
+      translated: reconcileTextStyle(
+        savedDraft.style.translated,
+        currentDraft.style.translated,
+        nextSavedDraft.style.translated,
+      ),
+      originalSameAsTranslated:
+        currentDraft.style.originalSameAsTranslated === savedDraft.style.originalSameAsTranslated
+          ? nextSavedDraft.style.originalSameAsTranslated
+          : currentDraft.style.originalSameAsTranslated,
+      original: reconcileTextStyle(
+        savedDraft.style.original,
+        currentDraft.style.original,
+        nextSavedDraft.style.original,
+      ),
+      lineOrder:
+        currentDraft.style.lineOrder === savedDraft.style.lineOrder
+          ? nextSavedDraft.style.lineOrder
+          : currentDraft.style.lineOrder,
+      bgColor:
+        currentDraft.style.bgColor === savedDraft.style.bgColor
+          ? nextSavedDraft.style.bgColor
+          : currentDraft.style.bgColor,
+      bgOpacity:
+        currentDraft.style.bgOpacity === savedDraft.style.bgOpacity
+          ? nextSavedDraft.style.bgOpacity
+          : currentDraft.style.bgOpacity,
+    },
+  };
+  return { nextSavedDraft, nextDraft };
+}
+
 function isTextStyleEqual(a: SubtitleTextStyle, b: SubtitleTextStyle): boolean {
   return a.font === b.font && a.size === b.size && a.color === b.color && a.weight === b.weight && a.edge === b.edge;
 }

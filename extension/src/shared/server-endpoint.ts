@@ -1,13 +1,13 @@
 declare const __DUBFLOW_BUILD_SERVER_URL__: string | undefined;
 
-const FALLBACK_LOCAL_SERVER_URL = "http://127.0.0.1:8765";
+export const LOCAL_SERVER_URL = "http://127.0.0.1:8765";
 
 const BUILD_SERVER_URL =
   typeof __DUBFLOW_BUILD_SERVER_URL__ === "string" && __DUBFLOW_BUILD_SERVER_URL__.length > 0
     ? __DUBFLOW_BUILD_SERVER_URL__
     : undefined;
 
-export const DEFAULT_SERVER_URL = BUILD_SERVER_URL ?? FALLBACK_LOCAL_SERVER_URL;
+export const DEFAULT_SERVER_URL = BUILD_SERVER_URL ?? LOCAL_SERVER_URL;
 
 export type ServerEndpointKind = "local" | "private" | "public";
 

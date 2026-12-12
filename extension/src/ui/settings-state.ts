@@ -1,7 +1,7 @@
 import type { ServerHealth } from "../background/health.ts";
-import type { ServerEndpoint } from "../shared/server-endpoint.ts";
+import { DEFAULT_SERVER_ENDPOINT, LOCAL_SERVER_URL, type ServerEndpoint } from "../shared/server-endpoint.ts";
 import { classifyServerUrl, formatEndpointHost, validateBearerToken } from "./endpoint-classifier.ts";
-import type { AiTranslationConfig, DubFlowSettings } from "./settings-store.ts";
+import type { AiTranslationConfig, DubFlowSettings, ServerPairing } from "./settings-store.ts";
 
 export type SettingsNavSection = "server" | "ai" | "cache" | "install";
 export type InstallPlatform = "mac" | "linux" | "docker";
@@ -30,6 +30,34 @@ export interface CacheStats {
   bgBytes: number;
   subBytes: number;
   fromServer: boolean;
+}
+
+export interface CacheClearResult {
+  ok: boolean;
+  status: "cleared" | "empty" | "no_token" | "unsupported" | "unauthorized" | "forbidden" | "error";
+  httpStatus: number | null;
+  deletedCount: number;
+  feedback: string;
+}
+
+export interface CacheLimitSyncResult {
+  ok: boolean;
+  syncedToServer: boolean;
+  status: "synced" | "local_only_no_token" | "local_only_unsupported" | "unauthorized" | "forbidden" | "error";
+  httpStatus: number | null;
+  cacheLimitBytes: number;
+  feedback: string;
+}
+
+export interface ServerPresetSelection {
+  url: string;
+  useBuildDefault: boolean;
+}
+
+export interface ServerCheckHandlers {
+  onStart: () => void;
+  onProbe: (result: ServerProbeResult) => void;
+  onCacheStats: (stats: CacheStats) => void;
 }
 
 export interface InstallCommandInfo {
@@ -264,12 +292,36 @@ export async function probeServerConnection(
   };
 }
 
+export function selectServerPreset(
+  preset: "default" | "local",
+  defaultServerUrl: string = DEFAULT_SERVER_ENDPOINT.url,
+): ServerPresetSelection {
+  if (preset === "default") {
+    return {
+      url: defaultServerUrl,
+      useBuildDefault: true,
+    };
+  }
+  return {
+    url: LOCAL_SERVER_URL,
+    useBuildDefault: false,
+  };
+}
+
 export function buildServerSaveUpdate(
   currentSettings: DubFlowSettings,
   rawUrl: string,
   useBuildDefault: boolean,
   rawToken: string,
-): { ok: true; nextSettings: DubFlowSettings; endpoint: ServerEndpoint; httpWarning: string | null } | { ok: false; urlError: string | null; tokenError: string | null } {
+):
+  | {
+      ok: true;
+      nextSettings: DubFlowSettings;
+      patch: { serverUrl: string | null; pairing: ServerPairing | null };
+      endpoint: ServerEndpoint;
+      httpWarning: string | null;
+    }
+  | { ok: false; urlError: string | null; tokenError: string | null } {
   const tokenCheck = validateBearerToken(rawToken);
   if (!tokenCheck.ok) {
     return { ok: false, urlError: null, tokenError: tokenCheck.error };
@@ -282,15 +334,19 @@ export function buildServerSaveUpdate(
 
   const endpoint = classified.endpoint;
   const nextPairing = tokenCheck.token.length > 0 ? { origin: endpoint.url, token: tokenCheck.token } : null;
+  const patch = {
+    serverUrl: useBuildDefault ? null : endpoint.url,
+    pairing: nextPairing,
+  };
 
   return {
     ok: true,
     endpoint,
     httpWarning: classified.httpWarning,
+    patch,
     nextSettings: {
       ...currentSettings,
-      serverUrl: useBuildDefault ? null : endpoint.url,
-      pairing: nextPairing,
+      ...patch,
     },
   };
 }
@@ -400,6 +456,41 @@ export async function probeAiEndpoint(
   }
 }
 
+function extractCacheKeys(payload: unknown): string[] | null {
+  const fromList = (list: unknown[]): string[] => {
+    const keys: string[] = [];
+    for (const entry of list) {
+      if (typeof entry === "string" && entry.trim().length > 0) {
+        keys.push(entry.trim());
+      } else if (typeof entry === "object" && entry !== null) {
+        const record = entry as Record<string, unknown>;
+        if (typeof record.key === "string" && record.key.trim().length > 0) {
+          keys.push(record.key.trim());
+        }
+      }
+    }
+    return keys;
+  };
+
+  if (Array.isArray(payload)) {
+    return fromList(payload);
+  }
+  if (typeof payload !== "object" || payload === null) {
+    return null;
+  }
+  const record = payload as Record<string, unknown>;
+  if (Array.isArray(record.items)) {
+    return fromList(record.items);
+  }
+  if (Array.isArray(record.entries)) {
+    return fromList(record.entries);
+  }
+  if (Array.isArray(record.keys)) {
+    return fromList(record.keys);
+  }
+  return null;
+}
+
 export async function fetchServerCacheStats(
   endpoint: ServerEndpoint,
   token: string | null,
@@ -425,11 +516,30 @@ export async function fetchServerCacheStats(
     if (!response.ok) {
       return empty;
     }
-    const data = (await response.json()) as Record<string, unknown>;
-    const totalBytes = typeof data.totalBytes === "number" ? data.totalBytes : 0;
+    const payload = (await response.json()) as unknown;
+    if (typeof payload !== "object" || payload === null) {
+      return empty;
+    }
+    const data = payload as Record<string, unknown>;
+    let totalBytes = typeof data.totalBytes === "number" ? data.totalBytes : 0;
     const voiceBytes = typeof data.voiceBytes === "number" ? data.voiceBytes : 0;
     const bgBytes = typeof data.bgBytes === "number" ? data.bgBytes : 0;
     const subBytes = typeof data.subBytes === "number" ? data.subBytes : 0;
+    if (typeof data.totalBytes !== "number" && Array.isArray(data.items)) {
+      totalBytes = data.items.reduce<number>((sum, item) => {
+        if (typeof item === "object" && item !== null) {
+          const rec = item as Record<string, unknown>;
+          const bytes =
+            typeof rec.sizeBytes === "number"
+              ? rec.sizeBytes
+              : typeof rec.bytes === "number"
+                ? rec.bytes
+                : 0;
+          return sum + Math.max(0, bytes);
+        }
+        return sum;
+      }, 0);
+    }
     return {
       totalBytes: Math.max(0, totalBytes),
       voiceBytes: Math.max(0, voiceBytes),
@@ -440,4 +550,312 @@ export async function fetchServerCacheStats(
   } catch {
     return empty;
   }
+}
+
+export async function clearServerCache(
+  endpoint: ServerEndpoint,
+  token: string | null,
+  fetchFn: typeof fetch = globalThis.fetch,
+): Promise<CacheClearResult> {
+  const trimmedToken = token?.trim() ?? "";
+  if (trimmedToken.length === 0) {
+    return {
+      ok: false,
+      status: "no_token",
+      httpStatus: null,
+      deletedCount: 0,
+      feedback: "Cần nhập Bearer token (quyền owner) trong mục Kết nối server trước khi xoá bộ nhớ đệm trên server.",
+    };
+  }
+
+  let listResponse: Response;
+  try {
+    listResponse = await fetchFn(new URL("/v1/cache", endpoint.url), {
+      method: "GET",
+      headers: {
+        accept: "application/json",
+        authorization: `Bearer ${trimmedToken}`,
+      },
+    });
+  } catch {
+    return {
+      ok: false,
+      status: "error",
+      httpStatus: null,
+      deletedCount: 0,
+      feedback: `Không kết nối được tới ${endpoint.url} để lấy danh sách bộ nhớ đệm.`,
+    };
+  }
+
+  if (listResponse.status === 404) {
+    return {
+      ok: false,
+      status: "unsupported",
+      httpStatus: 404,
+      deletedCount: 0,
+      feedback: "Server hiện tại chưa hỗ trợ API bộ nhớ đệm (/v1/cache, HTTP 404).",
+    };
+  }
+  if (listResponse.status === 401) {
+    return {
+      ok: false,
+      status: "unauthorized",
+      httpStatus: 401,
+      deletedCount: 0,
+      feedback: "Bearer token không hợp lệ hoặc bị từ chối khi đọc /v1/cache (HTTP 401).",
+    };
+  }
+  if (listResponse.status === 403) {
+    return {
+      ok: false,
+      status: "forbidden",
+      httpStatus: 403,
+      deletedCount: 0,
+      feedback: "Token hiện tại không có quyền owner để quản lý bộ nhớ đệm trên server (HTTP 403).",
+    };
+  }
+  if (!listResponse.ok) {
+    return {
+      ok: false,
+      status: "error",
+      httpStatus: listResponse.status,
+      deletedCount: 0,
+      feedback: `Không đọc được danh sách bộ nhớ đệm trên server (HTTP ${listResponse.status}).`,
+    };
+  }
+
+  let payload: unknown;
+  try {
+    payload = await listResponse.json();
+  } catch {
+    return {
+      ok: false,
+      status: "error",
+      httpStatus: listResponse.status,
+      deletedCount: 0,
+      feedback: "Phản hồi từ /v1/cache không phải JSON hợp lệ.",
+    };
+  }
+
+  const keys = extractCacheKeys(payload);
+  if (keys === null) {
+    return {
+      ok: false,
+      status: "error",
+      httpStatus: listResponse.status,
+      deletedCount: 0,
+      feedback: "Phản hồi từ /v1/cache không chứa danh sách mục hợp lệ.",
+    };
+  }
+
+  if (keys.length === 0) {
+    return {
+      ok: true,
+      status: "empty",
+      httpStatus: listResponse.status,
+      deletedCount: 0,
+      feedback: "Bộ nhớ đệm trên server hiện đang trống, không có mục nào để xoá.",
+    };
+  }
+
+  let deletedCount = 0;
+  for (const key of keys) {
+    let deleteResponse: Response;
+    try {
+      deleteResponse = await fetchFn(new URL(`/v1/cache/${encodeURIComponent(key)}`, endpoint.url), {
+        method: "DELETE",
+        headers: {
+          accept: "application/json",
+          authorization: `Bearer ${trimmedToken}`,
+        },
+      });
+    } catch {
+      return {
+        ok: false,
+        status: "error",
+        httpStatus: null,
+        deletedCount,
+        feedback: `Mất kết nối tới ${endpoint.url} khi đang xoá mục bộ nhớ đệm (đã xoá ${deletedCount}/${keys.length}).`,
+      };
+    }
+
+    if (deleteResponse.status === 404) {
+      return {
+        ok: false,
+        status: "unsupported",
+        httpStatus: 404,
+        deletedCount,
+        feedback: `Server chưa hỗ trợ hoặc không tìm thấy mục bộ nhớ đệm (/v1/cache/${key}, HTTP 404).`,
+      };
+    }
+    if (deleteResponse.status === 401) {
+      return {
+        ok: false,
+        status: "unauthorized",
+        httpStatus: 401,
+        deletedCount,
+        feedback: "Bearer token bị từ chối khi xoá bộ nhớ đệm (HTTP 401).",
+      };
+    }
+    if (deleteResponse.status === 403) {
+      return {
+        ok: false,
+        status: "forbidden",
+        httpStatus: 403,
+        deletedCount,
+        feedback: "Token hiện tại không có quyền owner để xoá bộ nhớ đệm (HTTP 403).",
+      };
+    }
+    if (!deleteResponse.ok) {
+      return {
+        ok: false,
+        status: "error",
+        httpStatus: deleteResponse.status,
+        deletedCount,
+        feedback: `Xoá mục bộ nhớ đệm thất bại (HTTP ${deleteResponse.status}).`,
+      };
+    }
+
+    deletedCount += 1;
+  }
+
+  return {
+    ok: true,
+    status: "cleared",
+    httpStatus: 200,
+    deletedCount,
+    feedback: `Đã xoá ${deletedCount} mục bộ nhớ đệm trên server.`,
+  };
+}
+
+export async function syncServerCacheLimit(
+  endpoint: ServerEndpoint,
+  token: string | null,
+  limitGb: number,
+  fetchFn: typeof fetch = globalThis.fetch,
+): Promise<CacheLimitSyncResult> {
+  const clampedGb = Math.max(1, Math.min(100, Math.round(limitGb)));
+  const cacheLimitBytes = clampedGb * 1_000_000_000;
+  const trimmedToken = token?.trim() ?? "";
+
+  if (trimmedToken.length === 0) {
+    return {
+      ok: true,
+      syncedToServer: false,
+      status: "local_only_no_token",
+      httpStatus: null,
+      cacheLimitBytes,
+      feedback: `Đã lưu giới hạn ${clampedGb} GB cục bộ (chưa ghép cặp Bearer token nên chưa áp lên server).`,
+    };
+  }
+
+  let response: Response;
+  try {
+    response = await fetchFn(new URL("/v1/config", endpoint.url), {
+      method: "PUT",
+      headers: {
+        accept: "application/json",
+        "content-type": "application/json",
+        authorization: `Bearer ${trimmedToken}`,
+      },
+      body: JSON.stringify({ cacheLimitBytes }),
+    });
+  } catch {
+    return {
+      ok: false,
+      syncedToServer: false,
+      status: "error",
+      httpStatus: null,
+      cacheLimitBytes,
+      feedback: `Đã lưu giới hạn ${clampedGb} GB cục bộ, nhưng không kết nối được tới ${endpoint.url} để cập nhật /v1/config.`,
+    };
+  }
+
+  if (response.status === 404) {
+    return {
+      ok: true,
+      syncedToServer: false,
+      status: "local_only_unsupported",
+      httpStatus: 404,
+      cacheLimitBytes,
+      feedback: `Đã lưu giới hạn ${clampedGb} GB cục bộ; server hiện tại chưa hỗ trợ /v1/config (HTTP 404) nên chưa áp lên server.`,
+    };
+  }
+  if (response.status === 401) {
+    return {
+      ok: false,
+      syncedToServer: false,
+      status: "unauthorized",
+      httpStatus: 401,
+      cacheLimitBytes,
+      feedback: `Đã lưu giới hạn ${clampedGb} GB cục bộ, nhưng server từ chối Bearer token (HTTP 401).`,
+    };
+  }
+  if (response.status === 403) {
+    return {
+      ok: false,
+      syncedToServer: false,
+      status: "forbidden",
+      httpStatus: 403,
+      cacheLimitBytes,
+      feedback: `Đã lưu giới hạn ${clampedGb} GB cục bộ, nhưng token không có quyền owner để cập nhật /v1/config (HTTP 403).`,
+    };
+  }
+  if (!response.ok) {
+    return {
+      ok: false,
+      syncedToServer: false,
+      status: "error",
+      httpStatus: response.status,
+      cacheLimitBytes,
+      feedback: `Đã lưu giới hạn ${clampedGb} GB cục bộ, nhưng server trả HTTP ${response.status} khi cập nhật /v1/config.`,
+    };
+  }
+
+  return {
+    ok: true,
+    syncedToServer: true,
+    status: "synced",
+    httpStatus: response.status,
+    cacheLimitBytes,
+    feedback: `Đã lưu giới hạn bộ nhớ đệm ${clampedGb} GB và áp dụng lên server.`,
+  };
+}
+
+export function createServerCheckController(
+  probeFn: (endpoint: ServerEndpoint, token: string | null) => Promise<ServerProbeResult> = probeServerConnection,
+  cacheStatsFn: (endpoint: ServerEndpoint, token: string | null) => Promise<CacheStats> = fetchServerCacheStats,
+): {
+  check: (endpoint: ServerEndpoint, token: string | null, handlers: ServerCheckHandlers) => Promise<ServerProbeResult>;
+  getSequence: () => number;
+} {
+  let checkSeq = 0;
+
+  return {
+    async check(
+      endpoint: ServerEndpoint,
+      token: string | null,
+      handlers: ServerCheckHandlers,
+    ): Promise<ServerProbeResult> {
+      const seq = ++checkSeq;
+      handlers.onStart();
+
+      const result = await probeFn(endpoint, token);
+      if (seq !== checkSeq) {
+        return result;
+      }
+      handlers.onProbe(result);
+
+      if (result.status === "ready") {
+        const stats = await cacheStatsFn(endpoint, token);
+        if (seq === checkSeq) {
+          handlers.onCacheStats(stats);
+        }
+      }
+      return result;
+    },
+    getSequence(): number {
+      return checkSeq;
+    },
+  };
 }

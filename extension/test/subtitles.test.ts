@@ -9,6 +9,8 @@ import {
   hexToRgba,
   isSubtitleDraftDirty,
   mergeSubtitleDraftIntoSettings,
+  reconcileSubtitleDraftOnExternalUpdate,
+  resetSubtitleDraftStyle,
 } from "../src/ui/subtitles-state.ts";
 
 test("subtitle_preview_model_matches_design_defaults_for_bilingual_and_translated", () => {
@@ -65,4 +67,52 @@ test("subtitle_draft_tracks_dirty_and_merges_into_shared_settings", () => {
   const merged = mergeSubtitleDraftIntoSettings(settings, edited);
   assert.equal(merged.subtitleStyle.bgColor, "#1C2B4D");
   assert.equal(merged.subtitleStyle.bgOpacity, 60);
+});
+
+test("reset_subtitle_draft_style_preserves_current_subtitle_mode", () => {
+  const translatedDraft = createDefaultSubtitleDraft("translated");
+  translatedDraft.style.position = "top";
+  translatedDraft.style.edgePct = 22;
+  translatedDraft.style.translated.color = "#FFD27A";
+  translatedDraft.style.bgOpacity = 30;
+
+  const resetTranslated = resetSubtitleDraftStyle(translatedDraft);
+  assert.equal(resetTranslated.subtitleMode, "translated");
+  assert.equal(resetTranslated.style.position, "bottom");
+  assert.equal(resetTranslated.style.edgePct, 10);
+  assert.equal(resetTranslated.style.translated.color, "#FFFFFF");
+  assert.equal(resetTranslated.style.bgOpacity, 75);
+
+  const bilingualDraft = createDefaultSubtitleDraft("bilingual");
+  bilingualDraft.style.position = "middle";
+  const resetBilingual = resetSubtitleDraftStyle(bilingualDraft);
+  assert.equal(resetBilingual.subtitleMode, "bilingual");
+  assert.equal(resetBilingual.style.position, "bottom");
+});
+
+test("subtitles_external_settings_reconcile_updates_clean_fields_and_preserves_dirty_edits", () => {
+  const initial = createDefaultSettings();
+  const saved = extractSubtitleDraft(initial);
+  const edited = cloneSubtitleDraft(saved);
+  edited.style.translated.color = "#FFCC00";
+
+  const external = {
+    ...initial,
+    subtitleMode: "translated" as const,
+    subtitleStyle: {
+      ...initial.subtitleStyle,
+      position: "top" as const,
+      translated: {
+        ...initial.subtitleStyle.translated,
+        color: "#00FFAA",
+      },
+    },
+  };
+
+  const { nextSavedDraft, nextDraft } = reconcileSubtitleDraftOnExternalUpdate(saved, edited, external);
+  assert.equal(nextSavedDraft.subtitleMode, "translated");
+  assert.equal(nextDraft.subtitleMode, "translated");
+  assert.equal(nextDraft.style.position, "top");
+  assert.equal(nextDraft.style.translated.color, "#FFCC00");
+  assert.equal(isSubtitleDraftDirty(nextSavedDraft, nextDraft), true);
 });

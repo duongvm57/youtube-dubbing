@@ -63,9 +63,25 @@ export interface DubFlowSettings {
   subtitleStyle: SubtitleStyleConfig;
 }
 
+export type DubFlowSettingsPatch = Partial<DubFlowSettings>;
+
 export interface SettingsStorage {
   getItem(key: string): Promise<unknown>;
   setItem(key: string, value: unknown): Promise<void>;
+}
+
+export interface StorageEventLike {
+  key: string | null;
+  newValue: string | null;
+}
+
+export interface StorageWindowLike {
+  addEventListener(type: "storage", listener: (event: StorageEventLike) => void): void;
+  removeEventListener(type: "storage", listener: (event: StorageEventLike) => void): void;
+}
+
+export interface SubscribeSettingsOptions {
+  win?: Window | StorageWindowLike | null;
 }
 
 export const SETTINGS_STORAGE_KEY = "dubflow.settings.v1";
@@ -257,13 +273,32 @@ export function createBrowserSettingsStorage(): SettingsStorage {
       }
     },
     async setItem(key: string, value: unknown): Promise<void> {
-      try {
-        globalThis.localStorage?.setItem(key, JSON.stringify(value));
-      } catch {
-        return;
-      }
+      globalThis.localStorage?.setItem(key, JSON.stringify(value));
     },
   };
+}
+
+const storageWriteQueues = new WeakMap<SettingsStorage, Promise<void>>();
+let defaultStorageWriteQueue: Promise<void> = Promise.resolve();
+
+function enqueueStorageWrite<T>(storage: SettingsStorage | undefined, task: () => Promise<T>): Promise<T> {
+  if (storage) {
+    const prev = storageWriteQueues.get(storage) ?? Promise.resolve();
+    const result = prev.then(task, task);
+    const tail = result.then(
+      () => undefined,
+      () => undefined,
+    );
+    storageWriteQueues.set(storage, tail);
+    return result;
+  }
+  const prev = defaultStorageWriteQueue;
+  const result = prev.then(task, task);
+  defaultStorageWriteQueue = result.then(
+    () => undefined,
+    () => undefined,
+  );
+  return result;
 }
 
 export async function loadSettings(storage: SettingsStorage = createBrowserSettingsStorage()): Promise<DubFlowSettings> {
@@ -277,11 +312,113 @@ export async function loadSettings(storage: SettingsStorage = createBrowserSetti
 
 export async function saveSettings(
   settings: DubFlowSettings,
-  storage: SettingsStorage = createBrowserSettingsStorage(),
+  storage?: SettingsStorage,
 ): Promise<DubFlowSettings> {
-  const normalized = normalizeSettings(settings);
-  await storage.setItem(SETTINGS_STORAGE_KEY, normalized);
-  return normalized;
+  return enqueueStorageWrite(storage, async () => {
+    const resolvedStorage = storage ?? createBrowserSettingsStorage();
+    const normalized = normalizeSettings(settings);
+    await resolvedStorage.setItem(SETTINGS_STORAGE_KEY, normalized);
+    return normalized;
+  });
+}
+
+export async function updateSettings(
+  mutator: (current: DubFlowSettings) => DubFlowSettings,
+  storage?: SettingsStorage,
+): Promise<DubFlowSettings> {
+  return enqueueStorageWrite(storage, async () => {
+    const resolvedStorage = storage ?? createBrowserSettingsStorage();
+    const raw = await resolvedStorage.getItem(SETTINGS_STORAGE_KEY);
+    const current = normalizeSettings(raw);
+    const next = normalizeSettings(mutator(current));
+    await resolvedStorage.setItem(SETTINGS_STORAGE_KEY, next);
+    return next;
+  });
+}
+
+export async function patchSettings(
+  patch: DubFlowSettingsPatch,
+  storage?: SettingsStorage,
+): Promise<DubFlowSettings> {
+  return updateSettings((current) => {
+    const merged: Record<string, unknown> = { ...current };
+    for (const [key, value] of Object.entries(patch)) {
+      if (value !== undefined) {
+        merged[key] = value;
+      }
+    }
+    return normalizeSettings(merged);
+  }, storage);
+}
+
+export function subscribeSettings(
+  listener: (next: DubFlowSettings) => void,
+  options?: SubscribeSettingsOptions,
+): () => void {
+  const cleanups: Array<() => void> = [];
+
+  const chromeOnChanged =
+    typeof chrome !== "undefined" &&
+    chrome.storage &&
+    chrome.storage.onChanged &&
+    typeof chrome.storage.onChanged.addListener === "function"
+      ? chrome.storage.onChanged
+      : null;
+
+  if (chromeOnChanged) {
+    const handleChromeChange = (changes: Record<string, chrome.storage.StorageChange>, areaName: string): void => {
+      if (areaName !== "local") {
+        return;
+      }
+      const entry = changes[SETTINGS_STORAGE_KEY];
+      if (!entry) {
+        return;
+      }
+      listener(normalizeSettings(entry.newValue));
+    };
+    chromeOnChanged.addListener(handleChromeChange);
+    cleanups.push(() => {
+      if (typeof chromeOnChanged.removeListener === "function") {
+        chromeOnChanged.removeListener(handleChromeChange);
+      }
+    });
+  }
+
+  const targetWin =
+    options && "win" in options
+      ? (options.win ?? null)
+      : typeof window !== "undefined"
+        ? window
+        : null;
+
+  if (targetWin && typeof targetWin.addEventListener === "function") {
+    const handleWindowStorage = (event: StorageEventLike): void => {
+      if (event.key !== null && event.key !== SETTINGS_STORAGE_KEY) {
+        return;
+      }
+      if (event.newValue === null) {
+        listener(createDefaultSettings());
+        return;
+      }
+      try {
+        listener(normalizeSettings(JSON.parse(event.newValue) as unknown));
+      } catch {
+        listener(createDefaultSettings());
+      }
+    };
+    (targetWin as StorageWindowLike).addEventListener("storage", handleWindowStorage);
+    cleanups.push(() => {
+      if (typeof targetWin.removeEventListener === "function") {
+        (targetWin as StorageWindowLike).removeEventListener("storage", handleWindowStorage);
+      }
+    });
+  }
+
+  return () => {
+    for (const cleanup of cleanups) {
+      cleanup();
+    }
+  };
 }
 
 export function resolveEffectiveEndpoint(settings: DubFlowSettings): ServerEndpoint {

@@ -1,4 +1,4 @@
-import { DEFAULT_SERVER_ENDPOINT, type ServerEndpoint } from "../shared/server-endpoint.ts";
+import type { ServerEndpoint } from "../shared/server-endpoint.ts";
 import {
   classifyServerUrl,
   formatEndpointHost,
@@ -8,12 +8,15 @@ import {
 } from "./endpoint-classifier.ts";
 import {
   buildServerSaveUpdate,
+  clearServerCache,
+  createServerCheckController,
   fetchServerCacheStats,
   formatViGb,
   INSTALL_COMMANDS,
   parseSettingsSectionFromHash,
   probeAiEndpoint,
-  probeServerConnection,
+  selectServerPreset,
+  syncServerCacheLimit,
   validateAiConfig,
   type CacheStats,
   type InstallPlatform,
@@ -25,8 +28,9 @@ import {
   createDefaultSettings,
   getPairingTokenForOrigin,
   loadSettings,
+  patchSettings,
   resolveEffectiveEndpoint,
-  saveSettings,
+  subscribeSettings,
   watchSystemTheme,
   type DubFlowSettings,
   type ThemeChoice,
@@ -143,8 +147,15 @@ export function startSettingsPage(doc: Document = document): void {
   let serverTokenVisible = false;
   let aiKeyVisible = false;
   let serverChecking = false;
+  let serverSaving = false;
+  let aiSaving = false;
+  let aiCheckSeq = 0;
+  let cacheLimitSeq = 0;
+  let clearingCache = false;
+  let settingsVersion = 0;
   let lastProbe: ServerProbeResult | null = null;
   let cacheStats: CacheStats = { totalBytes: 0, voiceBytes: 0, bgBytes: 0, subBytes: 0, fromServer: false };
+  const serverCheckController = createServerCheckController();
 
   const contentScroll = doc.getElementById("content-scroll");
   const navButtons = Array.from(doc.querySelectorAll<HTMLButtonElement>(".nav-item[data-nav]"));
@@ -286,9 +297,10 @@ export function startSettingsPage(doc: Document = document): void {
       setHidden(serverTokenError, false);
     }
 
-    const canSubmit = classified.ok && tokenCheck.ok && !serverChecking;
-    if (btnServerCheck) btnServerCheck.disabled = !canSubmit;
-    if (btnServerSave) btnServerSave.disabled = !canSubmit;
+    const canCheck = classified.ok && tokenCheck.ok && !serverChecking;
+    const canSave = canCheck && !serverSaving;
+    if (btnServerCheck) btnServerCheck.disabled = !canCheck;
+    if (btnServerSave) btnServerSave.disabled = !canSave;
 
     return {
       endpoint: classified.ok ? classified.endpoint : null,
@@ -405,23 +417,27 @@ export function startSettingsPage(doc: Document = document): void {
     if (!live.endpoint || !live.tokenValid) {
       return;
     }
-    serverChecking = true;
-    renderServerStatus();
-    validateServerInputsLive();
 
     const tokenInput = (inputServerToken?.value ?? "").trim();
     const effectiveToken = tokenInput.length > 0 ? tokenInput : getPairingTokenForOrigin(settings, live.endpoint.url);
-    const result = await probeServerConnection(live.endpoint, effectiveToken);
 
-    serverChecking = false;
-    lastProbe = result;
-    renderServerStatus();
-    validateServerInputsLive();
-
-    if (result.status === "ready") {
-      cacheStats = await fetchServerCacheStats(live.endpoint, effectiveToken);
-      renderCacheSection();
-    }
+    await serverCheckController.check(live.endpoint, effectiveToken, {
+      onStart: () => {
+        serverChecking = true;
+        renderServerStatus();
+        validateServerInputsLive();
+      },
+      onProbe: (result) => {
+        serverChecking = false;
+        lastProbe = result;
+        renderServerStatus();
+        validateServerInputsLive();
+      },
+      onCacheStats: (stats) => {
+        cacheStats = stats;
+        renderCacheSection();
+      },
+    });
   }
 
   function renderServerTokenToggle(): void {
@@ -559,15 +575,37 @@ export function startSettingsPage(doc: Document = document): void {
     });
   });
 
+  function formatStorageError(error: unknown): string {
+    if (error instanceof Error && error.message.trim().length > 0) {
+      return `Không lưu được cài đặt (${error.message.trim()}).`;
+    }
+    return "Không lưu được cài đặt vào bộ nhớ trình duyệt.";
+  }
+
   themeButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
       const choice = btn.dataset.themeChoice as ThemeChoice | undefined;
       if (!choice) {
         return;
       }
+      const prevTheme = settings.theme;
       settings = { ...settings, theme: choice };
       renderThemeControls();
-      void saveSettings(settings);
+      void (async () => {
+        try {
+          const saved = await patchSettings({ theme: choice });
+          settingsVersion += 1;
+          settings = saved;
+          renderThemeControls();
+        } catch (error: unknown) {
+          settings = { ...settings, theme: prevTheme };
+          renderThemeControls();
+          if (serverFeedback) {
+            serverFeedback.textContent = formatStorageError(error);
+            serverFeedback.className = "feedback-inline is-error";
+          }
+        }
+      })();
     });
   });
 
@@ -581,17 +619,19 @@ export function startSettingsPage(doc: Document = document): void {
   });
 
   btnServerDefault?.addEventListener("click", () => {
-    useBuildDefault = true;
+    const preset = selectServerPreset("default");
+    useBuildDefault = preset.useBuildDefault;
     if (inputServerUrl) {
-      inputServerUrl.value = DEFAULT_SERVER_ENDPOINT.url;
+      inputServerUrl.value = preset.url;
     }
     validateServerInputsLive();
   });
 
   btnServerLocal?.addEventListener("click", () => {
-    useBuildDefault = false;
+    const preset = selectServerPreset("local");
+    useBuildDefault = preset.useBuildDefault;
     if (inputServerUrl) {
-      inputServerUrl.value = DEFAULT_SERVER_ENDPOINT.url;
+      inputServerUrl.value = preset.url;
     }
     validateServerInputsLive();
   });
@@ -606,6 +646,9 @@ export function startSettingsPage(doc: Document = document): void {
   });
 
   btnServerSave?.addEventListener("click", () => {
+    if (serverSaving) {
+      return;
+    }
     const result = buildServerSaveUpdate(
       settings,
       inputServerUrl?.value ?? "",
@@ -623,21 +666,55 @@ export function startSettingsPage(doc: Document = document): void {
       }
       return;
     }
-    void saveSettings(result.nextSettings).then((saved) => {
-      settings = saved;
-      lastOriginForToken = result.endpoint.url;
-      if (serverFeedback) {
-        serverFeedback.textContent = "Đã lưu cấu hình server.";
-        serverFeedback.className = "feedback-inline is-primary";
+    serverSaving = true;
+    validateServerInputsLive();
+    void (async () => {
+      let saveSucceeded = false;
+      try {
+        const saved = await patchSettings(result.patch);
+        settingsVersion += 1;
+        settings = saved;
+        lastOriginForToken = result.endpoint.url;
+        saveSucceeded = true;
+        if (serverFeedback) {
+          serverFeedback.textContent = "Đã lưu cấu hình server.";
+          serverFeedback.className = "feedback-inline is-primary";
+        }
+      } catch (error: unknown) {
+        if (serverFeedback) {
+          serverFeedback.textContent = formatStorageError(error);
+          serverFeedback.className = "feedback-inline is-error";
+        }
+      } finally {
+        serverSaving = false;
+        validateServerInputsLive();
       }
-      void runServerCheck();
-    });
+      if (saveSucceeded) {
+        void runServerCheck();
+      }
+    })();
   });
 
   switchBgAudio?.addEventListener("click", () => {
-    settings = { ...settings, bgAudioEnabled: !settings.bgAudioEnabled };
+    const prevBg = settings.bgAudioEnabled;
+    const nextBg = !prevBg;
+    settings = { ...settings, bgAudioEnabled: nextBg };
     renderServerStatus();
-    void saveSettings(settings);
+    void (async () => {
+      try {
+        const saved = await patchSettings({ bgAudioEnabled: nextBg });
+        settingsVersion += 1;
+        settings = saved;
+        renderServerStatus();
+      } catch (error: unknown) {
+        settings = { ...settings, bgAudioEnabled: prevBg };
+        renderServerStatus();
+        if (serverFeedback) {
+          serverFeedback.textContent = formatStorageError(error);
+          serverFeedback.className = "feedback-inline is-error";
+        }
+      }
+    })();
   });
 
   linkGotoInstall?.addEventListener("click", () => {
@@ -651,6 +728,9 @@ export function startSettingsPage(doc: Document = document): void {
   });
 
   btnAiSave?.addEventListener("click", () => {
+    if (aiSaving) {
+      return;
+    }
     const candidate = {
       apiUrl: inputAiUrl?.value ?? "",
       apiKey: inputAiKey?.value ?? "",
@@ -662,15 +742,29 @@ export function startSettingsPage(doc: Document = document): void {
       return;
     }
     showAiError(null);
-    settings = { ...settings, ai: validated.normalized };
-    void saveSettings(settings).then((saved) => {
-      settings = saved;
-      if (aiFeedback) {
-        aiFeedback.textContent = "Đã lưu cấu hình dịch bằng AI cục bộ.";
-        aiFeedback.className = "feedback-inline is-primary";
-        setHidden(aiFeedback, false);
+    aiSaving = true;
+    if (btnAiSave) btnAiSave.disabled = true;
+    void (async () => {
+      try {
+        const saved = await patchSettings({ ai: validated.normalized });
+        settingsVersion += 1;
+        settings = saved;
+        if (aiFeedback) {
+          aiFeedback.textContent = "Đã lưu cấu hình dịch bằng AI cục bộ.";
+          aiFeedback.className = "feedback-inline is-primary";
+          setHidden(aiFeedback, false);
+        }
+      } catch (error: unknown) {
+        if (aiFeedback) {
+          aiFeedback.textContent = formatStorageError(error);
+          aiFeedback.className = "feedback-inline is-error";
+          setHidden(aiFeedback, false);
+        }
+      } finally {
+        aiSaving = false;
+        if (btnAiSave) btnAiSave.disabled = false;
       }
-    });
+    })();
   });
 
   btnAiCheck?.addEventListener("click", () => {
@@ -679,43 +773,105 @@ export function startSettingsPage(doc: Document = document): void {
       apiKey: inputAiKey?.value ?? "",
       model: inputAiModel?.value ?? "",
     };
+    const seq = ++aiCheckSeq;
     if (btnAiCheck) btnAiCheck.disabled = true;
-    void probeAiEndpoint(candidate).then((result) => {
-      if (btnAiCheck) btnAiCheck.disabled = false;
-      showAiError(result.fieldError);
-      if (aiFeedback) {
-        if (result.feedback) {
-          aiFeedback.textContent = result.feedback;
-          aiFeedback.className = result.ok ? "feedback-inline is-primary" : "feedback-inline is-error";
+    void (async () => {
+      try {
+        const result = await probeAiEndpoint(candidate);
+        if (seq !== aiCheckSeq) {
+          return;
+        }
+        showAiError(result.fieldError);
+        if (aiFeedback) {
+          if (result.feedback) {
+            aiFeedback.textContent = result.feedback;
+            aiFeedback.className = result.ok ? "feedback-inline is-primary" : "feedback-inline is-error";
+            setHidden(aiFeedback, false);
+          } else {
+            setHidden(aiFeedback, true);
+          }
+        }
+      } catch (error: unknown) {
+        if (seq === aiCheckSeq && aiFeedback) {
+          const detail = error instanceof Error && error.message.trim().length > 0 ? error.message.trim() : "Lỗi không xác định";
+          aiFeedback.textContent = `Kiểm tra AI thất bại (${detail}).`;
+          aiFeedback.className = "feedback-inline is-error";
           setHidden(aiFeedback, false);
-        } else {
-          setHidden(aiFeedback, true);
+        }
+      } finally {
+        if (seq === aiCheckSeq && btnAiCheck) {
+          btnAiCheck.disabled = false;
         }
       }
-    });
+    })();
   });
 
-  function updateCacheLimit(nextGb: number): void {
+  function previewCacheLimit(nextGb: number): number {
     const clamped = Math.max(1, Math.min(100, Math.round(nextGb)));
     settings = { ...settings, cacheLimitGb: clamped };
     renderCacheSection();
-    void saveSettings(settings);
+    return clamped;
+  }
+
+  function persistCacheLimit(nextGb: number): void {
+    const clamped = previewCacheLimit(nextGb);
+    const seq = ++cacheLimitSeq;
+    void (async () => {
+      try {
+        const saved = await patchSettings({ cacheLimitGb: clamped });
+        settingsVersion += 1;
+        settings = saved;
+        if (seq !== cacheLimitSeq) {
+          return;
+        }
+        renderCacheSection();
+
+        const endpoint = resolveEffectiveEndpoint(saved);
+        const token = getPairingTokenForOrigin(saved, endpoint.url);
+        const syncResult = await syncServerCacheLimit(endpoint, token, clamped);
+        if (seq !== cacheLimitSeq) {
+          return;
+        }
+        if (cacheFeedback) {
+          cacheFeedback.textContent = syncResult.feedback;
+          cacheFeedback.className = !syncResult.ok
+            ? "feedback-inline is-error"
+            : syncResult.syncedToServer
+              ? "feedback-inline is-primary"
+              : "feedback-inline";
+          setHidden(cacheFeedback, false);
+        }
+      } catch (error: unknown) {
+        if (seq === cacheLimitSeq && cacheFeedback) {
+          cacheFeedback.textContent = formatStorageError(error);
+          cacheFeedback.className = "feedback-inline is-error";
+          setHidden(cacheFeedback, false);
+        }
+      }
+    })();
   }
 
   rangeCacheLimit?.addEventListener("input", () => {
-    updateCacheLimit(Number(rangeCacheLimit.value));
+    previewCacheLimit(Number(rangeCacheLimit.value));
+  });
+
+  rangeCacheLimit?.addEventListener("change", () => {
+    persistCacheLimit(Number(rangeCacheLimit.value));
   });
 
   inputCacheLimit?.addEventListener("change", () => {
     const parsed = Number(inputCacheLimit.value);
     if (Number.isFinite(parsed)) {
-      updateCacheLimit(parsed);
+      persistCacheLimit(parsed);
     } else {
       renderCacheSection();
     }
   });
 
   btnClearCache?.addEventListener("click", () => {
+    if (clearingCache) {
+      return;
+    }
     if (dialogClearCache && typeof dialogClearCache.showModal === "function") {
       dialogClearCache.showModal();
     }
@@ -727,25 +883,35 @@ export function startSettingsPage(doc: Document = document): void {
 
   btnConfirmClear?.addEventListener("click", () => {
     dialogClearCache?.close();
+    if (clearingCache) {
+      return;
+    }
     const endpoint = resolveEffectiveEndpoint(settings);
     const token = getPairingTokenForOrigin(settings, endpoint.url);
+    clearingCache = true;
+    if (btnClearCache) btnClearCache.disabled = true;
     void (async () => {
-      if (token) {
-        try {
-          await fetch(new URL("/v1/cache", endpoint.url), {
-            method: "DELETE",
-            headers: { authorization: `Bearer ${token}` },
-          });
-        } catch {
-          void 0;
+      try {
+        const clearResult = await clearServerCache(endpoint, token);
+        if (cacheFeedback) {
+          cacheFeedback.textContent = clearResult.feedback;
+          cacheFeedback.className = clearResult.ok ? "feedback-inline is-primary" : "feedback-inline is-error";
+          setHidden(cacheFeedback, false);
         }
-      }
-      cacheStats = { totalBytes: 0, voiceBytes: 0, bgBytes: 0, subBytes: 0, fromServer: cacheStats.fromServer };
-      renderCacheSection();
-      if (cacheFeedback) {
-        cacheFeedback.textContent = "Đã gửi yêu cầu xoá bộ nhớ đệm.";
-        cacheFeedback.className = "feedback-inline is-primary";
-        setHidden(cacheFeedback, false);
+        if (clearResult.ok) {
+          cacheStats = await fetchServerCacheStats(endpoint, token);
+          renderCacheSection();
+        }
+      } catch (error: unknown) {
+        if (cacheFeedback) {
+          const detail = error instanceof Error && error.message.trim().length > 0 ? error.message.trim() : "Lỗi không xác định";
+          cacheFeedback.textContent = `Không thể xoá bộ nhớ đệm (${detail}).`;
+          cacheFeedback.className = "feedback-inline is-error";
+          setHidden(cacheFeedback, false);
+        }
+      } finally {
+        clearingCache = false;
+        if (btnClearCache) btnClearCache.disabled = false;
       }
     })();
   });
@@ -786,11 +952,61 @@ export function startSettingsPage(doc: Document = document): void {
     renderNav();
   });
 
+  subscribeSettings(
+    (next) => {
+      const prev = settings;
+      const prevEndpoint = resolveEffectiveEndpoint(prev);
+      const prevToken = getPairingTokenForOrigin(prev, prevEndpoint.url) ?? "";
+      const nextEndpoint = resolveEffectiveEndpoint(next);
+      const nextToken = getPairingTokenForOrigin(next, nextEndpoint.url) ?? "";
+
+      const serverFormClean =
+        (inputServerUrl?.value ?? prevEndpoint.url) === prevEndpoint.url &&
+        (inputServerToken?.value ?? prevToken) === prevToken &&
+        useBuildDefault === (prev.serverUrl === null);
+      const aiFormClean =
+        (inputAiUrl?.value ?? prev.ai.apiUrl) === prev.ai.apiUrl &&
+        (inputAiKey?.value ?? prev.ai.apiKey) === prev.ai.apiKey &&
+        (inputAiModel?.value ?? prev.ai.model) === prev.ai.model;
+      const cacheInputClean = !inputCacheLimit || Number(inputCacheLimit.value) === prev.cacheLimitGb;
+
+      settingsVersion += 1;
+      settings = next;
+      renderThemeControls();
+
+      if (serverFormClean) {
+        useBuildDefault = next.serverUrl === null;
+        lastOriginForToken = nextEndpoint.url;
+        if (inputServerUrl) inputServerUrl.value = nextEndpoint.url;
+        if (inputServerToken) inputServerToken.value = nextToken;
+        validateServerInputsLive();
+      }
+      if (aiFormClean) {
+        if (inputAiUrl) inputAiUrl.value = next.ai.apiUrl;
+        if (inputAiKey) inputAiKey.value = next.ai.apiKey;
+        if (inputAiModel) inputAiModel.value = next.ai.model;
+      }
+      if (cacheInputClean) {
+        renderCacheSection();
+      }
+      renderServerStatus();
+
+      if (serverFormClean && (prevEndpoint.url !== nextEndpoint.url || prevToken !== nextToken)) {
+        void runServerCheck();
+      }
+    },
+    { win },
+  );
+
   watchSystemTheme(doc, () => settings.theme);
   renderNav();
   hydrateFormsFromSettings();
 
+  const initialLoadVersion = settingsVersion;
   void loadSettings().then((loaded) => {
+    if (settingsVersion !== initialLoadVersion) {
+      return;
+    }
     settings = loaded;
     hydrateFormsFromSettings();
     void runServerCheck();

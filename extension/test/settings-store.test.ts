@@ -7,10 +7,16 @@ import {
   isAiConfigured,
   loadSettings,
   normalizeSettings,
+  patchSettings,
   resolveEffectiveEndpoint,
   resolveTheme,
   saveSettings,
+  SETTINGS_STORAGE_KEY,
+  subscribeSettings,
+  type DubFlowSettings,
   type SettingsStorage,
+  type StorageEventLike,
+  type StorageWindowLike,
 } from "../src/ui/settings-store.ts";
 
 function createMemoryStorage(): SettingsStorage {
@@ -158,4 +164,154 @@ test("settings_store_persists_normalizes_and_scopes_pairing_token_to_origin", as
   assert.equal(clamped.theme, "system");
   assert.equal(resolveTheme("system", true), "dark");
   assert.equal(resolveTheme("system", false), "light");
+});
+
+test("patch_settings_interleaved_from_multiple_pages_preserves_other_fields_and_recovers_from_errors", async () => {
+  const storage = createMemoryStorage();
+  await saveSettings(createDefaultSettings(), storage);
+
+  const [afterPopup, afterSettings, afterSubtitles] = await Promise.all([
+    patchSettings({ playbackMode: "sub", originalVolume: 35, voice: "vieneu-01" }, storage),
+    patchSettings(
+      {
+        theme: "dark",
+        serverUrl: "http://10.0.0.20:8765",
+        pairing: { origin: "http://10.0.0.20:8765", token: "owner-tok" },
+        cacheLimitGb: 18,
+      },
+      storage,
+    ),
+    patchSettings(
+      {
+        subtitleMode: "translated",
+        subtitleStyle: {
+          ...createDefaultSettings().subtitleStyle,
+          position: "top",
+          bgOpacity: 40,
+        },
+      },
+      storage,
+    ),
+  ]);
+
+  assert.equal(afterPopup.playbackMode, "sub");
+  assert.equal(afterSettings.theme, "dark");
+  assert.equal(afterSubtitles.subtitleMode, "translated");
+
+  const finalSettings = await loadSettings(storage);
+  assert.equal(finalSettings.playbackMode, "sub");
+  assert.equal(finalSettings.originalVolume, 35);
+  assert.equal(finalSettings.voice, "vieneu-01");
+  assert.equal(finalSettings.theme, "dark");
+  assert.equal(finalSettings.serverUrl, "http://10.0.0.20:8765");
+  assert.deepEqual(finalSettings.pairing, { origin: "http://10.0.0.20:8765", token: "owner-tok" });
+  assert.equal(finalSettings.cacheLimitGb, 18);
+  assert.equal(finalSettings.subtitleMode, "translated");
+  assert.equal(finalSettings.subtitleStyle.position, "top");
+  assert.equal(finalSettings.subtitleStyle.bgOpacity, 40);
+
+  // Explicit null in patch clears serverUrl/pairing without wiping unrelated fields
+  await patchSettings({ serverUrl: null, pairing: null }, storage);
+  const afterResetServer = await loadSettings(storage);
+  assert.equal(afterResetServer.serverUrl, null);
+  assert.equal(afterResetServer.pairing, null);
+  assert.equal(afterResetServer.theme, "dark");
+  assert.equal(afterResetServer.originalVolume, 35);
+
+  // Storage failure propagates error and does not poison subsequent writes
+  let shouldFail = true;
+  const flakyStorage: SettingsStorage = {
+    getItem: (key) => storage.getItem(key),
+    async setItem(key, value) {
+      if (shouldFail) {
+        throw new Error("QuotaExceeded");
+      }
+      await storage.setItem(key, value);
+    },
+  };
+  await assert.rejects(() => patchSettings({ cacheLimitGb: 25 }, flakyStorage), /QuotaExceeded/);
+  shouldFail = false;
+  const recovered = await patchSettings({ cacheLimitGb: 25 }, flakyStorage);
+  assert.equal(recovered.cacheLimitGb, 25);
+});
+
+test("subscribe_settings_receives_chrome_storage_and_window_storage_updates", () => {
+  // 1. Test window "storage" event fallback
+  const windowListeners = new Set<(event: StorageEventLike) => void>();
+  const mockWin: StorageWindowLike = {
+    addEventListener(_type, listener) {
+      windowListeners.add(listener);
+    },
+    removeEventListener(_type, listener) {
+      windowListeners.delete(listener);
+    },
+  };
+  const winEvents: DubFlowSettings[] = [];
+  const unsubWin = subscribeSettings((next) => winEvents.push(next), { win: mockWin });
+  assert.equal(windowListeners.size, 1);
+
+  for (const listener of windowListeners) {
+    listener({ key: "unrelated.key", newValue: JSON.stringify({ theme: "dark" }) });
+    listener({
+      key: SETTINGS_STORAGE_KEY,
+      newValue: JSON.stringify({ ...createDefaultSettings(), theme: "dark", bgAudioEnabled: false }),
+    });
+    listener({ key: SETTINGS_STORAGE_KEY, newValue: null });
+  }
+  assert.equal(winEvents.length, 2);
+  assert.equal(winEvents[0]?.theme, "dark");
+  assert.equal(winEvents[0]?.bgAudioEnabled, false);
+  assert.equal(winEvents[1]?.theme, "system");
+
+  unsubWin();
+  assert.equal(windowListeners.size, 0);
+
+  // 2. Test chrome.storage.onChanged listener
+  type ChromeChangeListener = (changes: Record<string, { newValue?: unknown }>, areaName: string) => void;
+  const chromeListeners = new Set<ChromeChangeListener>();
+  const prevChrome = (globalThis as Record<string, unknown>).chrome;
+  (globalThis as Record<string, unknown>).chrome = {
+    storage: {
+      onChanged: {
+        addListener(fn: ChromeChangeListener) {
+          chromeListeners.add(fn);
+        },
+        removeListener(fn: ChromeChangeListener) {
+          chromeListeners.delete(fn);
+        },
+      },
+    },
+  };
+
+  try {
+    const chromeEvents: DubFlowSettings[] = [];
+    const unsubChrome = subscribeSettings((next) => chromeEvents.push(next), { win: null });
+    assert.equal(chromeListeners.size, 1);
+
+    for (const listener of chromeListeners) {
+      listener({ [SETTINGS_STORAGE_KEY]: { newValue: { theme: "light" } } }, "sync");
+      listener({ other: { newValue: { theme: "dark" } } }, "local");
+      listener(
+        {
+          [SETTINGS_STORAGE_KEY]: {
+            newValue: { ...createDefaultSettings(), theme: "light", cacheLimitGb: 30 },
+          },
+        },
+        "local",
+      );
+    }
+
+    assert.equal(chromeEvents.length, 1);
+    assert.equal(chromeEvents[0]?.theme, "light");
+    assert.equal(chromeEvents[0]?.cacheLimitGb, 30);
+
+    unsubChrome();
+    assert.equal(chromeListeners.size, 0);
+  } finally {
+    if (prevChrome === undefined) {
+      delete (globalThis as Record<string, unknown>).chrome;
+    } else {
+      (globalThis as Record<string, unknown>).chrome = prevChrome;
+    }
+  }
 });

@@ -1,9 +1,9 @@
 import {
   applyDocumentTheme,
   createDefaultSettings,
-  createDefaultSubtitleStyle,
   loadSettings,
-  saveSettings,
+  patchSettings,
+  subscribeSettings,
   watchSystemTheme,
   type DubFlowSettings,
   type SubtitleDisplayMode,
@@ -16,10 +16,12 @@ import {
 } from "./settings-store.ts";
 import {
   buildSubtitlePreviewModel,
+  buildSubtitleSettingsPatch,
   cloneSubtitleDraft,
   extractSubtitleDraft,
   isSubtitleDraftDirty,
-  mergeSubtitleDraftIntoSettings,
+  reconcileSubtitleDraftOnExternalUpdate,
+  resetSubtitleDraftStyle,
   type SubtitleEditorDraft,
 } from "./subtitles-state.ts";
 
@@ -53,9 +55,13 @@ function syncSwatchGroup(doc: Document, groupName: string, currentHex: string): 
 }
 
 export function startSubtitlesPage(doc: Document = document): void {
+  const win = doc.defaultView;
   let settings: DubFlowSettings = createDefaultSettings();
   let savedDraft: SubtitleEditorDraft = extractSubtitleDraft(settings);
   let draft: SubtitleEditorDraft = cloneSubtitleDraft(savedDraft);
+  let saving = false;
+  let saveErrorMessage: string | null = null;
+  let settingsVersion = 0;
 
   const panelScroll = doc.getElementById("panel-scroll");
   const previewDock = doc.getElementById("preview-dock");
@@ -133,12 +139,25 @@ export function startSubtitlesPage(doc: Document = document): void {
   function renderSaveState(): void {
     const dirty = isSubtitleDraftDirty(savedDraft, draft);
     if (btnSave) {
-      btnSave.disabled = !dirty;
+      btnSave.disabled = saving || !dirty;
+      btnSave.textContent = saving ? "Đang lưu…" : "Lưu";
     }
     if (saveStatus) {
-      saveStatus.classList.toggle("is-dirty", dirty);
-      saveStatus.textContent = dirty ? "Có thay đổi chưa lưu" : "Đã lưu";
+      const hasError = Boolean(saveErrorMessage) && !saving;
+      saveStatus.classList.toggle("is-error", hasError);
+      saveStatus.classList.toggle("is-dirty", !saving && !hasError && dirty);
+      if (saving) {
+        saveStatus.textContent = "Đang lưu…";
+      } else if (hasError && saveErrorMessage) {
+        saveStatus.textContent = saveErrorMessage;
+      } else {
+        saveStatus.textContent = dirty ? "Có thay đổi chưa lưu" : "Đã lưu";
+      }
     }
+  }
+
+  function clearSaveError(): void {
+    saveErrorMessage = null;
   }
 
   function renderControls(): void {
@@ -215,6 +234,7 @@ export function startSubtitlesPage(doc: Document = document): void {
     if (draft.subtitleMode === nextMode) {
       return;
     }
+    clearSaveError();
     draft.subtitleMode = nextMode;
     renderControls();
   }
@@ -225,9 +245,23 @@ export function startSubtitlesPage(doc: Document = document): void {
       if (!choice) {
         return;
       }
+      const prevTheme = settings.theme;
       settings = { ...settings, theme: choice };
       renderTheme();
-      void saveSettings(settings);
+      void (async () => {
+        try {
+          const saved = await patchSettings({ theme: choice });
+          settingsVersion += 1;
+          settings = saved;
+          renderTheme();
+        } catch (error: unknown) {
+          settings = { ...settings, theme: prevTheme };
+          renderTheme();
+          const detail = error instanceof Error && error.message.trim().length > 0 ? ` (${error.message.trim()})` : "";
+          saveErrorMessage = `Không lưu được chủ đề${detail}.`;
+          renderSaveState();
+        }
+      })();
     });
   });
 
@@ -235,6 +269,7 @@ export function startSubtitlesPage(doc: Document = document): void {
   tabBilingual?.addEventListener("click", () => setMode("bilingual"));
 
   posSelect?.addEventListener("change", () => {
+    clearSaveError();
     draft.style.position = posSelect.value as SubtitlePosition;
     renderControls();
   });
@@ -242,6 +277,7 @@ export function startSubtitlesPage(doc: Document = document): void {
   edgeInput?.addEventListener("input", () => {
     const val = Number(edgeInput.value);
     if (Number.isFinite(val)) {
+      clearSaveError();
       draft.style.edgePct = Math.max(0, Math.min(30, Math.round(val)));
       renderPreview();
       renderSaveState();
@@ -249,78 +285,92 @@ export function startSubtitlesPage(doc: Document = document): void {
   });
 
   trFont?.addEventListener("change", () => {
+    clearSaveError();
     draft.style.translated.font = trFont.value as SubtitleFontPreset;
     renderPreview();
     renderSaveState();
   });
 
   trSize?.addEventListener("input", () => {
+    clearSaveError();
     draft.style.translated.size = Number(trSize.value);
     renderControls();
   });
 
   trColorCustom?.addEventListener("input", () => {
+    clearSaveError();
     draft.style.translated.color = trColorCustom.value.toUpperCase();
     renderControls();
   });
 
   trWeight?.addEventListener("change", () => {
+    clearSaveError();
     draft.style.translated.weight = trWeight.value as SubtitleFontWeight;
     renderPreview();
     renderSaveState();
   });
 
   trEdge?.addEventListener("change", () => {
+    clearSaveError();
     draft.style.translated.edge = trEdge.value as SubtitleEdgeStyle;
     renderPreview();
     renderSaveState();
   });
 
   origSameSwitch?.addEventListener("click", () => {
+    clearSaveError();
     draft.style.originalSameAsTranslated = !draft.style.originalSameAsTranslated;
     renderControls();
   });
 
   origFont?.addEventListener("change", () => {
+    clearSaveError();
     draft.style.original.font = origFont.value as SubtitleFontPreset;
     renderPreview();
     renderSaveState();
   });
 
   origSize?.addEventListener("input", () => {
+    clearSaveError();
     draft.style.original.size = Number(origSize.value);
     renderControls();
   });
 
   origColorCustom?.addEventListener("input", () => {
+    clearSaveError();
     draft.style.original.color = origColorCustom.value.toUpperCase();
     renderControls();
   });
 
   origWeight?.addEventListener("change", () => {
+    clearSaveError();
     draft.style.original.weight = origWeight.value as SubtitleFontWeight;
     renderPreview();
     renderSaveState();
   });
 
   origEdge?.addEventListener("change", () => {
+    clearSaveError();
     draft.style.original.edge = origEdge.value as SubtitleEdgeStyle;
     renderPreview();
     renderSaveState();
   });
 
   lineOrder?.addEventListener("change", () => {
+    clearSaveError();
     draft.style.lineOrder = lineOrder.value as SubtitleLineOrder;
     renderPreview();
     renderSaveState();
   });
 
   bgColorCustom?.addEventListener("input", () => {
+    clearSaveError();
     draft.style.bgColor = bgColorCustom.value.toUpperCase();
     renderControls();
   });
 
   bgOpacity?.addEventListener("input", () => {
+    clearSaveError();
     draft.style.bgOpacity = Number(bgOpacity.value);
     renderControls();
   });
@@ -333,6 +383,7 @@ export function startSubtitlesPage(doc: Document = document): void {
         if (!color) {
           return;
         }
+        clearSaveError();
         if (groupName === "tr") {
           draft.style.translated.color = color;
         } else if (groupName === "orig" && !draft.style.originalSameAsTranslated) {
@@ -346,21 +397,35 @@ export function startSubtitlesPage(doc: Document = document): void {
   });
 
   btnResetDefaults?.addEventListener("click", () => {
-    draft = {
-      subtitleMode: "bilingual",
-      style: createDefaultSubtitleStyle(),
-    };
+    clearSaveError();
+    draft = resetSubtitleDraftStyle(draft);
     renderControls();
   });
 
   btnSave?.addEventListener("click", () => {
-    const nextSettings = mergeSubtitleDraftIntoSettings(settings, draft);
-    void saveSettings(nextSettings).then((saved) => {
-      settings = saved;
-      savedDraft = extractSubtitleDraft(saved);
-      draft = cloneSubtitleDraft(savedDraft);
-      renderControls();
-    });
+    if (saving || !isSubtitleDraftDirty(savedDraft, draft)) {
+      return;
+    }
+    saving = true;
+    saveErrorMessage = null;
+    renderSaveState();
+    const patch = buildSubtitleSettingsPatch(draft);
+    void (async () => {
+      try {
+        const saved = await patchSettings(patch);
+        settingsVersion += 1;
+        settings = saved;
+        savedDraft = extractSubtitleDraft(saved);
+        draft = cloneSubtitleDraft(savedDraft);
+        saveErrorMessage = null;
+      } catch (error: unknown) {
+        const detail = error instanceof Error && error.message.trim().length > 0 ? ` (${error.message.trim()})` : "";
+        saveErrorMessage = `Không lưu được kiểu phụ đề${detail}.`;
+      } finally {
+        saving = false;
+        renderControls();
+      }
+    })();
   });
 
   panelScroll?.addEventListener(
@@ -373,14 +438,32 @@ export function startSubtitlesPage(doc: Document = document): void {
     { passive: true },
   );
 
+  subscribeSettings(
+    (next) => {
+      settingsVersion += 1;
+      settings = next;
+      const reconciled = reconcileSubtitleDraftOnExternalUpdate(savedDraft, draft, next);
+      savedDraft = reconciled.nextSavedDraft;
+      draft = reconciled.nextDraft;
+      renderTheme();
+      renderControls();
+    },
+    { win },
+  );
+
   watchSystemTheme(doc, () => settings.theme);
   renderTheme();
   renderControls();
 
+  const initialLoadVersion = settingsVersion;
   void loadSettings().then((loaded) => {
+    if (settingsVersion !== initialLoadVersion) {
+      return;
+    }
     settings = loaded;
-    savedDraft = extractSubtitleDraft(loaded);
-    draft = cloneSubtitleDraft(savedDraft);
+    const reconciled = reconcileSubtitleDraftOnExternalUpdate(savedDraft, draft, loaded);
+    savedDraft = reconciled.nextSavedDraft;
+    draft = reconciled.nextDraft;
     renderTheme();
     renderControls();
   });

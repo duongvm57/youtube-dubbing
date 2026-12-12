@@ -12,6 +12,8 @@ import {
   isPopupDraftDirty,
   mergePopupDraftIntoSettings,
   parseVoicesPayload,
+  reconcilePopupDraftOnExternalUpdate,
+  resolveVoiceMenuOptions,
   type PopupHealthView,
 } from "../src/ui/popup-state.ts";
 import { createDefaultSettings, SAMPLE_VOICES } from "../src/ui/settings-store.ts";
@@ -238,4 +240,44 @@ test("popup_draft_tracks_dirty_state_and_merges_cleanly", () => {
   assert.equal(merged.originalVolume, 20);
   assert.equal(merged.translationSource, "youtube-vi");
   assert.equal(merged.cacheLimitGb, settings.cacheLimitGb);
+});
+
+test("resolve_voice_menu_options_keeps_unknown_saved_voice_until_server_list_loads", () => {
+  const savedVoiceId = "vieneu-custom-09";
+  const pending = resolveVoiceMenuOptions(SAMPLE_VOICES, savedVoiceId);
+  assert.equal(pending.activeOption.id, savedVoiceId);
+  assert.match(pending.activeOption.label, /vieneu-custom-09/);
+  assert.equal(pending.options[0]?.id, savedVoiceId);
+  assert.equal(pending.options.length, SAMPLE_VOICES.length + 1);
+
+  const serverVoices = [
+    { id: "vieneu-custom-09", label: "Hoài An · Nữ · miền Nam" },
+    { id: "vieneu-02", label: "Quốc Bảo · Nam · miền Bắc" },
+  ];
+  const resolved = resolveVoiceMenuOptions(serverVoices, savedVoiceId);
+  assert.deepEqual(resolved.activeOption, serverVoices[0]);
+  assert.deepEqual(resolved.options, serverVoices);
+});
+
+test("popup_external_settings_reconcile_updates_clean_fields_and_preserves_dirty_edits", () => {
+  const initial = createDefaultSettings();
+  const savedDraft = extractPopupDraft(initial);
+  const userDraft = { ...savedDraft, originalVolume: 45 };
+
+  const externalUpdate = {
+    ...initial,
+    theme: "dark" as const,
+    bgAudioEnabled: false,
+    subtitleMode: "translated" as const,
+    originalVolume: 10,
+  };
+
+  const { nextSavedDraft, nextDraft } = reconcilePopupDraftOnExternalUpdate(savedDraft, userDraft, externalUpdate);
+  assert.equal(nextSavedDraft.bgAudioEnabled, false);
+  assert.equal(nextSavedDraft.subtitleMode, "translated");
+  assert.equal(nextDraft.bgAudioEnabled, false);
+  assert.equal(nextDraft.subtitleMode, "translated");
+  // User's in-progress edit is preserved
+  assert.equal(nextDraft.originalVolume, 45);
+  assert.equal(isPopupDraftDirty(nextSavedDraft, nextDraft), true);
 });

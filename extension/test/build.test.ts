@@ -89,6 +89,32 @@ test("build_overrides_default_server_url_via_env_without_mutating_default_dist",
   }
 });
 
+test("hosted_build_keeps_fixed_local_server_url_for_local_preset_while_keeping_html_clean", () => {
+  const tempOut = mkdtempSync(join(tmpdir(), "dubflow-build-hosted-"));
+  try {
+    execFileSync(process.execPath, [buildScript, "--out-dir", tempOut], {
+      cwd: extensionRoot,
+      env: {
+        ...process.env,
+        DUBFLOW_SERVER_URL: "https://hosted-build.example.com/path",
+      },
+      stdio: "pipe",
+    });
+
+    const settingsJs = readFileSync(join(tempOut, "settings.js"), "utf8");
+    const settingsHtml = readFileSync(join(tempOut, "settings.html"), "utf8");
+    const popupHtml = readFileSync(join(tempOut, "popup.html"), "utf8");
+
+    assert.ok(settingsJs.includes("https://hosted-build.example.com"));
+    assert.ok(settingsJs.includes("http://127.0.0.1:8765"));
+    assert.equal(settingsHtml.includes("127.0.0.1"), false);
+    assert.equal(settingsHtml.includes("hosted-build.example.com"), false);
+    assert.equal(popupHtml.includes("127.0.0.1"), false);
+  } finally {
+    rmSync(tempOut, { recursive: true, force: true });
+  }
+});
+
 test("build_rejects_invalid_server_url_override", () => {
   const tempOut = mkdtempSync(join(tmpdir(), "dubflow-build-invalid-"));
   try {
