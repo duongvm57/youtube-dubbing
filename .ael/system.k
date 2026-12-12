@@ -152,6 +152,20 @@ impl.Bind(ref.component("repo_guards")) {
     owns = [impl.glob("scripts/check_*.py")]
 }
 
+ael.Component("verify") {
+    title = "Kiểm tra trên Chromium"
+    statement = "Playwright nạp extension unpacked, kiểm tra popup và player trên fixture tổng hợp, rồi giữ lại bằng chứng."
+    forbids = [
+        ael.Forbid(ref.component("extension")) { reason = "Kiểm tra bản build qua trình duyệt, không import code nội bộ." }
+        ael.Forbid(ref.component("server")) { reason = "Kiểm tra server qua HTTP như extension thật." }
+    ]
+}
+
+impl.Bind(ref.component("verify")) {
+    owns = [impl.glob(".agents/skills/verify/**")]
+    code = [impl.file("scripts/verify"), impl.symbol("runVerification")]
+}
+
 # ---------------------------------------------------------------- state và operation
 
 ael.State(ref.component("content_script"), "playback_state") {

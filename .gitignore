@@ -19,3 +19,6 @@ dist/
 
 # Prototype bằng chứng của kế hoạch (chỉ giữ local)
 docs/archive/prototypes/
+
+# Evidence local của skill verify
+verify-evidence/

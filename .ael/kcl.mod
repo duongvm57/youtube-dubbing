@@ -8,4 +8,4 @@ ael = { path = ".gen/ael" }
 packs = { path = ".gen/packs" }
 
 [ael]
-ignore = [".agents/**", ".devin/**", ".claude/**"]
+ignore = [".agents/skills/impeccable/**", ".agents/skills/poteto-mode/**", ".agents/skills/statechart/**", ".devin/**", ".claude/**", "spikes/**"]

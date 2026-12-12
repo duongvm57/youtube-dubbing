@@ -36,6 +36,12 @@ npm --prefix extension run build
 
 Mở `chrome://extensions` hoặc `edge://extensions`, bật **Chế độ nhà phát triển** và chọn **Tải tiện ích đã giải nén**. Chọn `extension/`, không chọn `extension/dist/`. Mở popup DubFlow và kiểm tra dòng `Server: OK`. Dừng server bằng `Ctrl+C`.
 
+## Kiểm tra end-to-end
+
+Chạy `scripts/verify` từ gốc repo. Lệnh tự cài dependency, chạy server stub và nạp extension vào Chromium của Playwright. Xem ảnh popup, player và log trong `verify-evidence/`. Để kiểm tra server đang chạy, dùng `scripts/verify --server-url http://127.0.0.1:8765`.
+
+[Verify](.agents/skills/verify/README.md) dùng fixture tổng hợp. Edge và YouTube thật vẫn cần kiểm tra thủ công.
+
 ## Thay đổi mã nguồn
 
 Khi mới clone, cài AEL và bật hook của repo một lần.

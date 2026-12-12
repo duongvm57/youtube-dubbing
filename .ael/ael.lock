@@ -39,6 +39,14 @@
         }
       }
     },
+    "component.verify": {
+      "signatures": {
+        ".agents::skills::verify::bin::verify::runVerification": {
+          "file": ".agents/skills/verify/bin/verify.js",
+          "signature_hash": "e68676229846d4f0977c258bee70dd42af8c42cfe477bd0ff464c071cec6a4ff"
+        }
+      }
+    },
     "operation.caption_model::json3_to_cues": {
       "signatures": {
         "extension::src::captions::json3::json3ToCues": {
