@@ -1,0 +1,33 @@
+[project]
+name = "dubflow-server"
+version = "0.1.0"
+description = "Server local cho DubFlow"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi==0.165.1",
+  "uvicorn==0.55.0",
+]
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+  "httpx2==2.16.2",
+  "pytest==9.2.0",
+  "ruff==0.17.6",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dubflow_server"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -28,6 +28,10 @@ def is_doc(path):
     return path.endswith(".md")
 
 
+def doc_codes(line):
+    return CODE.finditer(re.sub(r"\b(?:Mac|Apple) M1 Pro\b", " ", line))
+
+
 def staged():
     hits = []
     for path in git("diff", "--cached", "--name-only", "--diff-filter=AR").splitlines():
@@ -42,7 +46,7 @@ def staged():
             lineno = int(re.search(r"\+(\d+)", line).group(1))
         elif line.startswith("+") and current:
             if checked(current) and is_doc(current):
-                for m in CODE.finditer(line[1:]):
+                for m in doc_codes(line[1:]):
                     hits.append(f"{current}:{lineno}: '{m.group(0)}'")
             lineno += 1
     return hits
@@ -58,7 +62,7 @@ def everything():
         if is_doc(path):
             with open(path, encoding="utf-8") as f:
                 for n, line in enumerate(f, 1):
-                    for m in CODE.finditer(line):
+                    for m in doc_codes(line):
                         hits.append(f"{path}:{n}: '{m.group(0)}'")
     return hits
 

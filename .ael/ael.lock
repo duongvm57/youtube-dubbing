@@ -1,1 +1,74 @@
-{}
+{
+  "entities": {
+    "invariant.origin_gate_on_every_request": {
+      "verifier_files": {
+        "server/tests/test_origin_cors.py": {
+          "content_hash": "c57e750d19654ef4a978cc33963ed089773f38791ccfed09e9e7d7107d9c1617"
+        }
+      }
+    },
+    "component.content_script": {
+      "signatures": {
+        "extension::src::content::player-button::mountPlayerButton": {
+          "file": "extension/src/content/player-button.ts",
+          "signature_hash": "f2a3c4e7aba326fca2dcbe52be38d3fb0d7312217f6e9fd7537e6bcd91e5f5d5"
+        }
+      }
+    },
+    "component.extension_ui": {
+      "signatures": {
+        "extension::src::ui::popup::startPopup": {
+          "file": "extension/src/ui/popup.ts",
+          "signature_hash": "fb387aaa646874e12d65dcd43ca377ce0972c1d50d1083d0d4a2bdf5afa0c397"
+        }
+      }
+    },
+    "component.server": {
+      "signatures": {
+        "server::src::dubflow_server::app::OriginCorsAccessMiddleware::__call__": {
+          "file": "server/src/dubflow_server/app.py",
+          "signature_hash": "6bc9b39b14d8fa167bd74931c8354b13b0df9f0848a53cf7ac946581c67c75f8"
+        }
+      }
+    },
+    "component.service_worker": {
+      "signatures": {
+        "extension::src::background::health::fetchServerHealth": {
+          "file": "extension/src/background/health.ts",
+          "signature_hash": "f1d3f91cfc5219baef9882836ac60082e228133aac54def2e349a6fec64e4e37"
+        }
+      }
+    },
+    "component.verify": {
+      "signatures": {
+        ".agents::skills::verify::bin::verify::runVerification": {
+          "file": ".agents/skills/verify/bin/verify.js",
+          "signature_hash": "e68676229846d4f0977c258bee70dd42af8c42cfe477bd0ff464c071cec6a4ff"
+        }
+      }
+    },
+    "operation.caption_model::json3_to_cues": {
+      "signatures": {
+        "extension::src::captions::json3::json3ToCues": {
+          "file": "extension/src/captions/json3.ts",
+          "signature_hash": "fd9ffc559d568860a0f051af385ecf39f1e16e09fefe48921d9aeedd861b9600"
+        }
+      }
+    },
+    "decision.no_server_host_permission": {
+      "verifier_symbols": {
+        "extension::test::manifest.test::manifest_has_no_server_host_permissions": {
+          "file": "extension/test/manifest.test.ts",
+          "body_hash": "53d0f387eaeb583b5316ac9c1c4657b853d639ec712cf261d301d0b2c70b469e"
+        }
+      }
+    },
+    "decision.service_worker_is_server_gateway": {
+      "verifier_files": {
+        "extension/test/boundary.test.ts": {
+          "content_hash": "5a4b06ab12f2a6a2625ff1dfd7dff33c4709067ee3f83bb6058b795b31cf7f56"
+        }
+      }
+    }
+  }
+}

@@ -5,6 +5,8 @@
 __pycache__/
 *.py[cod]
 .venv/
+.pytest_cache/
+.ruff_cache/
 
 # Node / extension build
 node_modules/
@@ -17,3 +19,6 @@ dist/
 
 # Prototype bằng chứng của kế hoạch (chỉ giữ local)
 docs/archive/prototypes/
+
+# Evidence local của skill verify
+verify-evidence/

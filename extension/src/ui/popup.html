@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DubFlow</title>
+  <link rel="stylesheet" href="./popup.css">
+</head>
+<body>
+  <main class="popup-frame" data-dubflow-popup aria-label="Tiện ích DubFlow">
+    <header class="popup-header">
+      <div class="brand-lockup">
+        <svg class="brand-logo" viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
+          <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--primary)"></rect>
+          <rect x="6" y="8.5" width="10" height="3" rx="1.5" fill="var(--on-primary)" opacity="0.48"></rect>
+          <circle cx="7.5" cy="17.5" r="1.75" fill="var(--on-primary)"></circle>
+          <rect x="11.5" y="16" width="10.5" height="3" rx="1.5" fill="var(--on-primary)"></rect>
+        </svg>
+        <h1 class="brand-name">DubFlow</h1>
+        <span class="brand-version tabular">0.1.0</span>
+      </div>
+    </header>
+
+    <section class="server-row" data-dubflow-server-row data-status="checking" aria-label="Trạng thái server giọng đọc">
+      <div class="server-info">
+        <span class="status-dot" data-dubflow-status-dot aria-hidden="true"></span>
+        <span class="server-status" data-dubflow-server-status role="status" aria-live="polite">Đang kiểm tra server...</span>
+      </div>
+
+      <svg class="signal-path" data-dubflow-signal-path viewBox="0 0 58 20" width="58" height="20" role="group" aria-label="Đường đi tín hiệu">
+        <line class="signal-line" x1="5" y1="10" x2="53" y2="10" aria-hidden="true"></line>
+        <circle class="signal-node-idle" data-dubflow-signal-stage="captions" cx="5" cy="10" r="2.5" role="img" aria-label="Phụ đề">
+          <title>Phụ đề</title>
+        </circle>
+        <circle class="signal-node-idle" data-dubflow-signal-stage="translate" cx="17" cy="10" r="2.5" role="img" aria-label="Dịch">
+          <title>Dịch</title>
+        </circle>
+        <circle class="signal-node-wait" data-dubflow-signal-stage="voice" cx="29" cy="10" r="4" role="img" aria-label="Giọng (máy bạn)">
+          <title>Giọng (máy bạn)</title>
+        </circle>
+        <circle class="signal-node-idle" data-dubflow-signal-stage="bg" cx="41" cy="10" r="2.5" role="img" aria-label="Nền">
+          <title>Nền</title>
+        </circle>
+        <circle class="signal-node-idle" data-dubflow-signal-stage="speaker" cx="53" cy="10" r="2.5" role="img" aria-label="Loa">
+          <title>Loa</title>
+        </circle>
+      </svg>
+    </section>
+
+    <section class="popup-body" aria-label="Thông tin kết nối server">
+      <div class="status-card">
+        <div class="status-row">
+          <span class="status-label">Địa chỉ server</span>
+          <code class="server-addr tabular" data-dubflow-server-endpoint></code>
+        </div>
+        <p class="status-detail" data-dubflow-server-detail>Đang gọi /v1/health để kiểm tra kết nối.</p>
+        <dl class="meta-list" data-dubflow-server-meta hidden>
+          <div class="meta-item">
+            <dt>Model giọng</dt>
+            <dd class="tabular" data-dubflow-server-model></dd>
+          </div>
+          <div class="meta-item">
+            <dt>Xác thực</dt>
+            <dd class="tabular" data-dubflow-server-auth></dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="retry-btn" data-dubflow-retry-button disabled>Kiểm tra lại</button>
+      </div>
+
+      <p class="scaffold-note">Bản khung DubFlow: điều khiển giọng đọc, phụ đề và chế độ phát sẽ có ở các bản tiếp theo.</p>
+    </section>
+  </main>
+
+  <script src="./popup.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="dubflow-video-id" content="__VIDEO_ID__">
+    <meta name="dubflow-expected-cue-count" content="__EXPECTED_CUE_COUNT__">
+    <title>DubFlow fixture player</title>
+    <style>
+      body { margin: 0; background: #0f0f0f; color: #f1f1f1; font-family: system-ui, sans-serif; }
+      main { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+      #movie_player { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; }
+      video { width: 100%; height: 100%; display: block; background: #111; }
+      .ytp-chrome-bottom { position: absolute; right: 0; bottom: 0; left: 0; display: flex; justify-content: flex-end; padding: 12px; background: linear-gradient(transparent, rgb(0 0 0 / 70%)); }
+      .ytp-right-controls { display: flex; gap: 8px; align-items: center; min-height: 36px; }
+      .ytp-right-controls-left { display: flex; gap: 8px; align-items: center; }
+      .ytp-right-controls-left .ytp-button { border: 0; border-radius: 6px; background: transparent; color: #fff; min-width: 40px; min-height: 40px; padding: 0 8px; cursor: pointer; }
+      .fixture-note { color: #aaa; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>DubFlow fixture player</h1>
+      <div id="movie_player">
+        <video controls preload="none" aria-label="Fixture video"></video>
+        <div class="ytp-chrome-bottom">
+          <div class="ytp-right-controls" aria-label="Player controls">
+            <div class="ytp-right-controls-left">
+              <button type="button" class="ytp-button" data-tooltip-target-id="ytp-autonav-toggle-button" aria-label="Autoplay">Autoplay</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="fixture-note">Synthetic ten-minute caption fixture. Expected cues: __EXPECTED_CUE_COUNT__.</p>
+    </main>
+    <script>
+      window.ytInitialPlayerResponse = {
+        videoDetails: { videoId: "__VIDEO_ID__", lengthSeconds: "600" },
+        captions: {
+          playerCaptionsTracklistRenderer: {
+            captionTracks: [
+              {
+                baseUrl: "https://www.youtube.com/api/timedtext?v=__VIDEO_ID__&lang=en&fmt=json3",
+                languageCode: "en",
+                vssId: ".en",
+                isTranslatable: false
+              }
+            ]
+          }
+        }
+      };
+    </script>
+  </body>
+</html>

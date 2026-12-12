@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "DubFlow",
+  "version": "0.1.0",
+  "description": "Extension lồng tiếng Việt cho YouTube.",
+  "action": {
+    "default_title": "DubFlow",
+    "default_popup": "dist/popup.html"
+  },
+  "background": {
+    "service_worker": "dist/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://www.youtube.com/*"],
+      "js": ["dist/content.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["*://www.youtube.com/*"],
+      "js": ["dist/main-world.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ]
+}
