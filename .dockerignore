@@ -1,0 +1,9 @@
+**
+!extension/package.json
+!extension/package-lock.json
+!extension/scripts/build.mjs
+!extension/src/**
+!server/pyproject.toml
+!server/uv.lock
+!server/src/**
+**/__pycache__/

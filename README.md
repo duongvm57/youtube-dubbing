@@ -20,7 +20,24 @@ Trong giai đoạn pilot, [Plan](docs/plan.md) vẫn là căn cứ cho phần ch
 
 ## Chạy thử
 
-Các lệnh dưới đây chạy từ gốc repo với Node.js 24, npm, Python 3.12 và uv.
+Chọn một trong hai cách dưới đây và chạy lệnh từ gốc repo.
+
+### Dùng Docker
+
+Cần Docker với BuildKit và Compose v2 trở lên. Docker build extension ra máy local và chạy server mẫu trong container. Không cần cài Node.js, Python hay uv trên máy.
+
+```sh
+docker build --target extension --output type=local,dest=extension/dist .
+docker compose up --build -d --wait
+```
+
+Mở [health](http://127.0.0.1:8765/v1/health) để kiểm tra server. Docker chỉ mở cổng 8765 trên loopback của máy chạy Docker. Nếu cổng đang bận, hãy dừng server cũ trước. Xem log bằng `docker compose logs server` và dừng bằng `docker compose down`.
+
+Nạp extension trong Chrome hoặc Edge theo hướng dẫn bên dưới. Khi sửa extension, chạy lại lệnh build rồi tải lại tiện ích trong trình duyệt. Compose chưa chạy model hay các phép đo spike.
+
+### Dùng Node.js và Python
+
+Cần Node.js 24, npm, Python 3.12 và uv.
 
 Khởi động server trong terminal thứ nhất. `GET http://127.0.0.1:8765/v1/health` không cần token.
 
@@ -36,7 +53,9 @@ npm --prefix extension ci
 npm --prefix extension run build
 ```
 
-Mở `chrome://extensions` hoặc `edge://extensions`, bật **Chế độ nhà phát triển** và chọn **Tải tiện ích đã giải nén**. Chọn `extension/`, không chọn `extension/dist/`. Mở popup DubFlow và kiểm tra dòng `Server: OK`. Dừng server bằng `Ctrl+C`.
+### Nạp extension cho cả hai cách
+
+Mở `chrome://extensions` hoặc `edge://extensions`, bật **Chế độ nhà phát triển** và chọn **Tải tiện ích đã giải nén**. Chọn `extension/`, không chọn `extension/dist/`. Mở popup DubFlow và kiểm tra dòng `Server: OK`. Nếu chạy bằng Python, dừng server bằng `Ctrl+C`.
 
 ## Kiểm tra end-to-end
 
