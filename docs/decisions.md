@@ -9,7 +9,7 @@ Chủ dự án chốt ngày 2026-12-11 và cập nhật ngày 2026-12-12. Các m
 - Chấp nhận dùng yt-dlp cho audio và phụ đề dự phòng trong phạm vi cá nhân. Thử trên Oracle trước khi chọn nơi chạy hosted server. Không mặc định dùng cookie.
 - Cho phép HTTP trong LAN với cảnh báo token truyền dạng rõ. URL public vẫn phải dùng HTTPS.
 - Lời thoại nguồn: phụ đề YouTube (kể cả tự động). Không có phụ đề → báo chưa hỗ trợ.
-- Dịch: nếu có phụ đề Việt thủ công, cho chọn dùng thẳng hoặc dịch lại từ track gốc bằng Google Translate hay AI qua API kiểu OpenAI. Google là mặc định khi cần dịch. Cloud Translation Basic là phương án dự phòng nếu gtx thường xuyên bị giới hạn, không tự bật billing.
+- Dịch: cho chọn dùng thẳng phụ đề Việt có sẵn (manual hoặc ASR) hoặc dịch từ track gốc bằng Google Translate hay AI qua API kiểu OpenAI. Google là mặc định khi cần dịch. Cloud Translation Basic là phương án dự phòng nếu gtx thường xuyên bị giới hạn, không tự bật billing.
 - Giọng: giọng mẫu có sẵn của VieNeu.
 - Bắt đầu ngay khi bật, sinh trước phía trước playhead; không kịp thì tạm dừng video.
 - Khớp nhịp bằng cách chỉnh cả tốc độ giọng và video, có giới hạn.

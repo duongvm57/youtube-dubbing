@@ -54,7 +54,7 @@ PR khung dự án khai báo các type này trước mọi logic.
 - → `Translation{segmentId, provider, model, text}`.
 - → `Clip{id = sha256(modelRev, voice, normText), durationS}`. Id theo nội dung nên clip dùng lại được sau khi tua, miễn là đúng bản dịch và giọng.
 - `BgTrackKey = videoId + audioFormatId + sepModelRev`. Video nhiều audio track cho nền khác nhau. Server tính key này. Extension chỉ gửi `videoId`, kèm `audioTrackId` tuỳ chọn đọc từ player response. Server chọn format, tính `trackKey` và trả trong manifest.
-- `ServerEndpoint{url, kind: local | private | public}`: extension phân loại một lần khi người dùng lưu URL.
+- `ServerEndpoint{url, kind: local | private | public}`: extension phân loại URL hiệu dụng khi đọc cấu hình và khi người dùng đổi URL.
   - Phân loại chạy trên `hostname` của WHATWG `URL`, sau khi cắt dấu chấm cuối. Vì vậy `http://0x7f.1` thành `127.0.0.1`. URL lưu lại là `origin` đã chuẩn hoá.
   - `local`: `127.0.0.0/8` và `localhost`.
   - `[::1]` bị từ chối kèm gợi ý dùng `http://127.0.0.1:<port>`, vì server mặc định chỉ nghe `127.0.0.1`.
@@ -356,16 +356,17 @@ Thư mục `spikes/install/`, báo cáo `docs/spikes/install.md`.
 
 - Ô URL server thay cho ô port. "Dùng mặc định" đưa `serverUrl` về `null` để dùng `DEFAULT_SERVER_URL` của bản build. "Máy này" lưu URL local riêng. Ô token, nút "Kiểm tra", trạng thái server.
 - Khi lưu, URL được phân loại thành `ServerEndpoint`. `public` + `http://` bị từ chối với lời nhắn ở luật 6 của mục "Truy cập server". `private` + `http://` thì lưu được. Nếu đích không phải IP Tailscale hay `*.ts.net` thì kèm dòng nhắc token có thể đi qua mạng dạng rõ.
-- "Kiểm tra" gọi `/v1/health` không token (server có trả lời không, model đã `ready` chưa, `authModes` là gì), rồi gọi `/v1/voices` có token (token có đúng không). Health trả 403 với `error: host_not_allowed` thì dừng ở đó và hiện "Server đang chạy nhưng không nhận tên `<host>`. Thêm `<URL>` vào `YD_PUBLIC_URLS` của server, hoặc dùng URL mà installer đã in ra." Không gọi tiếp `/v1/voices`, vì request có token sẽ chỉ ra `Failed to fetch`.
-- Service worker là nơi duy nhất gọi server. Nó gắn Bearer vào mọi request trừ `/v1/health`, và không bao giờ gửi token tới URL khác URL đã lưu.
+- Trong `chrome.storage.local`, lưu `serverUrl` và một cặp `pairing: {origin, token} | null`. `origin` là origin đã chuẩn hoá của server lúc ghép cặp, không phải giá trị `null` của tuỳ chọn mặc định.
+- Service worker so sánh origin đích với `pairing.origin` trước mỗi request cần Bearer. Nếu khác (kể cả sau update đổi `DEFAULT_SERVER_URL`) hoặc token cũ thiếu origin, bỏ ghép cặp cũ và yêu cầu nhập token cho server mới. Không tự gán token cũ cho URL mới. Khi đổi origin trong form, xoá token đang điền.
+- "Kiểm tra" gọi `/v1/health` không token. Health trả 403 với `error: host_not_allowed` thì dừng ở đó và hiện "Server đang chạy nhưng không nhận tên `<host>`. Thêm `<URL>` vào `YD_PUBLIC_URLS` của server, hoặc dùng URL mà installer đã in ra." Chỉ gọi `/v1/voices` khi có token nhập cho chính origin đang kiểm tra hoặc ghép cặp còn khớp.
 - Đổi feature `popup-health` của khung dự án thành kịch bản ghép cặp.
 
 **Kết quả nhìn thấy**: dán URL và token server in ra, popup hiện "Server: OK", số giọng và loại server (máy này, mạng riêng, internet).
 
 **Unit**:
 
-- Token và URL lưu trong `chrome.storage.local`.
-- Mọi fetch tới server từ service worker có header `Authorization`, trừ `/v1/health`.
+- Với `serverUrl: null`, ghép cặp ở bản dev rồi khởi động lại bằng bản có mặc định hosted. Trước khi nhập token mới, chỉ `/v1/health` được gọi, không có `Authorization`. Kiểm cả trường hợp token cũ thiếu origin. Sau khi ghép cặp lại, `/v1/voices` chỉ nhận token mới.
+- Lưu URL local cụ thể rồi đổi mặc định của bản build: origin và ghép cặp local giữ nguyên. Hai URL chuẩn hoá về cùng origin không bắt ghép cặp lại.
 - Server trả 401 thì UI hiện "Token sai, ghép cặp lại". Fetch ném lỗi mạng (`TypeError`) thì UI hiện "Không kết nối được", không bao giờ hiện "Token sai".
 - Khi lưu, token được cắt khoảng trắng hai đầu. Token còn ký tự ngoài ASCII in được (ZWSP, ngoặc cong, `…`) thì trang cài đặt từ chối với "Token có ký tự lạ, hãy dán lại", vì `fetch` ném `TypeError` trước khi gửi và UI sẽ báo nhầm "Không kết nối được".
 - Server không trả lời thì UI hiện "Không kết nối được tới <URL>". Riêng `kind: local` thì kèm lệnh khởi động.
@@ -378,8 +379,7 @@ Thư mục `spikes/install/`, báo cáo `docs/spikes/install.md`.
   - `http://dub.example.com`, `http://8.8.8.8`, `http://172.32.0.1:8765` và `http://[2001:db8::1]:8765` → bị từ chối.
   - `http://[::1]:8765` → bị từ chối với gợi ý `127.0.0.1`.
   - Thêm đủ 26 ca trong `docs/archive/prototypes/cors-url-docker-checks/classify.out` (chỉ có ở máy local).
-- `serverUrl: null` thì dùng hằng mặc định. Đổi hằng thì URL dùng đổi theo, còn `serverUrl` đã đặt thì giữ nguyên.
-- Đổi URL thì request kế tiếp gửi tới URL mới, token không bị gửi tới URL cũ.
+- Đổi scheme, host, port hoặc bấm "Dùng mặc định" dẫn đến origin khác: ô token trống, không dùng token cũ kể cả khi bấm "Kiểm tra" trước khi lưu.
 
 **Live**:
 
@@ -448,11 +448,11 @@ Thư mục `spikes/install/`, báo cáo `docs/spikes/install.md`.
 
 Chờ duyệt: popup chọn provider, ô key, xin optional host permission.
 
-**Thay đổi**: cho chọn phụ đề Việt thủ công nếu có hoặc dịch track gốc bằng Google (gtx mặc định) hay AI kiểu OpenAI (URL, key, model, xin optional host permission). Dùng thẳng bản Việt thì không gọi provider. `tlang=vi` chỉ là thử nghiệm của spike. Cache theo track nguồn và provider, thông báo lỗi, backoff theo spike dịch. Cloud Translation Basic chỉ dùng khi người dùng chủ động cấu hình, không tự chuyển sang dịch trả phí khi gặp 429.
+**Thay đổi**: cho chọn phụ đề Việt có sẵn (manual hoặc ASR) hoặc dịch track gốc bằng Google (gtx mặc định) hay AI kiểu OpenAI (URL, key, model, xin optional host permission). Dùng thẳng bản Việt thì không gọi provider. `tlang=vi` chỉ là thử nghiệm của spike. Cache theo track nguồn và provider, thông báo lỗi, backoff theo spike dịch. Cloud Translation Basic chỉ dùng khi người dùng chủ động cấu hình, không tự chuyển sang dịch trả phí khi gặp 429.
 
 **Kết quả nhìn thấy**: chọn provider trong popup, phụ đề dịch xuất hiện. Lỗi hiện thông báo cụ thể.
 
-**Unit**: 429 được backoff đúng lịch của spike dịch. Kết quả AI lệch id bị từ chối và gửi lại. Batch gtx tách lại đúng số dòng.
+**Unit**: kiểm riêng track `vi` manual và ASR. Dùng thẳng từng track thì số request dịch bằng 0. Chuyển sang Google hoặc AI thì dịch từ track gốc, không dịch lại bản Việt. 429 được backoff đúng lịch của spike dịch. Kết quả AI lệch id bị từ chối và gửi lại. Batch gtx tách lại đúng số dòng.
 
 **Live**: trên trang fixture với provider giả (server HTTP giả trả gtx đã ghi), dịch hết video 10 phút, segment thiếu = 0. Một lượt với gtx thật trên máy người dùng.
 
