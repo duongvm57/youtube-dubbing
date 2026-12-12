@@ -6,7 +6,7 @@ mkdir -p local
 exec 9>local/run.lock
 flock -n 9 || { echo 'Đã có phiên đo đang chạy.' >&2; exit 1; }
 if [[ ${1:-} == --report ]]; then
-  exec python3 captions_spike.py summarize local/matrix
+  exec python3 dataset.py local/matrix --report
 fi
 if [[ $# -ne 0 ]]; then echo 'Cách dùng: spikes/captions/run [--report]' >&2; exit 2; fi
 if ! command -v powershell.exe >/dev/null && [[ -z ${DISPLAY:-}${WAYLAND_DISPLAY:-} ]]; then

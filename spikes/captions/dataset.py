@@ -7,30 +7,34 @@ from pathlib import Path
 import captions_spike as gate
 
 
-def schedule(directory):
+def check_selection(directory):
+    expected = directory / "videos.sha256"
+    if not expected.is_file() or expected.read_text() != hashlib.sha256((directory / "videos.csv").read_bytes()).hexdigest():
+        raise ValueError("Thiếu hoặc sai danh sách video đã chốt")
+
+
+def schedule(directory, *, initialize=True):
     video_file = directory / "videos.csv"
     rows_file = directory / "measurements.csv"
-    if not video_file.exists() and not rows_file.exists():
+    if initialize and not video_file.exists() and not rows_file.exists():
         gate.write_templates(directory, False)
     videos, errors, missing = gate.parse_videos(gate.read_csv(video_file, gate.VIDEO_FIELDS))
     rows, invalid, _ = gate.parse_measurements(gate.read_csv(rows_file, gate.MEASUREMENT_FIELDS), videos)
     if errors or invalid or len(rows) != 120:
         raise ValueError("CSV không hợp lệ hoặc thiếu hàng")
     lock = directory / "videos.sha256"
-    if not lock.exists() and not any(v.video_ref for v in videos.values()) and not any(
+    if initialize and not lock.exists() and not any(v.video_ref for v in videos.values()) and not any(
         row.status for row in rows.values()
     ):
         return None
     if missing or not all(v.video_ref for v in videos.values()):
         raise ValueError("Danh sách video thiếu ID hoặc nhóm bắt buộc")
-    digest = hashlib.sha256(video_file.read_bytes()).hexdigest()
-    if not lock.exists():
+    if initialize and not lock.exists():
         if any(row.status for row in rows.values()):
             raise ValueError("Có số đo nhưng thiếu danh sách đã chốt")
         with lock.open("x") as stream:
-            stream.write(digest)
-    if lock.read_text() != digest:
-        raise ValueError("Danh sách video đã đổi giữa đợt đo")
+            stream.write(hashlib.sha256(video_file.read_bytes()).hexdigest())
+    check_selection(directory)
     result = []
     for browser in ("chrome", "edge"):
         for auth in ("signed_out", "signed_in"):
@@ -49,6 +53,14 @@ def schedule(directory):
 
 if __name__ == "__main__":
     try:
-        print(json.dumps(schedule(Path(sys.argv[1]))))
+        root = Path(sys.argv[1])
+        if sys.argv[2:] == ["--report"]:
+            schedule(root, initialize=False)
+            print(gate.summarize(root))
+        elif sys.argv[2:] == ["--import"]:
+            check_selection(root)
+            gate.import_case(root, root / "case.json")
+        else:
+            print(json.dumps(schedule(root)))
     except (ValueError, gate.UsageError) as error:
         sys.exit(str(error))

@@ -19,7 +19,7 @@ function save(directory, config, result, position) {
   }
   const path = join(directory, 'case.json');
   writeFileSync(path, JSON.stringify(result), { mode: 0o600 });
-  python('captions_spike.py', 'import-case', directory, path);
+  python('dataset.py', directory, '--import');
 }
 
 export async function run(directory, { launch, openSession, prepare, measure }) {
@@ -60,8 +60,13 @@ export async function run(directory, { launch, openSession, prepare, measure }) 
     }
   } finally {
     if (existsSync(join(directory, 'measurements.csv'))) {
-      const report = python('captions_spike.py', 'summarize', directory);
-      writeFileSync(join(directory, 'summary.md'), report);
+      const summary = join(directory, 'summary.md');
+      let report = '**INCONCLUSIVE**. Không xác minh được bộ dữ liệu.\n';
+      try {
+        report = python('dataset.py', directory, '--report');
+      } finally {
+        writeFileSync(summary, report);
+      }
       console.log(report.split('## Ngưỡng')[0]);
     }
   }
