@@ -14,9 +14,9 @@ git diff --stat local-dev...spike/tts-models
 
 | Nhánh | Đã kiểm | Việc còn lại |
 |---|---|---|
-| `spike/captions` | `36ad168`: nhập lại 120 hàng tổng hợp không đổi CSV. Review phát hiện báo cáo thiếu kết luận chung khi chưa đo `signed_out` | Kiểm đủ cả hai trạng thái trước khi kết luận. Chỉ dùng `signed_in` để tính ngưỡng 12/14 và ca đối chứng |
+| `spike/captions` | `1973ad7`: báo cáo trả `INCONCLUSIVE` khi thiếu đối chiếu `signed_out`. Chỉ `signed_in` quyết định ngưỡng 12/14 và ca đối chứng | Chờ review lại kết luận chung trước khi giao đo Chrome và Edge thật |
 | `spike/audio-source` | `260d7f5`: review offline đạt, 28 test qua. Oracle dừng vì bot-check ở metadata video đầu | Đo 20 video trên mạng nhà, có và không Deno, không cookie. Kiểm track và offset ở phút 6 rồi tua về phút 2. Không tự thử lại trên Oracle |
-| `spike/batch-translation` | `98bdab5`: review chưa đạt, thiếu p95 hoặc bỏ kiểm tra lỗi vẫn được công nhận | Sửa và kiểm lại bộ đánh giá trước khi đo provider thật |
+| `spike/batch-translation` | `f7b0d2e`: đã tách `smoke` khỏi `completion` và kiểm đủ số đo từng batch trên mock localhost | Chờ review lại bộ đánh giá. Chưa có số đo provider thật |
 | `spike/playback-sync` | `db759a7`: review độc lập đạt phần offline. Không phát câu cũ hay tự phát lại sau pause. Giữ `pausedBy` và `epoch` | Không chốt dừng clip tại biên. AudioWorklet mất marker cuối khi cố ý trễ 100 ms. Đây không phải phép đo loa |
 | `spike/server-access` | `00d4459`: review loopback đạt. Worker mới đọc đúng job 3/3 lần, nhưng lần đọc đầu đã là `complete` | Kiểm worker mới đọc `running` trước khi job kết thúc. Chưa xác nhận LNA, quyền tùy chọn đã cấp, phím thật hoặc bốn nhóm đích khác |
 | `spike/tts-models` | `1becf22`: review chưa đạt. Runner nhận TTFA âm và thời lượng không hợp lệ. WAV mặc định mono 16 kHz không khớp adapter stereo 44,1 kHz | Kiểm thứ tự sự kiện và định dạng WAV trước khi đo. Chưa kiểm MLX trên Mac, license tách nền hoặc trọng số thật |
