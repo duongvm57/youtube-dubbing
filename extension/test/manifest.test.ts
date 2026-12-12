@@ -20,8 +20,11 @@ test("manifest_content_scripts_match_only_youtube", () => {
   }
 });
 
-test("manifest_does_not_declare_popup_or_settings_ui_yet", () => {
-  assert.equal(manifest.action, undefined);
+test("manifest_declares_popup_without_settings_ui_yet", () => {
+  assert.deepEqual(manifest.action, {
+    default_title: "DubFlow",
+    default_popup: "dist/popup.html",
+  });
   assert.equal(manifest.options_page, undefined);
   assert.equal(manifest.options_ui, undefined);
 });
