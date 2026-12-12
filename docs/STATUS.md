@@ -18,7 +18,7 @@ git diff --stat local-dev...spike/tts-models
 | `spike/audio-source` | `260d7f5`: review offline đạt, 28 test qua. Oracle dừng vì bot-check ở metadata video đầu | Đo 20 video trên mạng nhà, có và không Deno, không cookie. Kiểm track và offset ở phút 6 rồi tua về phút 2. Không tự thử lại trên Oracle |
 | `spike/batch-translation` | `1694a76`: 32 test offline đạt. `completion` yêu cầu ít nhất 5 lượt. Bộ đánh giá chặn retry mâu thuẫn và vẫn nhận dữ liệu cũ đủ lượt dù thiếu nhãn | Chờ review bản sửa. Chưa có số đo provider thật |
 | `spike/playback-sync` | `db759a7`: review độc lập đạt phần offline. Không phát câu cũ hay tự phát lại sau pause. Giữ `pausedBy` và `epoch` | Không chốt dừng clip tại biên. AudioWorklet mất marker cuối khi cố ý trễ 100 ms. Đây không phải phép đo loa |
-| `spike/server-access` | `55700da`: trên Chromium loopback, sau khi ép dừng worker, worker mới đọc đúng job ở trạng thái `running` rồi `complete` trong 3/3 lượt | Chờ review phép thử restart. Chưa xác nhận LNA, quyền tùy chọn đã cấp, phím thật hoặc bốn nhóm đích khác |
+| `spike/server-access` | `55700da`: review offline đạt. Trên Chromium Linux loopback, worker mới đọc đúng job từ `running` tới `complete` trong 3 lượt gốc và 6 lượt chạy lại. Harness truyền `jobId`, chưa kiểm khôi phục từ storage | Đo trên Chrome và Edge thật, gồm LNA, quyền tùy chọn, phím thật và bốn nhóm đích còn lại |
 | `spike/tts-models` | `347d3aa`: 37 test offline đạt. Runner kiểm thứ tự sự kiện và frame WAV cuối. Analyzer loại mẫu `synthetic` khi chọn ngưỡng TTFA | Chờ review bản sửa. Chưa kiểm MLX trên Mac, license tách nền hoặc trọng số thật |
 
 ## Đã xong
