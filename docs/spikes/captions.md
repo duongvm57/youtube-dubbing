@@ -6,7 +6,7 @@ Trạng thái hiện tại: checklist, mẫu đo và script tổng hợp đã s�
 
 Theo mục "Spike phụ đề" trong `docs/plan.md`, cổng do lead chọn là: chọn trước 14 video có track và 1 ca đối chứng không có phụ đề; trên từng trình duyệt có đăng nhập, đọc được ít nhất 12/14 qua một trong hai nguồn và nhận đúng ca không có track. Chạy không đăng nhập để đối chiếu. Thiếu dữ liệu thì chưa kết luận, và lỗi tải không được tính là không có track.
 
-Đợt này chỉ chuẩn bị đo. Nó không gọi YouTube, không đọc tài khoản hay cookie, không commit dữ liệu thật, không thay `json3ToCues`, và không đổi `.ael/`.
+Các test offline không gọi YouTube. Lệnh đo thật bên dưới gọi yt-dlp cho một video mỗi lần, không dùng cookie trình duyệt. Không commit dữ liệu thật.
 
 ## Tạo tác
 
@@ -78,13 +78,16 @@ Với nguồn `server`:
 
 1. Chạy `server_probe.py` với Python 3, Node và yt-dlp `2026.12.06` trên máy đo. Dùng JSON của nguồn `page` để lấy case, browser và trạng thái đăng nhập của phiên đối chiếu. Runner lấy video ID từ `videos.csv`, không dùng cookie hay trạng thái đăng nhập của browser. Chọn `--kind manual` hoặc `--kind asr` và đúng mã track của yt-dlp (ví dụ `en-orig` nếu đó là track ASR gốc).
 
+   Để đo playhead, giữ cùng tab, đúng track và bật phụ đề. Trên **cùng máy** với yt-dlp, chạy `const finishServer = window.__watchCaptionServer()` trong console sau khi probe trang hoàn tất. Không tua hoặc đổi video trong lúc lấy track. Chạy từ gốc repo, thay tên file local cho từng lần đo:
+
    ```sh
-   cd spikes/captions
-   python3 server_probe.py local local/page.json --lang en --kind manual > local/server.json
-   python3 captions_spike.py import-case local local/server.json
+   python3 spikes/captions/server_probe.py spikes/captions/local spikes/captions/local/page.json \
+     --lang en --kind manual --timing spikes/captions/local/timing.json > spikes/captions/local/server.json
    ```
 
-   Mỗi lệnh đo một case. Dùng tên file riêng cho từng lần. Dừng nếu bị chặn, không thử lại tự động. Nếu probe trang chưa có `status`, chưa dùng được JSON đó để nối hai phía.
+   Khi có `timing.json`, chạy `await finishServer(JSON.parse(prompt("JSON timing")))` trong cùng console và dán nội dung JSON vừa tạo. Probe dùng mốc thời gian và cue của **nguồn server**, tự tua tới cue có khoảng trống, quan sát phụ đề player, khôi phục vị trí và tải JSON để import theo mục 6. Chỉ dùng file timing của chính lần đo này, không chia sẻ file đó (có video ID). Nếu không có track hoặc có lỗi, dùng `server.json` trực tiếp. Dừng nếu bị chặn; không tự thử lại. Nếu probe trang chưa có `status`, chưa dùng được JSON đó để nối hai phía.
+
+   Cửa sổ lấy mẫu là 120 giây, chu kỳ 50 ms. Mẫu cách nhau từ 200 ms, đổi video, tua hoặc không quan sát được thời điểm vượt biên có thể làm thiếu dữ liệu. Không nhập `yes` hoặc `no` thay cho ô thiếu. Máy server và player khác nhau chưa được hỗ trợ đo đồng hồ ghép cặp.
 2. Dùng cùng nhãn `read`, `no_track`, `track_error`. Không suy ra `no_track` từ lỗi mạng, lỗi bot-check, 403 hoặc 429.
 3. Giữ response thật ngoài repo. Chỉ nhập nhãn, số đo và ghi chú ngắn vào CSV.
 
@@ -187,5 +190,5 @@ Một bản template trống cũng đã được chạy thử qua `init` và `su
 ## Phần chưa làm trong đợt chuẩn bị này
 
 - Chưa chọn video thật và chưa đo tay trên Chrome/Edge.
-- Probe trang và runner yt-dlp mới được kiểm offline. Runner đo từ lúc gọi yt-dlp tới khi Node parse và gộp xong, không gồm kiểm phiên bản. Nó không quan sát playhead: `next_minute_cue_ready` và `seek_timestamp_error_ms` phải được đo riêng rồi bổ sung theo mục 6. Không sao chép số đo của nguồn `page` sang nguồn `server`.
+- Probe trang và runner yt-dlp mới được kiểm offline. Runner đo từ lúc gọi yt-dlp tới khi Node parse và gộp xong, không gồm kiểm phiên bản. Không sao chép số đo của nguồn `page` sang nguồn `server`. Khi không có cue phù hợp hoặc không thấy phụ đề hiện sau tua, offset vẫn để trống.
 - Chưa thay fixture phụ đề của khung dự án bằng response trình duyệt thật. Việc này cần quyết định riêng vì repo hiện public và dữ liệu thật không được commit trong đợt này.

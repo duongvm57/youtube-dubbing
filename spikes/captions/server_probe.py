@@ -19,7 +19,7 @@ def failure(kind="other"):
     return {"status": "track_error", "error_kind": kind}
 
 
-def measure(binary, video_id, lang, kind):
+def measure(binary, video_id, lang, kind, timing=None):
     if not csv_gate.YOUTUBE_VIDEO_ID.fullmatch(video_id) or not re.fullmatch(r"[a-zA-Z0-9-]+", lang):
         raise ValueError("Video ID hoặc mã ngôn ngữ không hợp lệ")
     base = [binary, "--ignore-config", "--no-cookies", "--no-cookies-from-browser"]
@@ -35,6 +35,7 @@ def measure(binary, video_id, lang, kind):
             "--print", "%(.{id,requested_subtitles})j", "-o", "track.%(ext)s",
             f"https://www.youtube.com/watch?v={video_id}",
         ]
+        epoch_ms = time.time_ns() // 1_000_000
         started = time.monotonic()
         try:
             proc = subprocess.run(command, cwd=work, capture_output=True, timeout=90)
@@ -73,8 +74,12 @@ def measure(binary, video_id, lang, kind):
         counts = json.loads(parsed.stdout)
         if not counts["text_cue_count"]:
             return failure()
-        return {"status": "read", **counts,
-                "first_cue_latency_ms": round((time.monotonic() - started) * 1000)}
+        elapsed = round((time.monotonic() - started) * 1000)
+        minutes = counts.pop("minutes")
+        target = counts.pop("target")
+        if timing is not None:
+            timing.update(video=video_id, started=epoch_ms, ready=epoch_ms + elapsed, minutes=minutes, target=target)
+        return {"status": "read", **counts, "first_cue_latency_ms": elapsed}
 
 
 def main():
@@ -84,6 +89,7 @@ def main():
     parser.add_argument("--lang", required=True)
     parser.add_argument("--kind", choices=["manual", "asr"], required=True)
     parser.add_argument("--yt-dlp", default="yt-dlp")
+    parser.add_argument("--timing", type=Path, help="Ghi mốc đo local cho cùng máy với player")
     args = parser.parse_args()
     page = csv_gate.load_case_import(args.page)
     csv_gate.validate_case_import(page)
@@ -96,9 +102,15 @@ def main():
     if not video_id:
         raise ValueError("Chưa có video_ref")
     binary = str(Path(args.yt_dlp).resolve()) if Path(args.yt_dlp).is_file() else args.yt_dlp
-    result = measure(binary, video_id, args.lang, args.kind)
+    if args.timing and args.timing.exists():
+        raise ValueError("File timing đã tồn tại, chọn đường dẫn mới")
+    timing = {}
+    result = measure(binary, video_id, args.lang, args.kind, timing)
     result["notes"] = f"yt-dlp={VERSION};track={args.lang};kind={args.kind}"
     page["sources"] = {"server": result}
+    if timing and args.timing:
+        with args.timing.open("x", encoding="utf-8") as output:
+            json.dump({**timing, "payload": page}, output)
     print(json.dumps(page, ensure_ascii=False))
 
 

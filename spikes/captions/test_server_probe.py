@@ -13,7 +13,7 @@ FIXTURE = Path(__file__).resolve().parents[2] / "extension/test/fixtures/caption
 
 
 class ServerProbeTest(unittest.TestCase):
-    def run_fixture(self, body=None, error=b"", requested=True, url=""):
+    def run_fixture(self, body=None, error=b"", requested=True, url="", timing=None):
         run = subprocess.run
 
         def offline(cmd, **kwargs):
@@ -35,7 +35,17 @@ class ServerProbeTest(unittest.TestCase):
             return subprocess.CompletedProcess(cmd, int(bool(error)), json.dumps(info).encode(), error)
 
         with patch.object(probe.subprocess, "run", offline):
-            return probe.measure("fake-yt-dlp", VIDEO, "en", "asr")
+            return probe.measure("fake-yt-dlp", VIDEO, "en", "asr", timing)
+
+    def test_timing_contains_only_local_offsets_and_no_caption_text(self):
+        timing = {}
+        body = b'{"events":[{"tStartMs":63000,"dDurationMs":500,"segs":[{"utf8":"private text"}]}]}'
+        result = self.run_fixture(body, timing=timing)
+        self.assertEqual(timing["ready"] - timing["started"], result["first_cue_latency_ms"])
+        self.assertEqual(timing["target"], {"startS": 63, "endS": 63.5})
+        self.assertEqual(timing["minutes"], [1])
+        self.assertNotIn("private text", json.dumps(timing))
+        self.assertNotIn("video", result)
 
     def test_shared_converter_and_partial_import(self):
         result = self.run_fixture(FIXTURE.read_bytes())

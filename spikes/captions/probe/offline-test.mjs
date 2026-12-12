@@ -336,7 +336,18 @@ async function runOne(caseId, overrides, probeOverrides) {
   for (let index = 1; index <= 5; index += 1) {
     rows.push(await runOne("SPA" + index, { transport: index % 2 ? "xhr" : "fetch" }));
   }
-  const payload = { rows, userAgent: navigator.userAgent, downloadClicks: window.__downloadClicks };
+  window.__fakeScenario = { ...baseScenario, body: sparseBody(), seekSimulation: true };
+  installPlayer(window.__fakeScenario);
+  const finish = window.__watchCaptionServer();
+  const started = Date.now();
+  await new Promise(resolve => setTimeout(resolve, 150));
+  const paired = await finish({ video: "fixture", started, ready: started + 100, minutes: [1],
+    target: {startS: 5, endS: 7}, payload: {case_id: "V01", sources: {server: {status: "read"}}} });
+  const finishLate = window.__watchCaptionServer();
+  const late = await finishLate({ video: "fixture", started: started - 5000, ready: started - 2000,
+    minutes: [1], target: null, payload: {case_id: "V02", sources: {server: {status: "read"}}} });
+  if ("next_minute_cue_ready" in late.sources.server) throw new Error("Missing samples must stay unknown");
+  const payload = { rows, paired, userAgent: navigator.userAgent, downloadClicks: window.__downloadClicks };
   document.getElementById("results").textContent = btoa(JSON.stringify(payload));
 })();
 `;
@@ -366,7 +377,7 @@ function assertBlank(value, message) {
   assert(value === "", message);
 }
 
-function validate(rows, downloadClicks) {
+function validate({ rows, downloadClicks, paired }) {
   const expectedTopKeys = ["case_id", "browser", "browser_version", "auth", "sources"];
   const expectedPageKeys = [
     "status",
@@ -380,7 +391,9 @@ function validate(rows, downloadClicks) {
   ];
   assert(Array.isArray(rows), "payload không có rows");
   assert(rows.length === 17, `cần 17 kết quả, nhận ${rows.length}`);
-  assert(downloadClicks === 1, `download click=${downloadClicks}, kỳ vọng 1`);
+  assert(paired.sources.server.next_minute_cue_ready === "yes", "Thiếu playhead nguồn server");
+  assert(Math.abs(paired.sources.server.seek_timestamp_error_ms) < 300, "Thiếu phép đo seek nguồn server");
+  assert(downloadClicks === 3, `download click=${downloadClicks}, kỳ vọng 3`);
   for (const row of rows) {
     assert(row && typeof row === "object", "có kết quả null");
     assert(JSON.stringify(Object.keys(row).sort()) === JSON.stringify([...expectedTopKeys].sort()), `row ${row.case_id} không đúng top-level schema`);
@@ -490,7 +503,7 @@ function main() {
       throw new Error(`không thấy kết quả trong DOM: ${result.stdout.slice(-1000)}`);
     }
     const payload = JSON.parse(Buffer.from(match[1], "base64").toString("utf8"));
-    validate(payload.rows, payload.downloadClicks);
+    validate(payload);
     if (exportTarget) {
       const exported = payload.rows.find((row) => row.case_id === exportTarget.caseId);
       assert(exported, `không có case export ${exportTarget.caseId}`);

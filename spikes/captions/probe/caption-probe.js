@@ -749,16 +749,71 @@
     });
   }
 
+  // Observe the browser clock during a separate, local yt-dlp run. Never fetch from the page.
+  function watchServerProbe() {
+    const player = getPlayer();
+    const videoId = player?.getPlayerResponse()?.videoDetails?.videoId;
+    if (!videoId) throw new Error("Player chưa sẵn sàng");
+    const sameVideo = () => getPlayer() === player && player.getPlayerResponse()?.videoDetails?.videoId === videoId;
+    const samples = [];
+    let changed = false;
+    const record = () => {
+      if (!sameVideo()) changed = true;
+      samples.push({ at: Date.now(), position: playerTime(player) });
+    };
+    record();
+    const timer = setInterval(record, 50);
+    const expiry = setTimeout(() => clearInterval(timer), 120000);
+    return async ({ video, started, ready, minutes, target, payload }) => {
+      clearInterval(timer);
+      clearTimeout(expiry);
+      if (changed || !sameVideo() || video !== videoId) throw new Error("Video đã đổi");
+      const start = samples.findLast(sample => sample.at <= started);
+      const end = samples.find(sample => sample.at >= ready);
+      const row = payload.sources.server;
+      if (start && end && started <= ready && started - start.at < 200 && end.at - ready < 200) {
+        const windowSamples = samples.filter(s => s.at >= start.at && s.at <= end.at);
+        const continuous = windowSamples.every((s, i) => {
+          if (!Number.isFinite(s.position)) return false;
+          if (!i) return true;
+          const prior = windowSamples[i - 1];
+          return s.at - prior.at < 200 && s.position >= prior.position && s.position - prior.position < 1;
+        });
+        if (continuous) {
+          const minute = Math.floor(start.position / 60) + 1;
+          if (!minutes.includes(minute) || end.position < minute * 60) {
+            row.next_minute_cue_ready = minutes.includes(minute) ? "yes" : "no";
+          } else if (windowSamples.some(s => s.at <= ready && s.position >= minute * 60)) {
+            row.next_minute_cue_ready = "no";
+          }
+        }
+      }
+      if (target) {
+        const notes = [];
+        const error = await measureSeekTimestampError(player, [target], {}, notes);
+        if (Number.isFinite(error)) row.seek_timestamp_error_ms = error;
+        else console.warn(notes.join(";"));
+      }
+      if (!sameVideo()) throw new Error("Video đã đổi");
+      downloadResult(payload);
+      return payload;
+    };
+  }
+
   if (typeof window === "undefined") {
     const payload = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
     const cues = json3ToCuesProbe(payload);
+    const target = findSeekTarget(cues)?.cue;
     console.log(JSON.stringify({
       text_cue_count: cues.length,
       segment_count: groupCuesForProbe(cues).length,
+      minutes: [...new Set(cues.map(cue => Math.floor(cue.startS / 60)))],
+      target: target ? { startS: target.startS, endS: target.endS } : null,
     }));
     return;
   }
 
+  window.__watchCaptionServer = watchServerProbe;
   const previousRunner = window.__captionProbeRun;
   if (!previousRunner) {
     window.__captionProbeRun = runMeasurement;
