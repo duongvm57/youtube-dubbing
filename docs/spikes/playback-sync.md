@@ -294,6 +294,12 @@ Chạy `node test/web-audio-tail.mjs` từ `spikes/playback-sync/`. Chromium 159
 
 Cả 42 kênh có marker đầu. Độ trễ 100 ms là đầu vào cố ý, không phải số đo mới. Ở tỉ lệ 2,5, ngay cả khi khởi phát đúng giờ, công thức giới hạn tốc độ khiến clip dài hơn cửa sổ phát 750 ms tại 1× và 500 ms tại 1,5×. Chuyển sang WebAudio không tự giải quyết việc mất âm cuối. Scheduler phải xét thời điểm kết thúc audio thực tế và khoảng trống trước câu tiếp theo. Không áp dụng “phát hết” vô điều kiện khi đã seek, đổi video hoặc clip hết hiệu lực.
 
+## Đối chứng thời gian thực
+
+`node test/live-tail.mjs` chạy lại cùng 14 tổ hợp trên `AudioContext` 48 kHz và đếm mẫu PCM tại đầu vào `AudioWorklet` trong Chromium 159.0.8154.6. Máy Oracle 4 CPU, load average trước khi chạy 0,14 / 0,20 / 0,27. Cả 42 đường có marker đầu. Khi dừng tại biên, 12/14 đường bắt đầu đúng giờ giữ marker cuối, hai đường tỉ lệ 2,5 mất marker. Khi cố ý bắt đầu trễ 100 ms, 0/14 đường dừng tại biên và 14/14 đường phát hết giữ marker cuối. Không có timeout hay assertion lỗi.
+
+Đây là phép đo tín hiệu của `AudioBufferSourceNode` với thời điểm bắt đầu và dừng đã đặt trước. Không suy ra độ trễ tự nhiên của `HTMLAudioElement`, hành vi Scheduler khi đổi tốc độ giữa câu, hoặc âm thanh thực ra loa.
+
 ## Hạn chế còn lại
 
 - Không có acoustic loopback; phép kiểm marker offline không kết luận được người nghe thấy lệch bao nhiêu.
