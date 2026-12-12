@@ -20,7 +20,3 @@ export const DEFAULT_SERVER_ENDPOINT: ServerEndpoint = {
   url: DEFAULT_SERVER_URL,
   kind: "local",
 };
-
-export function classifyServerEndpoint(_input: string | URL): ServerEndpoint {
-  throw new Error("chưa implement");
-}
