@@ -85,3 +85,7 @@ class ServerProbeTest(unittest.TestCase):
     def test_translated_track_not_counted_as_original(self):
         result = self.run_fixture(FIXTURE.read_bytes(), url="https://example.invalid/?tlang=en")
         self.assertEqual(result, probe.failure())
+
+
+if __name__ == "__main__":
+    unittest.main()

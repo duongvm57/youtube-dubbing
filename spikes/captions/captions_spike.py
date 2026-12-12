@@ -547,20 +547,49 @@ def metric_lines(measurements):
     return lines
 
 
+def overall_conclusion(evaluations, coverage_missing):
+    signed_in_gates = {browser: evaluations[(browser, "signed_in")]["gate"] for browser in BROWSERS}
+    incomplete_scopes = [
+        f"{browser}/{auth} ({len(evaluations[(browser, auth)]['incomplete_cases'])} case)"
+        for browser in BROWSERS
+        for auth in AUTHS
+        if evaluations[(browser, auth)]["incomplete_cases"]
+    ]
+    reasons = []
+    if coverage_missing:
+        reasons.append("Thiếu phủ nhóm video bắt buộc: " + ", ".join(coverage_missing))
+    if incomplete_scopes:
+        reasons.append("Thiếu dữ liệu bắt buộc ở " + ", ".join(incomplete_scopes))
+    inconclusive_signed_in = [browser for browser, gate in signed_in_gates.items() if gate == "INCONCLUSIVE"]
+    if inconclusive_signed_in:
+        reasons.append("Gate signed_in chưa đủ ở " + ", ".join(inconclusive_signed_in))
+    if reasons:
+        return "INCONCLUSIVE", reasons
+    if all(gate == "PASS" for gate in signed_in_gates.values()):
+        return "PASS", ["Cả hai gate signed_in đều PASS và dữ liệu đối chiếu signed_out đã đủ"]
+    failed = [browser for browser, gate in signed_in_gates.items() if gate != "PASS"]
+    return "FAIL", ["Gate signed_in không đạt ở " + ", ".join(failed)]
+
+
 def build_report(directory, videos, measurements, coverage_missing, warnings):
     evaluations = {
         (browser, auth): evaluate_scope(videos, measurements, browser, auth, not coverage_missing)
         for browser in BROWSERS
         for auth in AUTHS
     }
+    overall, overall_reasons = overall_conclusion(evaluations, coverage_missing)
     lines = [
         "# Tổng hợp spike phụ đề",
         "",
+        "## Kết luận tổng thể",
+        "",
+        f"**{overall}**. {'; '.join(overall_reasons)}.",
+        "",
         f"Dữ liệu: `{directory}`",
         "",
-        "Cổng go/no-go chỉ dùng `signed_in`. `signed_out` chỉ để đối chiếu. Nếu còn ô signed-in thiếu dữ liệu hoặc thiếu nhóm video bắt buộc thì trạng thái là `INCONCLUSIVE`, không kết luận pass hay fail. Lỗi tải không được tính là không có track. p50/p95 dùng nearest-rank trên các hàng `read`.",
+        "Bảng ngưỡng bên dưới chỉ tính 12/14 và ca control trên `signed_in` của từng browser. Kết luận tổng thể là INCONCLUSIVE khi thiếu bất kỳ dữ liệu bắt buộc nào của ma trận 2 browser × 2 trạng thái × 2 nguồn trên 15 video, thiếu coverage, hoặc một gate `signed_in` chưa kết luận. Khi dữ liệu đã đủ, tỷ lệ đọc thấp hoặc control sai của `signed_out` không làm kết luận tổng thể FAIL. Lỗi tải không được tính là không có track. p50/p95 dùng nearest-rank trên các hàng `read`.",
         "",
-        "## Cổng go/no-go có đăng nhập",
+        "## Ngưỡng signed_in theo browser",
         "",
         "| browser | đọc được | ca không track | case còn thiếu | gate |",
         "|---|---:|---|---:|---|",

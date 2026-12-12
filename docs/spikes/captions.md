@@ -14,8 +14,9 @@ Các test offline không gọi YouTube. Lệnh đo thật bên dưới gọi yt-
 |---|---|
 | `spikes/captions/videos.template.csv` | Mẫu chọn 15 video, gồm 14 case `expected_track=yes` và 1 case `no`. Tag gợi ý phủ manual, ASR, nhiều ngôn ngữ, có tiếng Việt và Shorts. |
 | `spikes/captions/measurements.template.csv` | Mẫu 120 hàng cho Chrome/Edge × đăng nhập/không đăng nhập × nguồn page/server × 15 video. |
-| `spikes/captions/captions_spike.py` | Tạo mẫu, import JSON từng case, kiểm dữ liệu, tổng hợp ngưỡng 12/14 và ca không track, tính p50/p95, tự kiểm offline bằng dữ liệu tổng hợp. |
+| `spikes/captions/captions_spike.py` | Tạo mẫu, import JSON từng case, kiểm dữ liệu, tổng hợp ngưỡng 12/14 và ca không track trên signed_in, kết luận tổng thể, tính p50/p95, tự kiểm offline bằng dữ liệu tổng hợp. |
 | `spikes/captions/test_import_concurrency.py` | Regression test subprocess cho import/init đồng thời, conflict và duplicate JSON key. |
+| `spikes/captions/test_report_conclusion.py` | Regression test kết luận tổng thể qua report cho dữ liệu thiếu, signed_out thấp và signed_in fail. |
 | `spikes/captions/.gitignore` | Chặn file CSV đã điền, thư mục `local/`, lock/temp file và report sinh ra bị commit nhầm. |
 
 ## Quy ước dữ liệu
@@ -37,8 +38,9 @@ Script áp dụng các quy tắc sau cho từng browser ở trạng thái `signe
 5. Với `read`, `text_cue_count` và `segment_count` phải dương, và `segment_count` không được vượt `text_cue_count`. Vi phạm là lỗi dữ liệu, không phải một kết quả đo.
 6. `video_ref` được chuẩn hóa về video id trước khi so trùng. Các dạng watch URL, Shorts URL, youtu.be và bare id của cùng một video đều bị chặn là trùng nhau.
 7. Một browser chỉ được có một `browser_version` trong cùng CSV. Trộn version là lỗi dữ liệu.
-8. Nếu còn case incomplete hoặc thiếu một nhóm video bắt buộc theo Plan, gate của browser đó là `INCONCLUSIVE`. Chỉ khi dữ liệu signed-in đủ và phủ đủ nhóm, script mới trả `PASS` hoặc `FAIL`.
-9. `signed_out` được tổng hợp cùng cấu trúc để đối chiếu, nhưng không tham gia ngưỡng PASS/FAIL. Spike chưa thể đóng nếu phần đối chiếu này còn thiếu.
+8. Nếu còn case incomplete trong phạm vi `signed_in` hoặc thiếu một nhóm video bắt buộc theo Plan, gate của browser đó là `INCONCLUSIVE`. Chỉ khi dữ liệu signed-in đủ và phủ đủ nhóm, script mới trả `PASS` hoặc `FAIL` cho browser đó.
+9. `signed_out` được tổng hợp cùng cấu trúc để đối chiếu, nhưng không tham gia ngưỡng PASS/FAIL của từng browser. Phần đối chiếu này vẫn là dữ liệu bắt buộc: kết luận tổng thể là `INCONCLUSIVE` khi thiếu bất kỳ dữ liệu bắt buộc nào trong ma trận 2 browser × 2 trạng thái × 2 nguồn trên 15 video, thiếu coverage, hoặc gate `signed_in` chưa kết luận.
+10. Khi dữ liệu đã đủ, kết luận tổng thể là `PASS` khi cả hai gate `signed_in` đều `PASS`, và là `FAIL` khi một trong hai không đạt. Tỷ lệ `signed_out` thấp hoặc control `signed_out` sai không làm kết luận tổng thể `FAIL`.
 
 Metric bắt buộc của một hàng `read` gồm `first_cue_latency_ms`, `next_minute_cue_ready`, `seek_timestamp_error_ms`, `text_cue_count` và `segment_count`. p50/p95 trong report dùng nearest-rank trên các hàng `read` của từng browser × auth × source.
 
@@ -151,7 +153,7 @@ Schema ngắn:
 python3 spikes/captions/captions_spike.py summarize spikes/captions/local > spikes/captions/local/summary.md
 ```
 
-Đọc bảng "Cổng go/no-go có đăng nhập" trước. `PASS` hay `FAIL` chỉ có ý nghĩa khi không còn dữ liệu signed-in thiếu và danh sách video phủ đủ nhóm bắt buộc. Nếu một browser là `INCONCLUSIVE`, cần đo bù ô thiếu hoặc sửa phủ video rồi chạy lại. Phần signed-out và các metric p50/p95 là bằng chứng để lead quyết định, không phải kết luận tự động của script.
+Đọc "Kết luận tổng thể" ngay đầu report trước. `INCONCLUSIVE` nghĩa là chưa đủ bằng chứng: đo bù ô thiếu trong toàn ma trận hoặc sửa coverage rồi chạy lại. Bảng "Ngưỡng signed_in theo browser" chỉ giải thích ngưỡng 12/14 và control trên `signed_in` của từng browser; nó không phải kết luận chung. Khi signed_out đã đầy đủ, tỷ lệ đọc thấp hoặc control sai ở signed_out chỉ là bằng chứng đối chiếu cho lead và không làm kết luận tổng thể `FAIL`. Các metric p50/p95 cũng là bằng chứng phụ, không phải kết luận tự động của script.
 
 ## Kiểm offline đã chuẩn bị
 
@@ -179,13 +181,14 @@ self-test mixed-versions: rejected
 self-test import-case: fill, chặn ghi đè và chặn trộn version
 ```
 
-Regression test race và duplicate JSON nằm riêng để có thể chạy lặp mà không làm chậm self-test tổng hợp:
+Regression test kết luận tổng thể của report, race và duplicate JSON nằm riêng để có thể chạy lặp mà không làm chậm self-test tổng hợp:
 
 ```sh
+python3 spikes/captions/test_report_conclusion.py -v
 python3 spikes/captions/test_import_concurrency.py -v
 ```
 
-Một bản template trống cũng đã được chạy thử qua `init` và `summarize`; cả Chrome và Edge đều ra `INCONCLUSIVE`, đúng yêu cầu không kết luận khi thiếu dữ liệu.
+Một bản template trống cũng đã được chạy thử qua `init` và `summarize`; cả Chrome và Edge đều ra `INCONCLUSIVE` trong bảng ngưỡng, và kết luận tổng thể cũng là `INCONCLUSIVE`, đúng yêu cầu không kết luận khi thiếu dữ liệu.
 
 ## Phần chưa làm trong đợt chuẩn bị này
 
