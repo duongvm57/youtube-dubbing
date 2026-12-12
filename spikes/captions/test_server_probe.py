@@ -65,6 +65,15 @@ class ServerProbeTest(unittest.TestCase):
             rows = gate.read_csv(directory / "measurements.csv", gate.MEASUREMENT_FIELDS)
             self.assertEqual([row["text_cue_count"] for row in rows[:2]], ["195", "195"])
 
+    def test_continuous_target_exports_only_transition_times(self):
+        timing = {}
+        body = json.dumps({"events": [
+            {"tStartMs": i * 3000, "dDurationMs": 3000, "segs": [{"utf8": text}]}
+            for i, text in enumerate(("previous", "target", "later"))
+        ]}).encode()
+        self.run_fixture(body, timing=timing)
+        self.assertEqual(timing["target"], {"previousStartS": 0, "startS": 3, "endS": 6})
+
     def test_absence_is_distinct_from_failure(self):
         self.assertEqual(self.run_fixture(requested=False), {"status": "no_track"})
         self.assertEqual(self.run_fixture(b""), probe.failure("0_byte"))

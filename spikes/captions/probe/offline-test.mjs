@@ -345,6 +345,13 @@ async function runOne(caseId, overrides, probeOverrides) {
     tStartMs: index * 3000, dDurationMs: 3000, segs: [{ utf8 }],
   })) });
   rows.push(await runOne("dense", { body: dense, seekSimulation: true }, { measureSeek: true }));
+  const serverTransitions = [];
+  for (const previousStartS of [0, 1]) {
+    const observe = window.__watchCaptionServer();
+    const measured = await observe({ video: "fixture", started: 0, ready: 0, minutes: [],
+      target: {previousStartS, startS: 3, endS: 6}, payload: {case_id: "dense", sources: {server: {status: "read"}}} });
+    serverTransitions.push(measured.sources.server.seek_timestamp_error_ms ?? null);
+  }
   rows.push(await runOne("denseMismatch", { body: dense, seekSimulation: true, wrongCaption: true },
     { measureSeek: true, seekTimeoutMs: 3500 }));
   const switched = await runOne("switchDuringSeek",
@@ -366,7 +373,7 @@ async function runOne(caseId, overrides, probeOverrides) {
   const late = await finishLate({ video: "fixture", started: started - 5000, ready: started - 2000,
     minutes: [1], target: null, payload: {case_id: "V02", sources: {server: {status: "read"}}} });
   if ("next_minute_cue_ready" in late.sources.server) throw new Error("Missing samples must stay unknown");
-  const payload = { rows, paired, interrupted, userAgent: navigator.userAgent, downloadClicks: window.__downloadClicks };
+  const payload = { rows, paired, interrupted, serverTransitions, userAgent: navigator.userAgent, downloadClicks: window.__downloadClicks };
   document.getElementById("results").textContent = btoa(JSON.stringify(payload));
 })();
 `;
@@ -396,7 +403,10 @@ function assertBlank(value, message) {
   assert(value === "", message);
 }
 
-function validate({ rows, downloadClicks, paired, interrupted }) {
+function validate({ rows, downloadClicks, paired, interrupted, serverTransitions }) {
+  assert(Number.isFinite(serverTransitions[0]) && Math.abs(serverTransitions[0]) < 100,
+    "Thiếu phép đo server khi hai cue liên tục");
+  assert(serverTransitions[1] === null, "Không ghép hai cue khác mốc thời gian");
   assert(!interrupted.staleSeek && !interrupted.stalePause, "Probe đã tua hoặc pause video mới");
   assertBlank(interrupted.row.seek_timestamp_error_ms, "Không lấy timestamp từ video mới");
   assert(interrupted.row.notes.includes("video_changed"), "Thiếu lý do hủy đo");
@@ -420,7 +430,7 @@ function validate({ rows, downloadClicks, paired, interrupted }) {
     "Không đo nhầm cue khi chữ không khớp");
   assert(paired.sources.server.next_minute_cue_ready === "yes", "Thiếu playhead nguồn server");
   assert(Math.abs(paired.sources.server.seek_timestamp_error_ms) < 300, "Thiếu phép đo seek nguồn server");
-  assert(downloadClicks === 3, `download click=${downloadClicks}, kỳ vọng 3`);
+  assert(downloadClicks === 5, `download click=${downloadClicks}, kỳ vọng 5`);
   for (const row of rows) {
     assert(row && typeof row === "object", "có kết quả null");
     assert(JSON.stringify(Object.keys(row).sort()) === JSON.stringify([...expectedTopKeys].sort()), `row ${row.case_id} không đúng top-level schema`);
@@ -513,7 +523,7 @@ function main() {
         "--no-sandbox",
         "--disable-gpu",
         "--disable-dev-shm-usage",
-        "--virtual-time-budget=20000",
+        "--virtual-time-budget=30000",
         "--dump-dom",
         pathToFileURL(htmlPath).href,
       ],

@@ -5,6 +5,7 @@
   const PATCH_KEY = "__captionProbeTimedtextPatch__";
   const ACTIVE_KEY = "__captionProbeActive__";
   const RESULT_KEY = "__captionProbeLastResult__";
+  let lastTransition = null;
 
   function emptyRow() {
     return {
@@ -620,6 +621,7 @@
   }
 
   async function measure(userConfig) {
+    lastTransition = null;
     const config = {
       timeoutMs: 15000,
       download: true,
@@ -758,6 +760,10 @@
       }
 
       const readyPlayheadS = playerTime(player);
+      const transition = findSeekTarget(cues, true);
+      if (transition?.previous && !translationLanguage) {
+        lastTransition = { videoId, caseId: row.case_id, previous: transition.previous, cue: transition.cue };
+      }
       row.status = "read";
       row.first_cue_latency_ms = Math.max(0, Math.round(performance.now() - started));
       row.next_minute_cue_ready = computeNextMinuteReady(cues, startPlayheadS, readyPlayheadS);
@@ -789,6 +795,7 @@
   // Observe the browser clock during a separate, local yt-dlp run. Never fetch from the page.
   function watchServerProbe() {
     const player = getPlayer();
+    const reference = lastTransition;
     const videoId = player?.getPlayerResponse()?.videoDetails?.videoId;
     if (!videoId) throw new Error("Player chưa sẵn sàng");
     const sameVideo = () => getPlayer() === player && player.getPlayerResponse()?.videoDetails?.videoId === videoId;
@@ -827,7 +834,15 @@
       }
       if (target) {
         const notes = [];
-        const error = await measureSeekTimestampError(player, videoId, [target], {}, notes);
+        let cues = [target];
+        if (target.previousStartS !== undefined) {
+          // Match the transition in memory; the server never exports caption text.
+          const matches = reference?.videoId === videoId && reference.caseId === payload.case_id &&
+            reference.previous.startS === target.previousStartS && reference.cue.startS === target.startS &&
+            reference.cue.endS === target.endS;
+          cues = matches ? [reference.previous, { ...target, text: reference.cue.text }] : [];
+        }
+        const error = await measureSeekTimestampError(player, videoId, cues, {}, notes);
         if (Number.isFinite(error)) row.seek_timestamp_error_ms = error;
         else console.warn(notes.join(";"));
       }
@@ -840,12 +855,13 @@
   if (typeof window === "undefined") {
     const payload = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
     const cues = json3ToCuesProbe(payload);
-    const target = findSeekTarget(cues)?.cue;
+    const selection = findSeekTarget(cues, true);
+    const target = selection?.cue;
     console.log(JSON.stringify({
       text_cue_count: cues.length,
       segment_count: groupCuesForProbe(cues).length,
       minutes: [...new Set(cues.map(cue => Math.floor(cue.startS / 60)))],
-      target: target ? { startS: target.startS, endS: target.endS } : null,
+      target: target ? { startS: target.startS, endS: target.endS, previousStartS: selection.previous?.startS } : null,
     }));
     return;
   }
