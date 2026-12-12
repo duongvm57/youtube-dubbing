@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+umask 077
+mkdir -p local
+exec 9>local/run.lock
+flock -n 9 || { echo 'Đã có phiên đo đang chạy.' >&2; exit 1; }
+if [[ ${1:-} == --report ]]; then
+  exec python3 captions_spike.py summarize local/matrix
+fi
+if [[ $# -ne 0 ]]; then echo 'Cách dùng: spikes/captions/run [--report]' >&2; exit 2; fi
+if ! command -v powershell.exe >/dev/null && [[ -z ${DISPLAY:-}${WAYLAND_DISPLAY:-} ]]; then
+  echo 'Cần desktop Linux với Chrome và Edge Stable hoặc WSL kết nối Windows. Không dùng headless cho gate.' >&2
+  exit 1
+fi
+node -e 'if (parseInt(process.versions.node) < 24) process.exit(1)' || { echo 'Cần Node.js 24 và npm.' >&2; exit 1; }
+if [[ $(local/env/bin/yt-dlp --version 2>/dev/null || true) != 2026.12.06 ]]; then
+  if command -v uv >/dev/null; then
+    [[ -x local/env/bin/python ]] || uv venv local/env
+    uv pip install --python local/env/bin/python 'yt-dlp==2026.12.06'
+  else
+    python3 -m venv local/env
+    local/env/bin/python -m pip install 'yt-dlp==2026.12.06'
+  fi
+fi
+export PATH="$PWD/local/env/bin:$PATH"
+npm --prefix ../../.agents/skills/verify ci --ignore-scripts --no-audit --no-fund
+exec node matrix.mjs
