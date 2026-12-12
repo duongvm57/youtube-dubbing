@@ -10,6 +10,18 @@ Trong bản sao matrix cùng thư mục, đặt `adapterCommand` thành `["pytho
 - Adapter bật `HF_HUB_OFFLINE`, kiểm sample rate và số luồng của engine. `first_audio` tính khi nhận chunk PCM float32 không rỗng đầu tiên, không phải thời điểm nghe được. Stream toàn số 0, rỗng hoặc có NaN/Inf báo lỗi. Không lưu audio.
 - Từ gốc repo chạy `uv run --no-project --with numpy python -m unittest discover -s spikes/tts-models`. Test dùng engine giả, chưa chứng minh SDK nạp được trọng số trên máy đích.
 
+## Adapter Demucs CPU
+
+Đặt `adapterCommand` thành `["python", "demucs_adapter.py"]` với Python có Demucs 4.0.1. `adapterConfig.modelDir` trỏ đến thư mục model local tin cậy đã kiểm hash, `adapterConfig.modelName` là tên model hoặc signature trong thư mục đó. Không dùng checkpoint chưa xác minh. Đầu vào là WAV PCM 16-bit có số kênh và sample rate khớp model.
+
+Adapter xử lý từng khối 30 giây, cộng các stem không phải `vocals`, giữ cả khối cuối ngắn hơn và không ghi audio ra đĩa. `first_segment` chỉ phát sau khi tính xong khối đầu. Pause có hiệu lực giữa các khối, không ngắt inference đang chạy. Không dùng thời gian này làm số đo độ trễ truyền mạng hay chất lượng nghe tại chỗ nối. Job không có tín hiệu nền nào bị loại khỏi benchmark.
+
+Từ gốc repo, chạy test tensor với hàm `apply_model` của Demucs và mạng tổng hợp, không tải trọng số:
+
+```sh
+uv run --no-project --with numpy --with torch==2.8.0 --with torchaudio==2.8.0 --with demucs==4.0.1 python -m unittest discover -s spikes/tts-models -v
+```
+
 ## Mục tiêu đo
 
 Với mỗi máy đích trong Plan là Oracle ARM, Mac M1 Pro và Windows Ryzen 7 7840HS, báo cáo cuối cùng phải có:

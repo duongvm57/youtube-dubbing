@@ -13,6 +13,7 @@ import argparse
 import collections
 import hashlib
 import json
+import math
 import os
 import platform
 import queue
@@ -532,9 +533,15 @@ def collect_separation(
         except TimeoutError:
             break
         event_type = event.get("type")
+        if event_type in {"first_segment", "done", "error"} and event.get("requestId") != sent["requestId"]:
+            errors.append("separation event with wrong requestId")
+            break
         if event.get("requestId") not in {sent["requestId"], None}:
             continue
         if event_type == "first_segment":
+            if first_segment is not None or event.get("segmentIndex") != 0:
+                errors.append("duplicate or invalid first_segment")
+                break
             first_segment = event
         elif event_type == "done":
             done = event
@@ -543,15 +550,25 @@ def collect_separation(
         elif event_type in {"adapter_error", "adapter_exit"}:
             errors.append(str(event.get("error", f"adapter exited: {event.get('returncode')}")))
             break
-    error = None
-    if done is None:
+    output_duration = done.get("outputDurationS") if done else None
+    count = done.get("segmentCount") if done else None
+    error = errors[0] if errors else None
+    if not errors and done is None:
         error = f"timeout waiting for {sent['requestId']}"
-        errors.append(error)
-    elif done.get("type") == "error":
+    elif done and done.get("type") == "error":
         error = str(done.get("error", "adapter error"))
+    elif done and first_segment is None:
+        error = "missing first_segment"
+    elif done and (type(output_duration) not in (int, float) or not math.isfinite(output_duration)
+                   or output_duration <= 0):
+        error = "invalid outputDurationS"
+    elif done and (type(count) is not int or count != math.ceil(output_duration / 30)):
+        error = "invalid segmentCount"
+    if error and not errors:
         errors.append(error)
     total_s = (done["_receivedAt"] - sent["startedAt"]) if done and "_receivedAt" in done else None
-    output_duration = done.get("outputDurationS") if done else None
+    if error:
+        output_duration = None
     record = {
         **base,
         "recordType": "separation_job",
@@ -561,7 +578,7 @@ def collect_separation(
         "totalS": total_s,
         "outputDurationS": output_duration,
         "rtf": (total_s / float(output_duration)) if total_s is not None and output_duration else None,
-        "segmentCount": done.get("segmentCount") if done else None,
+        "segmentCount": count if not error else None,
         "cpuS": done.get("cpuS") if done else None,
         "error": error,
         "synthetic": bool(done.get("synthetic")) if done else False,

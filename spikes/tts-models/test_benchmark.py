@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import Mock
 
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -14,6 +15,20 @@ import benchmark
 
 
 class StatisticsTest(unittest.TestCase):
+    def test_separation_requires_valid_first_segment_and_output(self):
+        sent = dict(requestId="a", startedAt=1, requestOffsetS=0)
+        first = dict(type="first_segment", requestId="a", segmentIndex=0, _receivedAt=2)
+        done = dict(type="done", requestId="a", outputDurationS=30.1, segmentCount=2, _receivedAt=3)
+        for events in ([done], [first, first, done], [dict(first, requestId="b"), done],
+                       [first, dict(done, segmentCount=1)], [first, dict(done, outputDurationS="bad")],
+                       [first, dict(done, outputDurationS=float("nan"))]):
+            client = Mock()
+            client.next_event.side_effect = events
+            record, diagnostics = benchmark.collect_separation(client, sent, {}, 1, 2)
+            self.assertTrue(record["error"])
+            self.assertTrue(diagnostics["errors"])
+            self.assertIsNone(record["rtf"])
+
     def test_failed_run_cannot_set_measured_threshold(self) -> None:
         base = dict(machineId="m", ttsModelId="v", browserLoad=True, simulationValid=True,
                     stallCountMax=0, diagnosticErrorCount=0, errorCount=0, synthetic=False)
