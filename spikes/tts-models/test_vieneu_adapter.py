@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from importlib.util import find_spec
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -11,6 +12,30 @@ except ModuleNotFoundError:
 
 @unittest.skipIf(np is None, "Run with uv run --with numpy")
 class VieNeuTests(unittest.TestCase):
+    @unittest.skipUnless(find_spec("torch"), "Requires CPU PyTorch")
+    def test_legacy_local_snapshots_keep_distinct_prompt_formats(self):
+        import torch
+        from vieneu_adapter import load
+
+        self.addCleanup(torch.set_num_threads, torch.get_num_threads())
+        with tempfile.TemporaryDirectory() as root:
+            def factory(**options):
+                self.assertEqual(options["mode"], "standard")
+                self.assertIsNone(options["gguf_filename"])
+                self.assertEqual(options["backbone_device"], "cpu")
+                return SimpleNamespace(sample_rate=24000, _is_quantized_model=False,
+                                       get_preset_voice=lambda name: name)
+
+            config = dict(type="configure", kind="tts", threads=1, modelDir=root,
+                          modelId="vieneu-0p3b", voiceId="preset")
+            with self.assertRaises(ValueError):
+                load(config, factory)
+            (Path(root) / "model.safetensors").touch()
+            for model_id, chat in (("vieneu-0p3b", False), ("vieneu-0p5b", True)):
+                model, preset = load(dict(config, modelId=model_id), factory)
+                self.assertEqual(model.use_chat_format, chat)
+                self.assertEqual(preset, "preset")
+
     def test_local_graph_selection(self):
         from vieneu_adapter import load
 

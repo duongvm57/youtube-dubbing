@@ -10,6 +10,12 @@ Trong bản sao matrix cùng thư mục, đặt `adapterCommand` thành `["pytho
 - Adapter bật `HF_HUB_OFFLINE`, kiểm sample rate và số luồng của engine. `first_audio` tính khi nhận chunk PCM float32 không rỗng đầu tiên, không phải thời điểm nghe được. Stream toàn số 0, rỗng hoặc có NaN/Inf báo lỗi. Không lưu audio.
 - Từ gốc repo chạy `uv run --no-project --with numpy python -m unittest discover -s spikes/tts-models`. Test dùng engine giả, chưa chứng minh SDK nạp được trọng số trên máy đích.
 
+## VieNeu 0.3B và 0.5B
+
+Dùng cùng `vieneu_adapter.py` với `vieneu-0p3b` hoặc `vieneu-0p5b`. Cần bản PyTorch CPU, Transformers, snapshot local có `model.safetensors`, tokenizer, config và `voices.json`. Đường dẫn không được chứa `gguf` vì SDK 3.8.7 suy backend từ tên đường dẫn. Adapter tắt GGUF mặc định và dùng prompt chat riêng cho 0.5B.
+
+Codec `neuphonic/neucodec-onnx-decoder-int8` phải có sẵn trong cache offline; ghi revision, hash và license của codec riêng trước khi đo. `threads` giới hạn PyTorch, không bảo đảm giới hạn thread pool của codec ONNX. Không suy kết luận giới hạn CPU toàn tiến trình từ thông số này. `first_audio` của backend này là lúc trả đoạn đầu sau khi giải mã, không phải thời gian tới token đầu.
+
 ## Adapter Demucs CPU
 
 Đặt `adapterCommand` thành `["python", "demucs_adapter.py"]` với Python có Demucs 4.0.1. `adapterConfig.modelDir` trỏ đến thư mục model local tin cậy đã kiểm hash, `adapterConfig.modelName` là tên model hoặc signature trong thư mục đó. Không dùng checkpoint chưa xác minh. Đầu vào là WAV PCM 16-bit có số kênh và sample rate khớp model.

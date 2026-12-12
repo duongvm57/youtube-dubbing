@@ -1,4 +1,4 @@
-"""Local VieNeu v3 ONNX streaming adapter for the spike, not a model installer."""
+"""Offline VieNeu streaming adapter for the spike, not a model installer."""
 import os
 import sys
 import time
@@ -15,6 +15,8 @@ MODES = {
     "vieneu-v3-turbo-fp32": ("v3turbo", "onnx_update", 48000),
     "vieneu-v3-turbo-int8": ("v3turbo", "onnx_int8", 48000),
     "vieneu-v3-nano": ("v3nano", ".", 24000),
+    "vieneu-0p3b": ("standard", ".", 24000),
+    "vieneu-0p5b": ("standard", ".", 24000),
 }
 
 
@@ -27,6 +29,19 @@ def load(config, factory):
     graphs = root / folder
     if not config["modelDir"] or not graphs.is_dir() or threads <= 0 or not config["voiceId"]:
         raise ValueError("Invalid model directory, thread count or voice")
+    if mode == "standard":
+        import torch
+
+        if "gguf" in str(root).lower() or not (root / "model.safetensors").is_file():
+            raise ValueError("Expected a local safetensors snapshot")
+        torch.set_num_threads(threads)
+        model = factory(mode=mode, backbone_repo=str(root), backbone_device="cpu", gguf_filename=None,
+                        codec_repo="neuphonic/neucodec-onnx-decoder-int8", codec_device="cpu")
+        # SDK 3.8.7 infers the prompt format from the Hub repository name, not local snapshots.
+        model.use_chat_format = config["modelId"] == "vieneu-0p5b"
+        if model.sample_rate != rate or torch.get_num_threads() != threads or model._is_quantized_model:
+            raise ValueError("Unexpected legacy backend, rate or thread count")
+        return model, model.get_preset_voice(config["voiceId"])
     options = dict(mode=mode, backbone_repo=str(root), onnx_dir=str(graphs), threads=threads)
     if mode == "v3turbo":
         options.update(backend="onnx", device="cpu", precision=config["modelId"].split("-")[-1])
@@ -74,6 +89,7 @@ def main():
         try:
             config = read_message(sys.stdin)
             os.environ["HF_HUB_OFFLINE"] = "1"
+            os.environ["VIENEU_TRUST_REMOTE_CODE"] = "0"
             if version("vieneu") != "3.8.7":
                 raise ValueError("Unsupported SDK")
             # Import only after enabling offline mode; the SDK reads it on import.
