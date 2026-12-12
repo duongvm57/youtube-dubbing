@@ -749,6 +749,16 @@
     });
   }
 
+  if (typeof window === "undefined") {
+    const payload = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+    const cues = json3ToCuesProbe(payload);
+    console.log(JSON.stringify({
+      text_cue_count: cues.length,
+      segment_count: groupCuesForProbe(cues).length,
+    }));
+    return;
+  }
+
   const previousRunner = window.__captionProbeRun;
   if (!previousRunner) {
     window.__captionProbeRun = runMeasurement;

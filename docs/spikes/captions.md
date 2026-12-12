@@ -76,7 +76,15 @@ Với nguồn `page`:
 
 Với nguồn `server`:
 
-1. Đo cùng video và cùng lựa chọn ngôn ngữ bằng yt-dlp. Runner phụ đề phía server chưa có; để trống hàng này cho đến khi đo được.
+1. Chạy `server_probe.py` với Python 3, Node và yt-dlp `2026.12.06` trên máy đo. Dùng JSON của nguồn `page` để lấy case, browser và trạng thái đăng nhập của phiên đối chiếu. Runner lấy video ID từ `videos.csv`, không dùng cookie hay trạng thái đăng nhập của browser. Chọn `--kind manual` hoặc `--kind asr` và đúng mã track của yt-dlp (ví dụ `en-orig` nếu đó là track ASR gốc).
+
+   ```sh
+   cd spikes/captions
+   python3 server_probe.py local local/page.json --lang en --kind manual > local/server.json
+   python3 captions_spike.py import-case local local/server.json
+   ```
+
+   Mỗi lệnh đo một case. Dùng tên file riêng cho từng lần. Dừng nếu bị chặn, không thử lại tự động. Nếu probe trang chưa có `status`, chưa dùng được JSON đó để nối hai phía.
 2. Dùng cùng nhãn `read`, `no_track`, `track_error`. Không suy ra `no_track` từ lỗi mạng, lỗi bot-check, 403 hoặc 429.
 3. Giữ response thật ngoài repo. Chỉ nhập nhãn, số đo và ghi chú ngắn vào CSV.
 
@@ -179,5 +187,5 @@ Một bản template trống cũng đã được chạy thử qua `init` và `su
 ## Phần chưa làm trong đợt chuẩn bị này
 
 - Chưa chọn video thật và chưa đo tay trên Chrome/Edge.
-- Probe timedtext, đo timestamp và gộp cue ASR mới kiểm offline trên Chromium. Chưa có runner yt-dlp cho phụ đề.
+- Probe trang và runner yt-dlp mới được kiểm offline. Runner đo từ lúc gọi yt-dlp tới khi Node parse và gộp xong, không gồm kiểm phiên bản. Nó không quan sát playhead: `next_minute_cue_ready` và `seek_timestamp_error_ms` phải được đo riêng rồi bổ sung theo mục 6. Không sao chép số đo của nguồn `page` sang nguồn `server`.
 - Chưa thay fixture phụ đề của khung dự án bằng response trình duyệt thật. Việc này cần quyết định riêng vì repo hiện public và dữ liệu thật không được commit trong đợt này.
