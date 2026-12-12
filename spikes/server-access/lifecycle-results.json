@@ -1,0 +1,794 @@
+{
+  "startedAt": "2026-12-12T05:54:46.093Z",
+  "finishedAt": "2026-12-12T05:57:57.206Z",
+  "wallClockMs": 191113,
+  "machine": {
+    "platform": "linux",
+    "arch": "arm64",
+    "node": "v24.24.0",
+    "cpus": 4,
+    "memoryBytes": 25137250304
+  },
+  "serverUrl": "http://127.0.0.1:46873",
+  "youtubeFixtureUrl": "https://www.youtube.com:35929/watch?v=server-access-fixture",
+  "youtubeFixturePort": 35929,
+  "browser": "159.0.8154.6",
+  "experiment": {
+    "name": "mv3-service-worker-restart-during-server-job",
+    "requiredIterations": 3,
+    "jobDurationMs": 62000,
+    "forcedStopAfterMs": 35000,
+    "finalPollAfterMs": 63500,
+    "earlyPollRequirement": "correct jobId, state running before job completion, bootId khác boot lúc start",
+    "finalRequirement": "correct jobId, state complete sau khi durationMs trôi qua",
+    "cdpRequirement": "ghi response Target.closeTarget và response Target.getTargets sau close không còn target đó",
+    "networkBoundary": "server fixture và YouTube fixture đều là loopback; không dùng YouTube thật hay profile thật"
+  },
+  "lifecycle": {
+    "iterations": [
+      {
+        "iteration": 0,
+        "jobId": "job-1",
+        "jobDurationMs": 62000,
+        "forcedStopAfterMs": 35000,
+        "finalPollAfterMs": 63500,
+        "start": {
+          "status": 202,
+          "body": {
+            "jobId": "job-1",
+            "durationMs": 62000,
+            "state": "running"
+          },
+          "bootId": "b95ddcf2-a5f9-492f-8a55-b0edd05906a9"
+        },
+        "forcedStop": {
+          "attempted": true,
+          "found": true,
+          "targetId": "548FC23597714EFC3B0A3DE08B5108E9",
+          "targetGoneAfterClose": true,
+          "cdp": {
+            "before": {
+              "method": "Target.getTargets",
+              "response": {
+                "targetCount": 4,
+                "extensionServiceWorkers": [
+                  {
+                    "targetId": "548FC23597714EFC3B0A3DE08B5108E9",
+                    "type": "service_worker",
+                    "url": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc/sw.js",
+                    "attached": true
+                  }
+                ]
+              }
+            },
+            "close": {
+              "method": "Target.closeTarget",
+              "params": {
+                "targetId": "548FC23597714EFC3B0A3DE08B5108E9"
+              },
+              "response": {
+                "success": true
+              }
+            },
+            "afterPolls": [
+              {
+                "elapsedMs": 0,
+                "method": "Target.getTargets",
+                "response": {
+                  "targetCount": 4,
+                  "extensionServiceWorkers": [
+                    {
+                      "targetId": "548FC23597714EFC3B0A3DE08B5108E9",
+                      "type": "service_worker",
+                      "url": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc/sw.js",
+                      "attached": true
+                    }
+                  ]
+                }
+              },
+              {
+                "elapsedMs": 252,
+                "method": "Target.getTargets",
+                "response": {
+                  "targetCount": 3,
+                  "extensionServiceWorkers": []
+                }
+              }
+            ]
+          }
+        },
+        "earlyPollElapsedMs": 35310,
+        "elapsedToCompletePollMs": 63509,
+        "bootAtStart": "b95ddcf2-a5f9-492f-8a55-b0edd05906a9",
+        "bootAtEarlyStatus": "bdec5ed1-f2a2-4cf6-9002-e9dee1985b91",
+        "bootAtFinalStatus": "bdec5ed1-f2a2-4cf6-9002-e9dee1985b91",
+        "bootChangedAtEarly": true,
+        "bootAtStatus": "bdec5ed1-f2a2-4cf6-9002-e9dee1985b91",
+        "bootChanged": true,
+        "earlyStatus": {
+          "status": 200,
+          "body": {
+            "jobId": "job-1",
+            "state": "running",
+            "elapsedMs": 35310,
+            "durationMs": 62000,
+            "iteration": "0"
+          },
+          "bootId": "bdec5ed1-f2a2-4cf6-9002-e9dee1985b91"
+        },
+        "firstFinalStatus": {
+          "status": 200,
+          "body": {
+            "jobId": "job-1",
+            "state": "complete",
+            "elapsedMs": 63511,
+            "durationMs": 62000,
+            "iteration": "0"
+          },
+          "bootId": "bdec5ed1-f2a2-4cf6-9002-e9dee1985b91"
+        },
+        "finalStatus": {
+          "status": 200,
+          "body": {
+            "jobId": "job-1",
+            "state": "complete",
+            "elapsedMs": 63511,
+            "durationMs": 62000,
+            "iteration": "0"
+          },
+          "bootId": "bdec5ed1-f2a2-4cf6-9002-e9dee1985b91"
+        },
+        "boots": [
+          {
+            "bootAt": "2026-12-12T05:54:46.515Z",
+            "bootId": "b95ddcf2-a5f9-492f-8a55-b0edd05906a9"
+          },
+          {
+            "bootAt": "2026-12-12T05:55:21.869Z",
+            "bootId": "bdec5ed1-f2a2-4cf6-9002-e9dee1985b91"
+          }
+        ]
+      },
+      {
+        "iteration": 1,
+        "jobId": "job-2",
+        "jobDurationMs": 62000,
+        "forcedStopAfterMs": 35000,
+        "finalPollAfterMs": 63500,
+        "start": {
+          "status": 202,
+          "body": {
+            "jobId": "job-2",
+            "durationMs": 62000,
+            "state": "running"
+          },
+          "bootId": "bdec5ed1-f2a2-4cf6-9002-e9dee1985b91"
+        },
+        "forcedStop": {
+          "attempted": true,
+          "found": true,
+          "targetId": "548FC23597714EFC3B0A3DE08B5108E9",
+          "targetGoneAfterClose": true,
+          "cdp": {
+            "before": {
+              "method": "Target.getTargets",
+              "response": {
+                "targetCount": 4,
+                "extensionServiceWorkers": [
+                  {
+                    "targetId": "548FC23597714EFC3B0A3DE08B5108E9",
+                    "type": "service_worker",
+                    "url": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc/sw.js",
+                    "attached": true
+                  }
+                ]
+              }
+            },
+            "close": {
+              "method": "Target.closeTarget",
+              "params": {
+                "targetId": "548FC23597714EFC3B0A3DE08B5108E9"
+              },
+              "response": {
+                "success": true
+              }
+            },
+            "afterPolls": [
+              {
+                "elapsedMs": 0,
+                "method": "Target.getTargets",
+                "response": {
+                  "targetCount": 4,
+                  "extensionServiceWorkers": [
+                    {
+                      "targetId": "548FC23597714EFC3B0A3DE08B5108E9",
+                      "type": "service_worker",
+                      "url": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc/sw.js",
+                      "attached": true
+                    }
+                  ]
+                }
+              },
+              {
+                "elapsedMs": 251,
+                "method": "Target.getTargets",
+                "response": {
+                  "targetCount": 3,
+                  "extensionServiceWorkers": []
+                }
+              }
+            ]
+          }
+        },
+        "earlyPollElapsedMs": 35305,
+        "elapsedToCompletePollMs": 63513,
+        "bootAtStart": "bdec5ed1-f2a2-4cf6-9002-e9dee1985b91",
+        "bootAtEarlyStatus": "bc7fd465-d06e-4680-9763-c877ef7fc181",
+        "bootAtFinalStatus": "bc7fd465-d06e-4680-9763-c877ef7fc181",
+        "bootChangedAtEarly": true,
+        "bootAtStatus": "bc7fd465-d06e-4680-9763-c877ef7fc181",
+        "bootChanged": true,
+        "earlyStatus": {
+          "status": 200,
+          "body": {
+            "jobId": "job-2",
+            "state": "running",
+            "elapsedMs": 35304,
+            "durationMs": 62000,
+            "iteration": "1"
+          },
+          "bootId": "bc7fd465-d06e-4680-9763-c877ef7fc181"
+        },
+        "firstFinalStatus": {
+          "status": 200,
+          "body": {
+            "jobId": "job-2",
+            "state": "complete",
+            "elapsedMs": 63513,
+            "durationMs": 62000,
+            "iteration": "1"
+          },
+          "bootId": "bc7fd465-d06e-4680-9763-c877ef7fc181"
+        },
+        "finalStatus": {
+          "status": 200,
+          "body": {
+            "jobId": "job-2",
+            "state": "complete",
+            "elapsedMs": 63513,
+            "durationMs": 62000,
+            "iteration": "1"
+          },
+          "bootId": "bc7fd465-d06e-4680-9763-c877ef7fc181"
+        },
+        "boots": [
+          {
+            "bootAt": "2026-12-12T05:54:46.515Z",
+            "bootId": "b95ddcf2-a5f9-492f-8a55-b0edd05906a9"
+          },
+          {
+            "bootAt": "2026-12-12T05:55:21.869Z",
+            "bootId": "bdec5ed1-f2a2-4cf6-9002-e9dee1985b91"
+          },
+          {
+            "bootAt": "2026-12-12T05:56:25.386Z",
+            "bootId": "bc7fd465-d06e-4680-9763-c877ef7fc181"
+          }
+        ]
+      },
+      {
+        "iteration": 2,
+        "jobId": "job-3",
+        "jobDurationMs": 62000,
+        "forcedStopAfterMs": 35000,
+        "finalPollAfterMs": 63500,
+        "start": {
+          "status": 202,
+          "body": {
+            "jobId": "job-3",
+            "durationMs": 62000,
+            "state": "running"
+          },
+          "bootId": "bc7fd465-d06e-4680-9763-c877ef7fc181"
+        },
+        "forcedStop": {
+          "attempted": true,
+          "found": true,
+          "targetId": "548FC23597714EFC3B0A3DE08B5108E9",
+          "targetGoneAfterClose": true,
+          "cdp": {
+            "before": {
+              "method": "Target.getTargets",
+              "response": {
+                "targetCount": 4,
+                "extensionServiceWorkers": [
+                  {
+                    "targetId": "548FC23597714EFC3B0A3DE08B5108E9",
+                    "type": "service_worker",
+                    "url": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc/sw.js",
+                    "attached": true
+                  }
+                ]
+              }
+            },
+            "close": {
+              "method": "Target.closeTarget",
+              "params": {
+                "targetId": "548FC23597714EFC3B0A3DE08B5108E9"
+              },
+              "response": {
+                "success": true
+              }
+            },
+            "afterPolls": [
+              {
+                "elapsedMs": 0,
+                "method": "Target.getTargets",
+                "response": {
+                  "targetCount": 4,
+                  "extensionServiceWorkers": [
+                    {
+                      "targetId": "548FC23597714EFC3B0A3DE08B5108E9",
+                      "type": "service_worker",
+                      "url": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc/sw.js",
+                      "attached": true
+                    }
+                  ]
+                }
+              },
+              {
+                "elapsedMs": 252,
+                "method": "Target.getTargets",
+                "response": {
+                  "targetCount": 3,
+                  "extensionServiceWorkers": []
+                }
+              }
+            ]
+          }
+        },
+        "earlyPollElapsedMs": 35307,
+        "elapsedToCompletePollMs": 63507,
+        "bootAtStart": "bc7fd465-d06e-4680-9763-c877ef7fc181",
+        "bootAtEarlyStatus": "2a196000-586d-44cb-af92-d261dbf530d7",
+        "bootAtFinalStatus": "2a196000-586d-44cb-af92-d261dbf530d7",
+        "bootChangedAtEarly": true,
+        "bootAtStatus": "2a196000-586d-44cb-af92-d261dbf530d7",
+        "bootChanged": true,
+        "earlyStatus": {
+          "status": 200,
+          "body": {
+            "jobId": "job-3",
+            "state": "running",
+            "elapsedMs": 35307,
+            "durationMs": 62000,
+            "iteration": "2"
+          },
+          "bootId": "2a196000-586d-44cb-af92-d261dbf530d7"
+        },
+        "firstFinalStatus": {
+          "status": 200,
+          "body": {
+            "jobId": "job-3",
+            "state": "complete",
+            "elapsedMs": 63507,
+            "durationMs": 62000,
+            "iteration": "2"
+          },
+          "bootId": "2a196000-586d-44cb-af92-d261dbf530d7"
+        },
+        "finalStatus": {
+          "status": 200,
+          "body": {
+            "jobId": "job-3",
+            "state": "complete",
+            "elapsedMs": 63507,
+            "durationMs": 62000,
+            "iteration": "2"
+          },
+          "bootId": "2a196000-586d-44cb-af92-d261dbf530d7"
+        },
+        "boots": [
+          {
+            "bootAt": "2026-12-12T05:54:46.515Z",
+            "bootId": "b95ddcf2-a5f9-492f-8a55-b0edd05906a9"
+          },
+          {
+            "bootAt": "2026-12-12T05:55:21.869Z",
+            "bootId": "bdec5ed1-f2a2-4cf6-9002-e9dee1985b91"
+          },
+          {
+            "bootAt": "2026-12-12T05:56:25.386Z",
+            "bootId": "bc7fd465-d06e-4680-9763-c877ef7fc181"
+          },
+          {
+            "bootAt": "2026-12-12T05:57:28.912Z",
+            "bootId": "2a196000-586d-44cb-af92-d261dbf530d7"
+          }
+        ]
+      }
+    ],
+    "extensionId": "hpcdeiakmcabgleclmhepknkokkldgfc",
+    "browserVersion": "159.0.8154.6"
+  },
+  "requests": [
+    {
+      "seq": 1,
+      "tMs": 1308.359,
+      "method": "OPTIONS",
+      "target": "/v1/jobs/start?durationMs=62000&iteration=0",
+      "path": "/v1/jobs/start",
+      "query": {
+        "durationMs": "62000",
+        "iteration": "0"
+      },
+      "host": "127.0.0.1:46873",
+      "origin": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc",
+      "secFetchSite": "cross-site",
+      "secFetchMode": "cors",
+      "secFetchDest": "empty",
+      "accessControlRequestMethod": "POST",
+      "accessControlRequestHeaders": "authorization,content-type",
+      "authorization": "absent",
+      "contentType": null,
+      "requestBytes": 0,
+      "status": 204
+    },
+    {
+      "seq": 2,
+      "tMs": 1311.162,
+      "method": "POST",
+      "target": "/v1/jobs/start?durationMs=62000&iteration=0",
+      "path": "/v1/jobs/start",
+      "query": {
+        "durationMs": "62000",
+        "iteration": "0"
+      },
+      "host": "127.0.0.1:46873",
+      "origin": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc",
+      "secFetchSite": "cross-site",
+      "secFetchMode": "cors",
+      "secFetchDest": "empty",
+      "accessControlRequestMethod": null,
+      "accessControlRequestHeaders": null,
+      "authorization": "valid",
+      "contentType": "application/json",
+      "requestBytes": 15,
+      "status": 202,
+      "responseBody": {
+        "jobId": "job-1",
+        "durationMs": 62000,
+        "state": "running"
+      }
+    },
+    {
+      "seq": 3,
+      "tMs": 36619.414,
+      "method": "OPTIONS",
+      "target": "/v1/jobs/status?jobId=job-1",
+      "path": "/v1/jobs/status",
+      "query": {
+        "jobId": "job-1"
+      },
+      "host": "127.0.0.1:46873",
+      "origin": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc",
+      "secFetchSite": "cross-site",
+      "secFetchMode": "cors",
+      "secFetchDest": "empty",
+      "accessControlRequestMethod": "GET",
+      "accessControlRequestHeaders": "authorization",
+      "authorization": "absent",
+      "contentType": null,
+      "requestBytes": 0,
+      "status": 204
+    },
+    {
+      "seq": 4,
+      "tMs": 36621.523,
+      "method": "GET",
+      "target": "/v1/jobs/status?jobId=job-1",
+      "path": "/v1/jobs/status",
+      "query": {
+        "jobId": "job-1"
+      },
+      "host": "127.0.0.1:46873",
+      "origin": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc",
+      "secFetchSite": "cross-site",
+      "secFetchMode": "cors",
+      "secFetchDest": "empty",
+      "accessControlRequestMethod": null,
+      "accessControlRequestHeaders": null,
+      "authorization": "valid",
+      "contentType": null,
+      "requestBytes": 0,
+      "status": 200,
+      "responseBody": {
+        "jobId": "job-1",
+        "state": "running",
+        "elapsedMs": 35310,
+        "durationMs": 62000,
+        "iteration": "0"
+      }
+    },
+    {
+      "seq": 5,
+      "tMs": 64822.498,
+      "method": "GET",
+      "target": "/v1/jobs/status?jobId=job-1",
+      "path": "/v1/jobs/status",
+      "query": {
+        "jobId": "job-1"
+      },
+      "host": "127.0.0.1:46873",
+      "origin": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc",
+      "secFetchSite": "cross-site",
+      "secFetchMode": "cors",
+      "secFetchDest": "empty",
+      "accessControlRequestMethod": null,
+      "accessControlRequestHeaders": null,
+      "authorization": "valid",
+      "contentType": null,
+      "requestBytes": 0,
+      "status": 200,
+      "responseBody": {
+        "jobId": "job-1",
+        "state": "complete",
+        "elapsedMs": 63511,
+        "durationMs": 62000,
+        "iteration": "0"
+      }
+    },
+    {
+      "seq": 6,
+      "tMs": 64832.05,
+      "method": "OPTIONS",
+      "target": "/v1/jobs/start?durationMs=62000&iteration=1",
+      "path": "/v1/jobs/start",
+      "query": {
+        "durationMs": "62000",
+        "iteration": "1"
+      },
+      "host": "127.0.0.1:46873",
+      "origin": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc",
+      "secFetchSite": "cross-site",
+      "secFetchMode": "cors",
+      "secFetchDest": "empty",
+      "accessControlRequestMethod": "POST",
+      "accessControlRequestHeaders": "authorization,content-type",
+      "authorization": "absent",
+      "contentType": null,
+      "requestBytes": 0,
+      "status": 204
+    },
+    {
+      "seq": 7,
+      "tMs": 64833.369,
+      "method": "POST",
+      "target": "/v1/jobs/start?durationMs=62000&iteration=1",
+      "path": "/v1/jobs/start",
+      "query": {
+        "durationMs": "62000",
+        "iteration": "1"
+      },
+      "host": "127.0.0.1:46873",
+      "origin": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc",
+      "secFetchSite": "cross-site",
+      "secFetchMode": "cors",
+      "secFetchDest": "empty",
+      "accessControlRequestMethod": null,
+      "accessControlRequestHeaders": null,
+      "authorization": "valid",
+      "contentType": "application/json",
+      "requestBytes": 15,
+      "status": 202,
+      "responseBody": {
+        "jobId": "job-2",
+        "durationMs": 62000,
+        "state": "running"
+      }
+    },
+    {
+      "seq": 8,
+      "tMs": 100135.701,
+      "method": "OPTIONS",
+      "target": "/v1/jobs/status?jobId=job-2",
+      "path": "/v1/jobs/status",
+      "query": {
+        "jobId": "job-2"
+      },
+      "host": "127.0.0.1:46873",
+      "origin": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc",
+      "secFetchSite": "cross-site",
+      "secFetchMode": "cors",
+      "secFetchDest": "empty",
+      "accessControlRequestMethod": "GET",
+      "accessControlRequestHeaders": "authorization",
+      "authorization": "absent",
+      "contentType": null,
+      "requestBytes": 0,
+      "status": 204
+    },
+    {
+      "seq": 9,
+      "tMs": 100137.349,
+      "method": "GET",
+      "target": "/v1/jobs/status?jobId=job-2",
+      "path": "/v1/jobs/status",
+      "query": {
+        "jobId": "job-2"
+      },
+      "host": "127.0.0.1:46873",
+      "origin": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc",
+      "secFetchSite": "cross-site",
+      "secFetchMode": "cors",
+      "secFetchDest": "empty",
+      "accessControlRequestMethod": null,
+      "accessControlRequestHeaders": null,
+      "authorization": "valid",
+      "contentType": null,
+      "requestBytes": 0,
+      "status": 200,
+      "responseBody": {
+        "jobId": "job-2",
+        "state": "running",
+        "elapsedMs": 35304,
+        "durationMs": 62000,
+        "iteration": "1"
+      }
+    },
+    {
+      "seq": 10,
+      "tMs": 128346.03,
+      "method": "GET",
+      "target": "/v1/jobs/status?jobId=job-2",
+      "path": "/v1/jobs/status",
+      "query": {
+        "jobId": "job-2"
+      },
+      "host": "127.0.0.1:46873",
+      "origin": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc",
+      "secFetchSite": "cross-site",
+      "secFetchMode": "cors",
+      "secFetchDest": "empty",
+      "accessControlRequestMethod": null,
+      "accessControlRequestHeaders": null,
+      "authorization": "valid",
+      "contentType": null,
+      "requestBytes": 0,
+      "status": 200,
+      "responseBody": {
+        "jobId": "job-2",
+        "state": "complete",
+        "elapsedMs": 63513,
+        "durationMs": 62000,
+        "iteration": "1"
+      }
+    },
+    {
+      "seq": 11,
+      "tMs": 128355.358,
+      "method": "OPTIONS",
+      "target": "/v1/jobs/start?durationMs=62000&iteration=2",
+      "path": "/v1/jobs/start",
+      "query": {
+        "durationMs": "62000",
+        "iteration": "2"
+      },
+      "host": "127.0.0.1:46873",
+      "origin": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc",
+      "secFetchSite": "cross-site",
+      "secFetchMode": "cors",
+      "secFetchDest": "empty",
+      "accessControlRequestMethod": "POST",
+      "accessControlRequestHeaders": "authorization,content-type",
+      "authorization": "absent",
+      "contentType": null,
+      "requestBytes": 0,
+      "status": 204
+    },
+    {
+      "seq": 12,
+      "tMs": 128356.398,
+      "method": "POST",
+      "target": "/v1/jobs/start?durationMs=62000&iteration=2",
+      "path": "/v1/jobs/start",
+      "query": {
+        "durationMs": "62000",
+        "iteration": "2"
+      },
+      "host": "127.0.0.1:46873",
+      "origin": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc",
+      "secFetchSite": "cross-site",
+      "secFetchMode": "cors",
+      "secFetchDest": "empty",
+      "accessControlRequestMethod": null,
+      "accessControlRequestHeaders": null,
+      "authorization": "valid",
+      "contentType": "application/json",
+      "requestBytes": 15,
+      "status": 202,
+      "responseBody": {
+        "jobId": "job-3",
+        "durationMs": 62000,
+        "state": "running"
+      }
+    },
+    {
+      "seq": 13,
+      "tMs": 163661.977,
+      "method": "OPTIONS",
+      "target": "/v1/jobs/status?jobId=job-3",
+      "path": "/v1/jobs/status",
+      "query": {
+        "jobId": "job-3"
+      },
+      "host": "127.0.0.1:46873",
+      "origin": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc",
+      "secFetchSite": "cross-site",
+      "secFetchMode": "cors",
+      "secFetchDest": "empty",
+      "accessControlRequestMethod": "GET",
+      "accessControlRequestHeaders": "authorization",
+      "authorization": "absent",
+      "contentType": null,
+      "requestBytes": 0,
+      "status": 204
+    },
+    {
+      "seq": 14,
+      "tMs": 163663.121,
+      "method": "GET",
+      "target": "/v1/jobs/status?jobId=job-3",
+      "path": "/v1/jobs/status",
+      "query": {
+        "jobId": "job-3"
+      },
+      "host": "127.0.0.1:46873",
+      "origin": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc",
+      "secFetchSite": "cross-site",
+      "secFetchMode": "cors",
+      "secFetchDest": "empty",
+      "accessControlRequestMethod": null,
+      "accessControlRequestHeaders": null,
+      "authorization": "valid",
+      "contentType": null,
+      "requestBytes": 0,
+      "status": 200,
+      "responseBody": {
+        "jobId": "job-3",
+        "state": "running",
+        "elapsedMs": 35307,
+        "durationMs": 62000,
+        "iteration": "2"
+      }
+    },
+    {
+      "seq": 15,
+      "tMs": 191863.543,
+      "method": "GET",
+      "target": "/v1/jobs/status?jobId=job-3",
+      "path": "/v1/jobs/status",
+      "query": {
+        "jobId": "job-3"
+      },
+      "host": "127.0.0.1:46873",
+      "origin": "chrome-extension://hpcdeiakmcabgleclmhepknkokkldgfc",
+      "secFetchSite": "cross-site",
+      "secFetchMode": "cors",
+      "secFetchDest": "empty",
+      "accessControlRequestMethod": null,
+      "accessControlRequestHeaders": null,
+      "authorization": "valid",
+      "contentType": null,
+      "requestBytes": 0,
+      "status": 200,
+      "responseBody": {
+        "jobId": "job-3",
+        "state": "complete",
+        "elapsedMs": 63507,
+        "durationMs": 62000,
+        "iteration": "2"
+      }
+    }
+  ]
+}

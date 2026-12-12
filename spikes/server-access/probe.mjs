@@ -9,12 +9,18 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 const spikeRoot = path.dirname(fileURLToPath(import.meta.url));
-const resultsPath = path.join(spikeRoot, "results.json");
+const lifecycleMode = process.argv.includes("--lifecycle");
+const resultsPath = path.join(spikeRoot, lifecycleMode ? "lifecycle-results.json" : "results.json");
 const token = "spike-token";
 const commandOrigins = ["http://127.0.0.1/*", "http://localhost/*"];
 
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function waitUntil(deadlineMs) {
+  const remainingMs = deadlineMs - Date.now();
+  if (remainingMs > 0) await delay(remainingMs);
 }
 
 function makeWav({ sampleRate, frequency, seconds = null, exactBytes = null }) {
@@ -96,6 +102,7 @@ function makeFixtureServer() {
     res.writeHead(status, headers);
     res.end(JSON.stringify(body));
     entry.status = status;
+    entry.responseBody = body;
   }
 
   function writeMedia(req, res, entry, media) {
@@ -1099,76 +1106,127 @@ async function runPlayback(fixture) {
   return { measurements, extensionId: environment.extensionId };
 }
 
+function summarizeTargetsResponse(response, extensionId) {
+  const targetInfos = Array.isArray(response?.targetInfos) ? response.targetInfos : [];
+  return {
+    targetCount: targetInfos.length,
+    extensionServiceWorkers: targetInfos
+      .filter((info) => info.type === "service_worker" && info.url?.startsWith(`chrome-extension://${extensionId}/`))
+      .map((info) => ({
+        targetId: info.targetId ?? null,
+        type: info.type ?? null,
+        url: info.url ?? null,
+        attached: info.attached === true,
+      })),
+  };
+}
+
 async function forceStopServiceWorkers(context, extensionId) {
   const browser = context.browser();
   if (!browser) return { attempted: false, error: "browser object missing" };
+  let session = null;
   try {
-    const session = await browser.newBrowserCDPSession();
-    const targets = await session.send("Target.getTargets");
-    const target = targets.targetInfos.find((info) => info.type === "service_worker" && info.url.startsWith(`chrome-extension://${extensionId}/`));
+    session = await browser.newBrowserCDPSession();
+    const readTargets = async () => {
+      const response = await session.send("Target.getTargets");
+      return { method: "Target.getTargets", response: summarizeTargetsResponse(response, extensionId) };
+    };
+    const before = await readTargets();
+    const target = before.response.extensionServiceWorkers[0] ?? null;
     if (!target) {
       await session.detach();
-      return { attempted: true, found: false };
+      return { attempted: true, found: false, cdp: { before } };
     }
-    await session.send("Target.closeTarget", { targetId: target.targetId });
+    const closeResponse = await session.send("Target.closeTarget", { targetId: target.targetId });
+    const afterPolls = [];
+    const startedAt = Date.now();
+    let targetGoneAfterClose = false;
+    while (Date.now() - startedAt < 5000) {
+      const elapsedMs = Date.now() - startedAt;
+      const after = await readTargets();
+      afterPolls.push({ elapsedMs, ...after });
+      if (!after.response.extensionServiceWorkers.some((info) => info.targetId === target.targetId)) {
+        targetGoneAfterClose = true;
+        break;
+      }
+      await delay(250);
+    }
     await session.detach();
-    return { attempted: true, found: true, targetId: target.targetId };
+    return {
+      attempted: true,
+      found: true,
+      targetId: target.targetId,
+      targetGoneAfterClose,
+      cdp: {
+        before,
+        close: {
+          method: "Target.closeTarget",
+          params: { targetId: target.targetId },
+          response: closeResponse,
+        },
+        afterPolls,
+      },
+    };
   } catch (error) {
+    if (session) await session.detach().catch(() => undefined);
     return { attempted: true, error: error.message };
   }
 }
 
 async function runLifecycle(fixture) {
   const environment = await launchSpikeExtension("none", fixture.url, fixture.youtubeFixture);
+  const browser = environment.context.browser();
+  const browserVersion = browser ? browser.version() : null;
   const page = await openFixturePage(environment.context, fixture.youtubeFixture.url);
   const iterations = [];
-  for (let iteration = 0; iteration < 3; iteration += 1) {
-    const start = await page.evaluate((iteration) => window.spikeRequest({ type: "startJob", durationMs: 62000, iteration }), iteration);
-    const jobId = start?.body?.jobId;
-    const startedAt = Date.now();
-    const samples = [];
-    let forcedStop = null;
-    let naturalStopObserved = false;
-    while (Date.now() - startedAt < 63500) {
-      const count = environment.context.serviceWorkers().filter((worker) => worker.url().startsWith("chrome-extension://")).length;
-      const elapsedMs = Date.now() - startedAt;
-      samples.push({ elapsedMs, count });
-      if (count === 0) naturalStopObserved = true;
-      if (elapsedMs > 35000 && !forcedStop && count > 0) {
-        forcedStop = await forceStopServiceWorkers(environment.context, environment.extensionId);
+  const jobDurationMs = 62000;
+  const forcedStopAfterMs = 35000;
+  const finalPollAfterMs = 63500;
+  try {
+    for (let iteration = 0; iteration < 3; iteration += 1) {
+      const start = await page.evaluate((iteration) => window.spikeRequest({ type: "startJob", durationMs: 62000, iteration }), iteration);
+      const jobId = start?.body?.jobId;
+      const startedAt = Date.now();
+      await waitUntil(startedAt + forcedStopAfterMs);
+      const forcedStop = await forceStopServiceWorkers(environment.context, environment.extensionId);
+      const earlyStatus = await page.evaluate((jobId) => window.spikeRequest({ type: "jobStatus", jobId }, 20000), jobId);
+      const earlyPollElapsedMs = Date.now() - startedAt;
+      await waitUntil(startedAt + finalPollAfterMs);
+      const firstFinalStatus = await page.evaluate((jobId) => window.spikeRequest({ type: "jobStatus", jobId }, 20000), jobId);
+      let status = firstFinalStatus;
+      const statusStartedAt = Date.now();
+      while (status?.body?.state !== "complete" && Date.now() - statusStartedAt < 8000) {
+        await delay(500);
+        status = await page.evaluate((jobId) => window.spikeRequest({ type: "jobStatus", jobId }, 20000), jobId);
       }
-      await delay(500);
+      const elapsedToCompletePollMs = Date.now() - startedAt;
+      const storageState = await page.evaluate(() => window.spikeRequest({ type: "commands" }));
+      iterations.push({
+        iteration,
+        jobId,
+        jobDurationMs,
+        forcedStopAfterMs,
+        finalPollAfterMs,
+        start,
+        forcedStop,
+        earlyPollElapsedMs,
+        elapsedToCompletePollMs,
+        bootAtStart: start?.bootId ?? null,
+        bootAtEarlyStatus: earlyStatus?.bootId ?? null,
+        bootAtFinalStatus: status?.bootId ?? null,
+        bootChangedAtEarly: Boolean(start?.bootId && earlyStatus?.bootId && start.bootId !== earlyStatus.bootId),
+        bootAtStatus: status?.bootId ?? null,
+        bootChanged: Boolean(start?.bootId && status?.bootId && start.bootId !== status.bootId),
+        earlyStatus,
+        firstFinalStatus,
+        finalStatus: status,
+        boots: storageState?.boots ?? [],
+      });
     }
-    const finalCount = environment.context.serviceWorkers().filter((worker) => worker.url().startsWith("chrome-extension://")).length;
-    const firstStatus = await page.evaluate((jobId) => window.spikeRequest({ type: "jobStatus", jobId }, 20000), jobId);
-    let status = firstStatus;
-    const statusStartedAt = Date.now();
-    while (status?.body?.state !== "complete" && Date.now() - statusStartedAt < 8000) {
-      await delay(500);
-      status = await page.evaluate((jobId) => window.spikeRequest({ type: "jobStatus", jobId }, 20000), jobId);
-    }
-    const workerGoneSamples = samples.filter((sample) => sample.count === 0).length;
-    const storageState = await page.evaluate(() => window.spikeRequest({ type: "commands" }));
-    iterations.push({
-      iteration,
-      jobId,
-      start,
-      forcedStop,
-      naturalStopObserved,
-      finalCountBeforeWake: finalCount,
-      workerGoneSamples,
-      sampleCount: samples.length,
-      bootAtStart: start?.bootId ?? null,
-      bootAtStatus: status?.bootId ?? null,
-      bootChanged: Boolean(start?.bootId && status?.bootId && start.bootId !== status.bootId),
-      firstStatus,
-      finalStatus: status,
-      boots: storageState?.boots ?? [],
-      elapsedToCompletePollMs: Date.now() - startedAt,
-    });
+  } finally {
+    await environment.context.close();
   }
-  await environment.context.close();
-  return { iterations, extensionId: environment.extensionId };
+  return { iterations, extensionId: environment.extensionId, browserVersion };
 }
 
 function summarizeMatrix(matrixResults, requests) {
@@ -1192,6 +1250,7 @@ function summarizeMatrix(matrixResults, requests) {
           preflightCount: related.filter((request) => request.method === "OPTIONS").length,
           serverReached: related.length > 0,
           host: actual?.host ?? null,
+          preflightHost: related.find((request) => request.method === "OPTIONS")?.host ?? null,
           origin: actual?.origin ?? null,
           secFetchSite: actual?.secFetchSite ?? null,
           authorization: actual?.authorization ?? null,
@@ -1230,6 +1289,7 @@ function summarizePlayback(playback, requests) {
       preflightCount: options.length,
       getCount: gets.length,
       preflightGapMs: firstOptions && firstGet ? Math.round((firstGet.tMs - firstOptions.tMs) * 1000) / 1000 : null,
+      host: firstGet?.host ?? null,
       origin: firstGet?.origin ?? null,
       secFetchSite: firstGet?.secFetchSite ?? null,
       authorization: firstGet?.authorization ?? null,
@@ -1259,7 +1319,66 @@ function summarizePlayback(playback, requests) {
   return { measurements, aggregate };
 }
 
+async function mainLifecycle() {
+  const fixture = makeFixtureServer();
+  fixture.url = await fixture.listen();
+  const youtubeFixture = await makeYoutubeFixture();
+  fixture.youtubeFixture = youtubeFixture;
+  const startedAt = new Date().toISOString();
+  const monotonicStart = Date.now();
+  let lifecycle = null;
+  try {
+    lifecycle = await runLifecycle(fixture);
+  } finally {
+    await fixture.close();
+    await youtubeFixture.close();
+  }
+  const finishedAt = new Date().toISOString();
+  const output = {
+    startedAt,
+    finishedAt,
+    wallClockMs: Date.now() - monotonicStart,
+    machine: {
+      platform: process.platform,
+      arch: process.arch,
+      node: process.version,
+      cpus: os.cpus().length,
+      memoryBytes: os.totalmem(),
+    },
+    serverUrl: fixture.url,
+    youtubeFixtureUrl: youtubeFixture.url,
+    youtubeFixturePort: youtubeFixture.port,
+    browser: lifecycle.browserVersion,
+    experiment: {
+      name: "mv3-service-worker-restart-during-server-job",
+      requiredIterations: 3,
+      jobDurationMs: 62000,
+      forcedStopAfterMs: 35000,
+      finalPollAfterMs: 63500,
+      earlyPollRequirement: "correct jobId, state running before job completion, bootId khác boot lúc start",
+      finalRequirement: "correct jobId, state complete sau khi durationMs trôi qua",
+      cdpRequirement: "ghi response Target.closeTarget và response Target.getTargets sau close không còn target đó",
+      networkBoundary: "server fixture và YouTube fixture đều là loopback; không dùng YouTube thật hay profile thật",
+    },
+    lifecycle,
+    requests: fixture.requests,
+  };
+  await fs.writeFile(resultsPath, JSON.stringify(output, null, 2));
+  console.log(JSON.stringify({
+    resultsPath,
+    wallClockMs: output.wallClockMs,
+    requests: fixture.requests.length,
+    lifecycleIterations: lifecycle.iterations.length,
+    earlyStates: lifecycle.iterations.map((iteration) => iteration.earlyStatus?.body?.state ?? null),
+    finalStates: lifecycle.iterations.map((iteration) => iteration.finalStatus?.body?.state ?? null),
+  }, null, 2));
+}
+
 async function main() {
+  if (lifecycleMode) {
+    await mainLifecycle();
+    return;
+  }
   const fixture = makeFixtureServer();
   fixture.url = await fixture.listen();
   const youtubeFixture = await makeYoutubeFixture();

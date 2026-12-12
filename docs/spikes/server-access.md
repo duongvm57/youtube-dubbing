@@ -17,7 +17,10 @@ cd spikes/server-access
 npm ci
 npx playwright install chromium   # tải Chrome for Testing vào ~/.cache/ms-playwright
 node probe.mjs                    # ma trận + playback + lifecycle, ghi results.json, khoảng 3 phút
+node probe.mjs --lifecycle        # chỉ lifecycle có CDP, ghi lifecycle-results.json, không ghi đè results.json
 node check-results.mjs            # kiểm results.json offline, exit nonzero khi lỗi
+node check-lifecycle-results.mjs  # kiểm lifecycle-results.json offline
+node check-lifecycle-results.mjs --selftest  # mutation tests cho checker lifecycle
 node apn-probe.mjs no-apn         # control âm tính, xem mục Local Network Access
 node apn-probe.mjs apn            # control dương tính
 ```
@@ -48,6 +51,20 @@ Một, biến thể "định cấp" không đo được trạng thái đã cấp
 Hai, content script và trang thất bại trong mọi biến thể, kể cả khi extension có `host_permissions` loopback. Fetch từ content script chạy dưới origin của trang YouTube chứ không phải origin extension, nên quyền host của extension không áp dụng. Đây là bằng chứng đo được cho giả định kiến trúc trong Plan: content script không gọi thẳng server.
 
 Ba, trong fixture này nguyên nhân chặn là luật Origin của server. Server fixture trả 403 không kèm CORS cho mọi Origin không phải `chrome-extension://`, nên preflight thất bại và client chỉ thấy `Failed to fetch`. Đây là hành vi CORS thuần tuý, không liên quan Local Network Access.
+
+## Host trong log loopback
+
+Log server xác nhận mọi request thật chạm server trong artifact đều mang Host loopback dạng `127.0.0.1:<server-port>`. Port thay đổi theo lần chạy. `results.json` dùng port 34249, còn `lifecycle-results.json` dùng port 46873.
+
+| Ngữ cảnh | Method và request | Host server thấy |
+|---|---|---|
+| service worker hoặc iframe extension | GET, POST, PUT và DELETE thật | `127.0.0.1:<server-port>` |
+| service worker hoặc iframe extension | OPTIONS preflight khi biến thể cần preflight | `127.0.0.1:<server-port>` |
+| content script hoặc trang | GET `/v1/health` không auth, là request đơn giản chạm server | `127.0.0.1:<server-port>` |
+| content script hoặc trang | GET, POST, PUT và DELETE có header custom | request thật không chạm server nên không có Host của request thật. OPTIONS preflight chạm server với `127.0.0.1:<server-port>` |
+| playback và job lifecycle | GET media, GET job status và POST job start chạm server | `127.0.0.1:<server-port>` |
+
+Không có Host nào khác loopback trong hai artifact. Kết quả này chỉ xác nhận đích loopback của fixture, không nói gì về Host khi server nằm trong LAN hay Tailscale.
 
 ## Local Network Access
 
@@ -104,17 +121,28 @@ Chi phí preflight trên mỗi URL clip mới, đo bằng khoảng cách thời 
 
 ## Vòng đời service worker với job 62 s
 
-Kịch bản đo: content script bảo service worker POST `/v1/jobs/start` với durationMs 62000. Server fixture giữ trạng thái job phía server và trả 202 ngay. Sau 35 s, harness ép dừng service worker qua CDP `Target.closeTarget`. Sau 63,5 s, client poll `/v1/jobs/status` qua service worker. Lặp 3 lần.
+Có hai artifact cho cùng một câu hỏi.
 
-| Lần | bootId đổi sau restart | trạng thái cuối | elapsed server báo (ms) |
-|---|---|---|---|
-| 1 | có | complete | 63623 |
-| 2 | có | complete | 63612 |
-| 3 | có | complete | 63624 |
+`results.json` là artifact lịch sử. Trong artifact đó, client chỉ poll `/v1/jobs/status` lần đầu sau 63,5 s nên boot mới đã đọc ngay trạng thái `complete`. Artifact này không chứng minh worker mới đọc đúng job còn `running` giữa chừng, và không ghi response CDP của thao tác ép dừng. Artifact được giữ nguyên làm mốc lịch sử, không dùng để kết luận yêu cầu restart giữa job.
 
-3/3 lần: service worker bị dừng giữa cửa sổ job, một worker mới boot khi message poll đầu tiên tới (bootId mới xuất hiện đúng thời điểm poll), và trạng thái job đọc lại từ server vẫn nguyên vẹn vì server giữ trạng thái, không giữ kết nối. Job hoàn thành đúng nhờ timer phía server. Đây là xác nhận trực tiếp cho quyết định kiến trúc trong Plan: server không giữ trạng thái gắn với kết nối, extension poll, worker chết không mất job.
+`lifecycle-results.json` là phép thử riêng, chạy trên một bản copy `/tmp` của `spikes/server-access` với Chromium fixture loopback và profile tạm. Kịch bản gồm 3 lượt liên tiếp:
 
-Hai giới hạn của phép đo này cần ghi thành thật. Một, không phân biệt được worker chết tự nhiên sau khoảng 30 s rảnh hay chết do ép dừng ở 35 s, vì `context.serviceWorkers()` của Playwright không bao giờ báo count 0 trong suốt cửa sổ quan sát, kể cả ngay sau khi close target. Hai, harness đo pattern "trạng thái server, poll khôi phục" chứ không đo một fetch kéo dài 60 s trong service worker, vì thiết kế đã chọn không dùng kết nối dài.
+1. Content script bảo service worker POST `/v1/jobs/start` với `durationMs` 62000. Server fixture giữ trạng thái job và trả 202 ngay.
+2. Sau 35 s, harness gọi CDP `Target.getTargets`, gửi `Target.closeTarget` cho service worker target, rồi gọi lại `Target.getTargets` cho tới khi target đó biến mất hoặc hết 5 s.
+3. Ngay sau khi target biến mất, client poll `/v1/jobs/status` qua `chrome.runtime.sendMessage`. Poll này đánh thức một evaluation service worker khác và phải đọc đúng `jobId` còn `running` trước khi đủ 62 s.
+4. Sau 63,5 s tính từ lúc start, client poll lại cho tới khi server báo `complete`.
+
+| Lần | response `Target.closeTarget` | target trong `Target.getTargets` sau close | boot early khác boot start | early server báo | final server báo |
+|---|---|---|---|---|---|
+| 1 | `{success: true}` | biến mất sau 252 ms | có | `job-1`, running, 35310 ms | `job-1`, complete, 63511 ms |
+| 2 | `{success: true}` | biến mất sau 251 ms | có | `job-2`, running, 35304 ms | `job-2`, complete, 63513 ms |
+| 3 | `{success: true}` | biến mất sau 252 ms | có | `job-3`, running, 35307 ms | `job-3`, complete, 63507 ms |
+
+3/3 lượt đạt điều kiện chặt hơn. Evaluation trả lời poll early có `bootId` khác `bootId` lúc start, đọc đúng `jobId` còn `running` ở khoảng 35,3 s, và cùng evaluation đó vẫn đọc `complete` sau 63,5 s trong lần chạy này. Log server có một response `running` và một response `complete` cho đúng `jobId`, với `elapsedMs` khớp từng giá trị client nhận. Mọi POST và GET job đều mang Host `127.0.0.1:46873`, Origin extension và Bearer token hợp lệ. OPTIONS preflight chỉ dùng để kiểm CORS và không mang Bearer token. `check-lifecycle-results.mjs --selftest` chạy 15 mutation in-memory. Bộ mutation gồm early đã `complete`, boot trùng, sai `jobId`, thiếu response `Target.closeTarget`, close báo thất bại, target vẫn còn sau close, sai Host, log server không tương ứng, `earlyStatus.bootId` trùng hoặc thiếu độc lập với các trường tổng hợp, `start.bootId` bị sửa độc lập và `earlyPollElapsedMs` âm. Cả 15 mutation đều bị phát hiện.
+
+Cần đọc `bootId` đúng phạm vi. `bootId` là id ngẫu nhiên do mỗi evaluation service worker tự sinh khi boot. Boot khác chứng minh response early do một evaluation khác trả lời. Nó không chứng minh worker trước chết vì `Target.closeTarget`, timeout tự nhiên hay một nguyên nhân khác. Bằng chứng về thao tác ép dừng là response `{success: true}` của `Target.closeTarget` và response `Target.getTargets` sau đó không còn target. Spike không suy ra nguyên nhân worker chết từ boot ID.
+
+Giới hạn còn lại không đổi. Harness đo pattern "trạng thái server, poll khôi phục" chứ không đo một fetch kéo dài 60 s trong service worker, vì thiết kế đã chọn không dùng kết nối dài. Phép đo cũng không trả lời worker sẽ tự dừng sau bao lâu khi rảnh.
 
 ## Phím tắt Ctrl+Shift+Y
 
@@ -137,7 +165,7 @@ Khuyến nghị tạm thời: đường A, service worker fetch rồi gửi base
 | Content script không gọi thẳng server vì Origin trang YouTube | xác nhận, nguyên nhân đo được là luật Origin server |
 | Service worker gọi server không cần host permission nhờ CORS | xác nhận |
 | Mọi mã lỗi đọc được nếu server trả CORS kể cả trên lỗi | xác nhận |
-| Job không mất khi service worker chết nhờ trạng thái phía server | xác nhận 3/3 |
+| Job không mất khi service worker chết nhờ trạng thái phía server | xác nhận 3/3 trong phép lifecycle có CDP |
 | `host_permissions` khử preflight | xác nhận với quyền tĩnh |
 | `<audio>` không gửi Authorization và không mang Origin | xác nhận phía server |
 | Chrome chặn fetch từ content script tới loopback do Local Network Access | không đo được trong môi trường này |
@@ -153,8 +181,10 @@ Khuyến nghị tạm thời: đường A, service worker fetch rồi gửi base
 
 ## Artifact
 
-- `spikes/server-access/probe.mjs`: harness chính, sinh 4 biến thể extension, fixture server loopback, fixture YouTube HTTPS.
+- `spikes/server-access/probe.mjs`: harness chính, sinh 4 biến thể extension, fixture server loopback, fixture YouTube HTTPS. Chế độ `--lifecycle` chỉ chạy phép restart service worker và ghi `lifecycle-results.json`.
 - `spikes/server-access/check-results.mjs`: kiểm `results.json` offline, exit nonzero khi thiếu mẫu, sai mã, thiếu header, job sai id hoặc boot không đổi.
 - `spikes/server-access/apn-probe.mjs`: control âm/dương cho câu hỏi Local Network Access, chưa dùng được trong môi trường loopback, giữ lại để tái dùng.
-- `spikes/server-access/results.json`: toàn bộ log 232 request phía server và số đo client của lần chạy ngày 2026-12-12, mất 192 s.
+- `spikes/server-access/results.json`: toàn bộ log 232 request phía server và số đo client của lần chạy ngày 2026-12-12, mất 192 s. Artifact lịch sử này được giữ nguyên.
+- `spikes/server-access/lifecycle-results.json`: log 15 request phía server, response CDP và kết quả 3 lượt restart giữa job, mất 191113 ms trên bản copy `/tmp`.
+- `spikes/server-access/check-lifecycle-results.mjs`: kiểm `lifecycle-results.json` offline và có 15 mutation test trong bộ nhớ.
 - `spikes/server-access/apn-no-apn.json`, `spikes/server-access/apn-with-apn.json`: kết quả control, không mang ý nghĩa kết luận về Local Network Access trong môi trường này.
