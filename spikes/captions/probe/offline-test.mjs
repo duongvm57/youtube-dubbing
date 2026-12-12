@@ -373,7 +373,29 @@ async function runOne(caseId, overrides, probeOverrides) {
   const late = await finishLate({ video: "fixture", started: started - 5000, ready: started - 2000,
     minutes: [1], target: null, payload: {case_id: "V02", sources: {server: {status: "read"}}} });
   if ("next_minute_cue_ready" in late.sources.server) throw new Error("Missing samples must stay unknown");
-  const payload = { rows, paired, interrupted, serverTransitions, userAgent: navigator.userAgent, downloadClicks: window.__downloadClicks };
+  const finishFast = window.__watchCaptionServer({ download: false });
+  const fastStarted = Date.now();
+  await new Promise(resolve => setTimeout(resolve, 20));
+  const fast = await finishFast({ video: "fixture", started: fastStarted, ready: fastStarted + 15,
+    minutes: [1], target: null, payload: {case_id: "V03", sources: {server: {status: "read"}}} });
+  const finishSkewed = window.__watchCaptionServer({ download: false });
+  const skewedStarted = Date.now() + 5000;
+  await new Promise(resolve => setTimeout(resolve, 20));
+  const skewed = await finishSkewed({ video: "fixture", started: skewedStarted, ready: skewedStarted + 15,
+    minutes: [], target: null, payload: {case_id: "V04", sources: {server: {status: "read"}}} });
+  const finishSmallSkew = window.__watchCaptionServer({ download: false });
+  const smallSkewWatchStarted = Date.now();
+  await new Promise(resolve => setTimeout(resolve, 150));
+  const smallSkewStarted = smallSkewWatchStarted + 130;
+  const smallSkew = await finishSmallSkew({ video: "fixture", started: smallSkewStarted, ready: smallSkewStarted + 100,
+    minutes: [1], target: null, payload: {case_id: "V05", sources: {server: {status: "read"}}} });
+  const finishNoTrack = window.__watchCaptionServer({ download: false });
+  const noTrackFinished = await finishNoTrack({ video: "fixture", started: 0, ready: 0,
+    minutes: [1], target: null, payload: {case_id: "V06", sources: {server: {status: "no_track"}}} });
+  const finishTrackError = window.__watchCaptionServer({ download: false });
+  const trackErrorFinished = await finishTrackError({ video: "fixture", started: 0, ready: 0,
+    minutes: [1], target: null, payload: {case_id: "V07", sources: {server: {status: "track_error", error_kind: "403"}}} });
+  const payload = { rows, paired, fast, skewed, smallSkew, noTrackFinished, trackErrorFinished, interrupted, serverTransitions, userAgent: navigator.userAgent, downloadClicks: window.__downloadClicks };
   document.getElementById("results").textContent = btoa(JSON.stringify(payload));
 })();
 `;
@@ -403,7 +425,7 @@ function assertBlank(value, message) {
   assert(value === "", message);
 }
 
-function validate({ rows, downloadClicks, paired, interrupted, serverTransitions }) {
+function validate({ rows, downloadClicks, paired, fast, skewed, smallSkew, noTrackFinished, trackErrorFinished, interrupted, serverTransitions }) {
   assert(Number.isFinite(serverTransitions[0]) && Math.abs(serverTransitions[0]) < 100,
     "Thiếu phép đo server khi hai cue liên tục");
   assert(serverTransitions[1] === null, "Không ghép hai cue khác mốc thời gian");
@@ -430,6 +452,16 @@ function validate({ rows, downloadClicks, paired, interrupted, serverTransitions
     "Không đo nhầm cue khi chữ không khớp");
   assert(paired.sources.server.next_minute_cue_ready === "yes", "Thiếu playhead nguồn server");
   assert(Math.abs(paired.sources.server.seek_timestamp_error_ms) < 300, "Thiếu phép đo seek nguồn server");
+  assert(fast.sources.server.next_minute_cue_ready === "yes",
+    `probe nhanh 15ms next_minute_cue_ready=${fast.sources.server.next_minute_cue_ready}`);
+  assert(skewed.sources.server.next_minute_cue_ready === "no",
+    `clock skew +5000ms next_minute_cue_ready=${skewed.sources.server.next_minute_cue_ready}`);
+  assert(smallSkew.sources.server.next_minute_cue_ready === "yes",
+    `clock skew +80ms next_minute_cue_ready=${smallSkew.sources.server.next_minute_cue_ready}`);
+  assert(noTrackFinished.sources.server.next_minute_cue_ready === undefined,
+    "no_track với started=ready=0 không được ghi next_minute_cue_ready");
+  assert(trackErrorFinished.sources.server.next_minute_cue_ready === undefined,
+    "track_error/403 với started=ready=0 không được ghi next_minute_cue_ready");
   assert(downloadClicks === 5, `download click=${downloadClicks}, kỳ vọng 5`);
   for (const row of rows) {
     assert(row && typeof row === "object", "có kết quả null");

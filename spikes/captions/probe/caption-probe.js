@@ -5,6 +5,7 @@
   const PATCH_KEY = "__captionProbeTimedtextPatch__";
   const ACTIVE_KEY = "__captionProbeActive__";
   const RESULT_KEY = "__captionProbeLastResult__";
+  const SERVER_FINISH_KEY = "__captionProbeServerFinish__";
   let lastTransition = null;
 
   function emptyRow() {
@@ -52,6 +53,11 @@
 
   function normalizeWhitespace(text) {
     return String(text || "").replace(/\r/g, "\n").split("\n").join(" ").replace(/\s+/g, " ").trim();
+  }
+
+  function looksLikeBotBlock(text) {
+    const normalized = String(text || "").toLowerCase();
+    return normalized.includes("not a bot") || normalized.includes("captcha") || normalized.includes("unusual traffic");
   }
 
   function eventText(event) {
@@ -357,6 +363,10 @@
     return Number.isFinite(value) ? value : NaN;
   }
 
+  function normalizedTrackKind(track) {
+    return track && track.kind === "asr" ? "asr" : "manual";
+  }
+
   function selectTrack(tracks, config) {
     const wantedLanguage = config.lang || config.languageCode || "";
     const wantedKind = config.kind || "";
@@ -365,7 +375,7 @@
       candidates = candidates.filter((track) => track.languageCode === wantedLanguage);
     }
     if (wantedKind) {
-      candidates = candidates.filter((track) => (track.kind || "") === wantedKind);
+      candidates = candidates.filter((track) => normalizedTrackKind(track) === wantedKind);
     }
     return candidates[0] || null;
   }
@@ -647,9 +657,22 @@
       const response = player.getPlayerResponse();
       const videoId = response?.videoDetails?.videoId;
       const renderer = response?.captions?.playerCaptionsTracklistRenderer;
-      if (!videoId || response.playabilityStatus?.status !== "OK" ||
-          (response.captions && !Array.isArray(renderer?.captionTracks))) {
+      const playability = response?.playabilityStatus;
+      if (videoId && config.videoId && videoId !== config.videoId) {
+        row.status = "track_error";
+        row.error_kind = "other";
+        notes.push("video_mismatch");
+        return finalize(row, notes, config);
+      }
+      if (!videoId || (response.captions && !Array.isArray(renderer?.captionTracks))) {
         notes.push("player_response_incomplete");
+        return finalize(row, notes, config);
+      }
+      if (playability?.status !== "OK") {
+        row.status = "track_error";
+        row.error_kind = "other";
+        const reason = playability?.reason || playability?.status || "unknown";
+        notes.push(looksLikeBotBlock(reason) ? "blocked=bot" : `playability_status=${token(playability?.status || "unknown")}`);
         return finalize(row, notes, config);
       }
       const tracks = renderer?.captionTracks ?? [];
@@ -793,7 +816,8 @@
   }
 
   // Observe the browser clock during a separate, local yt-dlp run. Never fetch from the page.
-  function watchServerProbe() {
+  function watchServerProbe(userOptions) {
+    const options = { download: true, timeoutMs: 120000, ...(userOptions || {}) };
     const player = getPlayer();
     const reference = lastTransition;
     const videoId = player?.getPlayerResponse()?.videoDetails?.videoId;
@@ -801,34 +825,70 @@
     const sameVideo = () => getPlayer() === player && player.getPlayerResponse()?.videoDetails?.videoId === videoId;
     const samples = [];
     let changed = false;
+    let expired = false;
     const record = () => {
       if (!sameVideo()) changed = true;
       samples.push({ at: Date.now(), position: playerTime(player) });
     };
     record();
     const timer = setInterval(record, 50);
-    const expiry = setTimeout(() => clearInterval(timer), 120000);
-    return async ({ video, started, ready, minutes, target, payload }) => {
+    const expiry = setTimeout(() => {
+      expired = true;
+      clearInterval(timer);
+    }, Math.max(1000, Number(options.timeoutMs) || 120000));
+    const finish = async ({ video, started, ready, minutes, target, payload }) => {
+      record();
       clearInterval(timer);
       clearTimeout(expiry);
+      if (expired) throw new Error("watch_expired");
       if (changed || !sameVideo() || video !== videoId) throw new Error("Video đã đổi");
-      const start = samples.findLast(sample => sample.at <= started);
-      const end = samples.find(sample => sample.at >= ready);
+      const endSample = samples[samples.length - 1];
       const row = payload.sources.server;
-      if (start && end && started <= ready && started - start.at < 200 && end.at - ready < 200) {
-        const windowSamples = samples.filter(s => s.at >= start.at && s.at <= end.at);
-        const continuous = windowSamples.every((s, i) => {
-          if (!Number.isFinite(s.position)) return false;
-          if (!i) return true;
-          const prior = windowSamples[i - 1];
-          return s.at - prior.at < 200 && s.position >= prior.position && s.position - prior.position < 1;
-        });
-        if (continuous) {
-          const minute = Math.floor(start.position / 60) + 1;
-          if (!minutes.includes(minute) || end.position < minute * 60) {
-            row.next_minute_cue_ready = minutes.includes(minute) ? "yes" : "no";
-          } else if (windowSamples.some(s => s.at <= ready && s.position >= minute * 60)) {
-            row.next_minute_cue_ready = "no";
+      const canMeasureTiming = row?.status === "read" && Number.isFinite(started) && Number.isFinite(ready) &&
+        started > 0 && ready >= started;
+      if (canMeasureTiming) {
+        const absoluteStart = samples.findLast(sample => sample.at <= started);
+        const absoluteEnd = samples.find(sample => sample.at >= ready);
+        const absoluteAligned = Boolean(
+          absoluteStart && started >= absoluteStart.at && started - absoluteStart.at < 200 &&
+          absoluteEnd && absoluteEnd.at - ready < 200,
+        );
+        let start;
+        let end;
+        let effectiveReadyAt;
+        let timingUsable = false;
+        if (absoluteAligned) {
+          start = absoluteStart;
+          end = absoluteEnd;
+          effectiveReadyAt = ready;
+          timingUsable = true;
+        } else {
+          const elapsed = ready - started;
+          effectiveReadyAt = endSample.at;
+          const effectiveStartAt = effectiveReadyAt - elapsed;
+          start = samples.findLast(sample => sample.at <= effectiveStartAt) || samples[0];
+          end = endSample;
+          timingUsable = Boolean(
+            start &&
+            effectiveStartAt >= samples[0].at - 200 &&
+            Math.abs(effectiveStartAt - start.at) < 200,
+          );
+        }
+        if (timingUsable) {
+          const windowSamples = samples.filter(s => s.at >= start.at && s.at <= effectiveReadyAt);
+          const continuous = windowSamples.every((s, i) => {
+            if (!Number.isFinite(s.position)) return false;
+            if (!i) return true;
+            const prior = windowSamples[i - 1];
+            return s.at - prior.at < 200 && s.position >= prior.position && s.position - prior.position < 1;
+          });
+          if (continuous) {
+            const minute = Math.floor(start.position / 60) + 1;
+            if (!minutes.includes(minute) || end.position < minute * 60) {
+              row.next_minute_cue_ready = minutes.includes(minute) ? "yes" : "no";
+            } else if (windowSamples.some(s => s.at <= effectiveReadyAt && s.position >= minute * 60)) {
+              row.next_minute_cue_ready = "no";
+            }
           }
         }
       }
@@ -847,9 +907,41 @@
         else console.warn(notes.join(";"));
       }
       if (!sameVideo()) throw new Error("Video đã đổi");
-      downloadResult(payload);
+      if (options.download !== false) {
+        downloadResult(payload);
+      }
       return payload;
     };
+    finish.cancel = () => {
+      expired = true;
+      clearInterval(timer);
+      clearTimeout(expiry);
+    };
+    return finish;
+  }
+
+  function startCaptionServerWatch(options) {
+    cancelCaptionServerWatch();
+    window[SERVER_FINISH_KEY] = watchServerProbe(options);
+    return true;
+  }
+
+  async function finishCaptionServerWatch(timing) {
+    const finish = window[SERVER_FINISH_KEY];
+    window[SERVER_FINISH_KEY] = null;
+    if (typeof finish !== "function") {
+      throw new Error("Chưa mở watchCaptionServer");
+    }
+    return finish(timing);
+  }
+
+  function cancelCaptionServerWatch() {
+    const finish = window[SERVER_FINISH_KEY];
+    window[SERVER_FINISH_KEY] = null;
+    if (finish && typeof finish.cancel === "function") {
+      finish.cancel();
+    }
+    return true;
   }
 
   if (typeof window === "undefined") {
@@ -867,11 +959,14 @@
   }
 
   window.__watchCaptionServer = watchServerProbe;
+  window.__startCaptionServerWatch = startCaptionServerWatch;
+  window.__finishCaptionServerWatch = finishCaptionServerWatch;
+  window.__cancelCaptionServerWatch = cancelCaptionServerWatch;
   const previousRunner = window.__captionProbeRun;
-  if (!previousRunner) {
+  if (!previousRunner || window.__CAPTION_PROBE_AUTO_RUN__ === false) {
     window.__captionProbeRun = runMeasurement;
   }
   if (window.__CAPTION_PROBE_AUTO_RUN__ !== false) {
-    (previousRunner || runMeasurement)(window.__CAPTION_PROBE_CONFIG__ || {});
+    window.__captionProbeRun(window.__CAPTION_PROBE_CONFIG__ || {});
   }
 })();

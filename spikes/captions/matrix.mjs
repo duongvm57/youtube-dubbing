@@ -2,6 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { accessBlockedError } from './measure.mjs';
+
 const python = (file, ...args) => execFileSync('python3', [join(import.meta.dirname, file), ...args],
   { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 
@@ -25,6 +27,7 @@ function save(directory, config, result, position) {
 export async function run(directory, { launch, openSession, prepare, measure }) {
   const schedule = () => JSON.parse(python('dataset.py', directory));
   const open = async (browser, auth) => openSession(await launch(browser, auth), browser, auth);
+  let primaryError;
   try {
     if (!schedule()) {
       const session = await open('chrome', 'signed_out');
@@ -52,22 +55,34 @@ export async function run(directory, { launch, openSession, prepare, measure }) 
           if (item.done) continue;
           const config = { ...item, browser, auth, browserVersion: session.version };
           const result = await measure(session.page, directory, config);
+          const pageBlockError = accessBlockedError('page', result?.sources?.page);
+          if (pageBlockError && !result?.sources?.server) throw pageBlockError;
           save(directory, config, result, position);
+          if (pageBlockError) throw pageBlockError;
+          const serverBlockError = accessBlockedError('server', result?.sources?.server);
+          if (serverBlockError) throw serverBlockError;
         }
       } finally {
         await session.close();
       }
     }
+  } catch (error) {
+    primaryError = error;
+    throw error;
   } finally {
-    if (existsSync(join(directory, 'measurements.csv'))) {
+    if (existsSync(join(directory, 'videos.sha256'))) {
       const summary = join(directory, 'summary.md');
-      let report = '**INCONCLUSIVE**. Không xác minh được bộ dữ liệu.\n';
+      const inconclusive = '**INCONCLUSIVE**. Không xác minh được bộ dữ liệu.\n';
+      writeFileSync(summary, inconclusive);
+      let reportError;
       try {
-        report = python('dataset.py', directory, '--report');
-      } finally {
+        const report = python('dataset.py', directory, '--report');
         writeFileSync(summary, report);
+        console.log(report.split('## Ngưỡng')[0]);
+      } catch (error) {
+        reportError = error;
       }
-      console.log(report.split('## Ngưỡng')[0]);
+      if (reportError && !primaryError) throw reportError;
     }
   }
 }
