@@ -6,11 +6,37 @@ import path from 'node:path';
 import test from 'node:test';
 import {
   batchSegments,
+  evaluateSpikeResults,
   translateSegments,
   validateGtxLines,
   validateOrderedTranslations,
 } from './harness.mjs';
 import { startMockServer } from './mock-server.mjs';
+
+test('evaluation rejects contradictory or incomplete offline evidence', async () => {
+  const evidence = JSON.parse(await readFile(new URL('./results.json', import.meta.url), 'utf8'));
+  assert.deepEqual(evaluateSpikeResults(evidence), { ok: true, failures: [] });
+  for (const [name, corrupt] of Object.entries({
+    acceptedFault: r => { r.integrityScenarios[0].integrity.valid = true; },
+    partialDetection: r => { r.integrityScenarios[0].integrity.missing = 1; },
+    noWait: r => { r.rateLimitScenarios[0].wallMs = 3; },
+    noRetry: r => { r.rateLimitScenarios[0].retryCount = 0; },
+    noBackoff: r => { r.rateLimitScenarios[0].backoffMs = 0; },
+    noHeader: r => { r.rateLimitScenarios[0].retryAfterMs = 0; },
+    noUrls: r => { r.benchmarks.find(row => row.provider === 'gtx').getUrlBytes.count = 0; },
+    missingBenchmark: r => { r.benchmarks.pop(); },
+    duplicateFault: r => { r.integrityScenarios[1] = r.integrityScenarios[0]; },
+    missingProvider: r => { r.rateLimitScenarios.pop(); },
+  })) {
+    const copy = structuredClone(evidence);
+    corrupt(copy);
+    assert.equal(evaluateSpikeResults(copy).ok, false, name);
+  }
+  evidence.benchmarkConfig.includeFaultInjection = false;
+  evidence.integrityScenarios = [];
+  evidence.rateLimitScenarios = [];
+  assert.equal(evaluateSpikeResults(evidence).ok, true);
+});
 
 async function loadFixture() {
   return JSON.parse(await readFile(new URL('./fixture.json', import.meta.url), 'utf8'));

@@ -618,21 +618,27 @@ async function runRateLimitScenarios(segments, baseUrl, mockLatencyMs) {
   return rows;
 }
 
-function detectedInjectedFault(row) {
-  if (row.scenario === 'missing') {
-    return row.integrity.missing > 0;
-  }
-  if (row.scenario === 'duplicate') {
-    return row.integrity.duplicate > 0;
-  }
-  if (row.scenario === 'reorder') {
-    return row.integrity.wrongOrder > 0;
-  }
-  return false;
-}
-
 export function evaluateSpikeResults(results) {
   const failures = [];
+  const { repetitions, includeFaultInjection } = results.benchmarkConfig;
+  const { segmentCount } = results.fixture;
+  const faultBatches = Math.ceil(segmentCount / 10);
+  for (const provider of PROVIDERS) {
+    for (const batchSize of BATCH_SIZES) {
+      if (results.benchmarks.filter(r => r.provider === provider && r.batchSize === batchSize).length !== 1) {
+        failures.push(`${provider} batch ${batchSize}: expected one benchmark`);
+      }
+    }
+    if (!includeFaultInjection) continue;
+    for (const scenario of INTEGRITY_SCENARIOS) {
+      if (results.integrityScenarios.filter(r => r.provider === provider && r.scenario === scenario).length !== 1) {
+        failures.push(`${provider} ${scenario}: expected one fault scenario`);
+      }
+    }
+    if (results.rateLimitScenarios.filter(r => r.provider === provider).length !== 1) {
+      failures.push(`${provider}: expected one rate-limit scenario`);
+    }
+  }
   for (const row of results.benchmarks) {
     if (row.errorCount > 0) {
       failures.push(`${row.provider} batch ${row.batchSize}: ${row.errors.join(', ')}`);
@@ -640,19 +646,31 @@ export function evaluateSpikeResults(results) {
     if (row.integrity.valid !== true) {
       failures.push(`${row.provider} batch ${row.batchSize}: clean benchmark integrity invalid`);
     }
+    if (row.provider === 'gtx') {
+      const expected = Math.ceil(segmentCount / row.batchSize) * repetitions;
+      if (row.getUrlBytes?.count !== expected || !(row.getUrlBytes.minBytes > 0)) {
+        failures.push(`gtx batch ${row.batchSize}: expected ${expected} GET URL measurements`);
+      }
+    }
   }
   for (const row of results.integrityScenarios) {
+    const counter = row.scenario === 'reorder' ? 'wrongOrder' : row.scenario;
     if (row.error) {
       failures.push(`${row.provider} ${row.scenario}: ${row.error.userMessage}`);
-    } else if (!detectedInjectedFault(row)) {
-      failures.push(`${row.provider} ${row.scenario}: injected fault was not detected`);
+    } else if (row.integrity.valid !== false || row.batchCount !== faultBatches ||
+               row.integrity[counter] !== faultBatches) {
+      failures.push(`${row.provider} ${row.scenario}: expected one rejected fault per batch`);
     }
   }
   for (const row of results.rateLimitScenarios) {
     if (row.error) {
       failures.push(`${row.provider} rate limit: ${row.error.userMessage}`);
     }
-    if (row.completedBatchCount !== row.batchCount || row.status429Count !== 1) {
+    if (row.batchCount !== faultBatches || row.completedBatchCount !== faultBatches ||
+        row.successfulRequestsBeforeFirst429 !== 3 || row.status429Count !== 1 ||
+        row.attemptCount !== faultBatches + 1 || row.retryCount !== 1 ||
+        row.retryAfterMs !== 1000 || row.backoffMs !== row.retryAfterMs ||
+        !Number.isFinite(row.wallMs) || row.wallMs < 900) {
       failures.push(`${row.provider} rate limit: retry scenario did not complete as expected`);
     }
   }
