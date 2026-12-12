@@ -1,1 +1,50 @@
-{}
+{
+  "entities": {
+    "invariant.origin_gate_on_every_request": {
+      "verifier_files": {
+        "server/tests/test_origin_cors.py": {
+          "content_hash": "4a07447bfc831e6eb995e309257de8a597195e1849e2257c68da9437ad0adb66"
+        }
+      }
+    },
+    "component.server": {
+      "signatures": {
+        "server::src::dubflow_server::app::origin_cors_and_request_log": {
+          "file": "server/src/dubflow_server/app.py",
+          "signature_hash": "0028d72c81a693d3ab31c030ed7a31fb9ba93ccc1121a16340e065806ed7e8de"
+        }
+      }
+    },
+    "component.service_worker": {
+      "signatures": {
+        "extension::src::background::health::fetchServerHealth": {
+          "file": "extension/src/background/health.ts",
+          "signature_hash": "f1d3f91cfc5219baef9882836ac60082e228133aac54def2e349a6fec64e4e37"
+        }
+      }
+    },
+    "operation.caption_model::json3_to_cues": {
+      "signatures": {
+        "extension::src::captions::json3::json3ToCues": {
+          "file": "extension/src/captions/json3.ts",
+          "signature_hash": "fd9ffc559d568860a0f051af385ecf39f1e16e09fefe48921d9aeedd861b9600"
+        }
+      }
+    },
+    "decision.no_server_host_permission": {
+      "verifier_symbols": {
+        "extension::test::manifest.test::manifest_has_no_server_host_permissions": {
+          "file": "extension/test/manifest.test.ts",
+          "body_hash": "53d0f387eaeb583b5316ac9c1c4657b853d639ec712cf261d301d0b2c70b469e"
+        }
+      }
+    },
+    "decision.service_worker_is_server_gateway": {
+      "verifier_files": {
+        "extension/test/boundary.test.ts": {
+          "content_hash": "5a4b06ab12f2a6a2625ff1dfd7dff33c4709067ee3f83bb6058b795b31cf7f56"
+        }
+      }
+    }
+  }
+}

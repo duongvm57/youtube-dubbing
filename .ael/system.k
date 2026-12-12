@@ -15,11 +15,11 @@ ael.Constraint("content_script_cannot_reach_server") {
     scope = [ref.component("content_script"), ref.component("main_world")]
 }
 
-ael.Constraint("origin_gate_on_every_request") {
+ael.Invariant("origin_gate_on_every_request") {
     category = "security"
     title = "Luật Origin trên mọi request"
     statement = "Request mang Origin khác chrome-extension:// nhận 403 không có header CORS ở mọi endpoint, kể cả health và preflight."
-    description = "Request không có Origin qua được bước này rồi chịu luật Bearer và Host. Server không ghim extension id vì bản unpacked đổi id theo đường dẫn cài. Ghi là constraint vì chưa có test; khi server có test thì nâng thành invariant security có verified_by."
+    description = "Request không có Origin qua được bước này. Server không ghim extension id vì bản unpacked đổi id theo đường dẫn cài."
     scope = [ref.component("server"), ref.interface("server_api_v1")]
 }
 
@@ -64,10 +64,10 @@ ael.Component("extension") {
 }
 
 ael.Component("caption_model") {
-    parent = ref.component("extension")
     runtime = "pure_typescript_module"
-    title = "Mô hình dữ liệu phụ đề"
-    statement = "Khai báo type CaptionTrack, Cue, Segment, Translation, Clip và giữ hàm json3 sang Cue duy nhất của extension."
+    title = "Mô hình phụ đề dùng chung"
+    statement = "Module thuần khai báo CaptionTrack, Cue, Segment, Translation, Clip và hàm duy nhất chuyển json3 sang Cue cho cả hai nguồn."
+    description = "Khung chỉ khai báo chữ ký. Vị trí mã nguồn không buộc server phụ thuộc runtime của extension."
     consumes = [ref.interface("caption_fixture_contract")]
     forbids = [
         ael.Forbid(ref.component("server")) { reason = "Module dữ liệu thuần, test bằng fixture, không làm I/O." }
@@ -130,6 +130,11 @@ ael.Component("server") {
     statement = "Service FastAPI xác thực request, chạy TTS, lấy audio nguồn và phụ đề dự phòng, tách nhạc nền và quản lý cache."
     description = "Một bản build chạy local, trong mạng riêng hoặc sau reverse proxy TLS. Giữa các chế độ chỉ danh sách Host khác nhau, và danh sách đọc từ cấu hình, không có nhánh code riêng cho từng chế độ."
     implements = [ref.interface("server_api_v1")]
+    preserves = [ref.invariant("origin_gate_on_every_request")]
+    uses = [ael.Use(ref.component("caption_model")) {
+        purpose = "Dùng chung phép chuyển json3 với nguồn trong trang; endpoint trả Cue[] chứ không trả json3 thô."
+        parts = [ref.component("caption_model").operation("json3_to_cues")]
+    }]
     consumes = [ref.interface("caption_fixture_contract")]
     forbids = [
         ael.Forbid(ref.component("extension")) { reason = "Server là service Python độc lập, không phụ thuộc code của extension." }
@@ -172,26 +177,21 @@ ael.Operation(ref.component("caption_model"), "json3_to_cues") {
 
 ael.Operation(ref.component("server"), "captions_to_cues") {
     title = "Chuyển phụ đề yt-dlp thành Cue"
-    statement = "Chuyển json3 hoặc vtt do yt-dlp trả về thành Cue[] theo đúng quy tắc của hàm phía extension."
-    description = "Đây là hàm chuyển duy nhất phía server. Kết quả trên bộ fixture chung phải trùng với kết quả của caption_model::json3_to_cues."
-    post = [
-        "Event chỉ chứa xuống dòng bị bỏ.",
-        "endS bị cắt theo tStartMs của cue có chữ kế tiếp, giống phía extension.",
-    ]
+    statement = "Server trả Cue[] từ phụ đề yt-dlp, dùng hàm chung cho json3 và đọc riêng định dạng vtt."
+    calls = [ref.component("caption_model").operation("json3_to_cues")]
 }
 
 # ---------------------------------------------------------------- decision
 
 ael.Decision("single_json3_converter") {
-    title = "Một hàm json3 cho mỗi runtime"
-    statement = "Mỗi runtime có đúng một hàm chuyển json3 thành Cue, và hai hàm bị ghim vào cùng bộ fixture với cùng kết quả mong đợi."
+    title = "Một hàm chuyển json3 duy nhất"
+    statement = "Nguồn trong trang và nguồn dự phòng trên server dùng chung một hàm json3ToCues và một bộ fixture."
     rationale = "Cue ASR cuộn và chồng nhau, nên quy tắc cắt endS phải giống nhau trên mọi đường, nếu không một đường sẽ hiện hai câu cùng lúc."
-    description = "docs/plan.md ghi 'một hàm duy nhất' và 'cùng hàm, cùng kết quả trên cùng fixture'. Extension là TypeScript còn server là Python và API trả Cue[], nên spec hiểu là một quy tắc, một hàm cho mỗi runtime, một bộ fixture chung. Trong extension, mọi đường (chặn timedtext, fixture, test) gọi cùng một hàm."
+    description = "PR phụ đề qua server chọn cách chạy hàm thuần trên server, không sao chép thuật toán sang Python."
     rejected_alternatives = {
-        second_converter_in_extension = "Hai hàm trong cùng runtime lệch nhau ở quy tắc chồng cue và phải nhân đôi fixture."
+        converter_per_runtime = "Hai bản cài đặt có thể lệch nhau ngoài các ca đã có trong fixture."
         use_d_duration_directly = "Dùng thẳng dDurationMs làm các cue ASR liên tiếp chồng nhau, nên hai câu cùng hiện."
         server_returns_raw_json3 = "Bảng API ghi GET /v1/captions trả Cue[], và server còn phải chuyển cả vtt, nên phép chuyển phía server không bỏ được."
-        server_imports_extension_code = "Server Python không chạy được TypeScript nếu không thêm một runtime Node vào bản cài."
     }
     governs = [
         ref.component("caption_model"),
@@ -210,7 +210,7 @@ ael.Decision("no_server_host_permission") {
         optional_host_permissions_on_save = "Chỉ là phương án dự phòng nếu spike gọi server đo thấy preflight làm chậm rõ rệt khi server ở xa."
     }
     governs = [ref.component("extension"), ref.interface("server_api_v1")]
-    motivated_by = [ref.constraint("origin_gate_on_every_request")]
+    motivated_by = [ref.invariant("origin_gate_on_every_request")]
 }
 
 ael.Decision("service_worker_is_server_gateway") {
@@ -234,4 +234,37 @@ ael.Decision("epoch_gates_playback_client_side") {
     }
     governs = [ref.component("content_script").state("playback_state")]
     motivated_by = [ref.invariant("stale_epoch_clips_dropped")]
+}
+
+impl.Bind(ref.component("extension")) {
+    owns = [impl.glob("extension/**")]
+}
+impl.Bind(ref.component("caption_model")) {
+    owns = [impl.glob("extension/src/captions/**")]
+}
+impl.Bind(ref.component("caption_model").operation("json3_to_cues")) {
+    code = [impl.symbol("json3ToCues", "extension/src/captions/json3.ts")]
+}
+impl.Bind(ref.component("content_script")) {
+    owns = [impl.glob("extension/src/content/**")]
+}
+impl.Bind(ref.component("main_world")) {
+    owns = [impl.glob("extension/src/main-world/**")]
+}
+impl.Bind(ref.component("service_worker")) {
+    owns = [impl.glob("extension/src/background/**")]
+    code = [impl.symbol("fetchServerHealth")]
+}
+impl.Bind(ref.component("server")) {
+    owns = [impl.glob("server/**")]
+    code = [impl.symbol("origin_cors_and_request_log")]
+}
+impl.Bind(ref.invariant("origin_gate_on_every_request")) {
+    verified_by = [impl.file("server/tests/test_origin_cors.py")]
+}
+impl.Bind(ref.decision("service_worker_is_server_gateway")) {
+    verified_by = [impl.file("extension/test/boundary.test.ts")]
+}
+impl.Bind(ref.decision("no_server_host_permission")) {
+    verified_by = [impl.symbol("manifest_has_no_server_host_permissions", "extension/test/manifest.test.ts")]
 }

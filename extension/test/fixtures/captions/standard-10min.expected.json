@@ -1,0 +1,1172 @@
+[
+  {
+    "id": "cue-0000",
+    "startS": 0.0,
+    "endS": 3.0,
+    "text": "Câu tổng hợp 000 cho video mười phút."
+  },
+  {
+    "id": "cue-0001",
+    "startS": 3.0,
+    "endS": 6.0,
+    "text": "Câu tổng hợp 001 cho video mười phút."
+  },
+  {
+    "id": "cue-0002",
+    "startS": 6.0,
+    "endS": 9.0,
+    "text": "Câu tổng hợp 002 cho video mười phút."
+  },
+  {
+    "id": "cue-0003",
+    "startS": 9.0,
+    "endS": 12.0,
+    "text": "Câu tổng hợp 003 cho video mười phút."
+  },
+  {
+    "id": "cue-0004",
+    "startS": 12.0,
+    "endS": 15.0,
+    "text": "Câu tổng hợp 004 cho video mười phút."
+  },
+  {
+    "id": "cue-0005",
+    "startS": 15.0,
+    "endS": 18.0,
+    "text": "Câu tổng hợp 005 cho video mười phút."
+  },
+  {
+    "id": "cue-0006",
+    "startS": 18.0,
+    "endS": 21.0,
+    "text": "Câu tổng hợp 006 cho video mười phút."
+  },
+  {
+    "id": "cue-0007",
+    "startS": 21.0,
+    "endS": 24.0,
+    "text": "Câu tổng hợp 007 cho video mười phút."
+  },
+  {
+    "id": "cue-0008",
+    "startS": 24.0,
+    "endS": 27.0,
+    "text": "Câu tổng hợp 008 cho video mười phút."
+  },
+  {
+    "id": "cue-0009",
+    "startS": 27.0,
+    "endS": 30.0,
+    "text": "Câu tổng hợp 009 cho video mười phút."
+  },
+  {
+    "id": "cue-0010",
+    "startS": 30.0,
+    "endS": 33.0,
+    "text": "Câu tổng hợp 010 cho video mười phút."
+  },
+  {
+    "id": "cue-0011",
+    "startS": 33.0,
+    "endS": 36.0,
+    "text": "Câu tổng hợp 011 cho video mười phút."
+  },
+  {
+    "id": "cue-0012",
+    "startS": 36.0,
+    "endS": 39.0,
+    "text": "Câu tổng hợp 012 cho video mười phút."
+  },
+  {
+    "id": "cue-0013",
+    "startS": 39.0,
+    "endS": 42.0,
+    "text": "Câu tổng hợp 013 cho video mười phút."
+  },
+  {
+    "id": "cue-0014",
+    "startS": 42.0,
+    "endS": 45.0,
+    "text": "Câu tổng hợp 014 cho video mười phút."
+  },
+  {
+    "id": "cue-0015",
+    "startS": 45.0,
+    "endS": 48.0,
+    "text": "Câu tổng hợp 015 cho video mười phút."
+  },
+  {
+    "id": "cue-0016",
+    "startS": 48.0,
+    "endS": 51.0,
+    "text": "Câu tổng hợp 016 cho video mười phút."
+  },
+  {
+    "id": "cue-0017",
+    "startS": 51.0,
+    "endS": 54.0,
+    "text": "Câu tổng hợp 017 cho video mười phút."
+  },
+  {
+    "id": "cue-0018",
+    "startS": 54.0,
+    "endS": 58.2,
+    "text": "Câu tổng hợp 018 cho video mười phút."
+  },
+  {
+    "id": "cue-0019",
+    "startS": 60.0,
+    "endS": 63.0,
+    "text": "Câu tổng hợp 020 cho video mười phút."
+  },
+  {
+    "id": "cue-0020",
+    "startS": 63.0,
+    "endS": 66.0,
+    "text": "Câu tổng hợp 021 cho video mười phút."
+  },
+  {
+    "id": "cue-0021",
+    "startS": 66.0,
+    "endS": 69.0,
+    "text": "Câu tổng hợp 022 cho video mười phút."
+  },
+  {
+    "id": "cue-0022",
+    "startS": 69.0,
+    "endS": 72.0,
+    "text": "Câu tổng hợp 023 cho video mười phút."
+  },
+  {
+    "id": "cue-0023",
+    "startS": 72.0,
+    "endS": 75.0,
+    "text": "Câu tổng hợp 024 cho video mười phút."
+  },
+  {
+    "id": "cue-0024",
+    "startS": 75.0,
+    "endS": 78.0,
+    "text": "Câu tổng hợp 025 cho video mười phút."
+  },
+  {
+    "id": "cue-0025",
+    "startS": 78.0,
+    "endS": 81.0,
+    "text": "Câu tổng hợp 026 cho video mười phút."
+  },
+  {
+    "id": "cue-0026",
+    "startS": 81.0,
+    "endS": 84.0,
+    "text": "Câu tổng hợp 027 cho video mười phút."
+  },
+  {
+    "id": "cue-0027",
+    "startS": 84.0,
+    "endS": 87.0,
+    "text": "Câu tổng hợp 028 cho video mười phút."
+  },
+  {
+    "id": "cue-0028",
+    "startS": 87.0,
+    "endS": 90.0,
+    "text": "Câu tổng hợp 029 cho video mười phút."
+  },
+  {
+    "id": "cue-0029",
+    "startS": 90.0,
+    "endS": 93.0,
+    "text": "Câu tổng hợp 030 cho video mười phút."
+  },
+  {
+    "id": "cue-0030",
+    "startS": 93.0,
+    "endS": 96.0,
+    "text": "Câu tổng hợp 031 cho video mười phút."
+  },
+  {
+    "id": "cue-0031",
+    "startS": 96.0,
+    "endS": 99.0,
+    "text": "Câu tổng hợp 032 cho video mười phút."
+  },
+  {
+    "id": "cue-0032",
+    "startS": 99.0,
+    "endS": 102.0,
+    "text": "Câu tổng hợp 033 cho video mười phút."
+  },
+  {
+    "id": "cue-0033",
+    "startS": 102.0,
+    "endS": 105.0,
+    "text": "Câu tổng hợp 034 cho video mười phút."
+  },
+  {
+    "id": "cue-0034",
+    "startS": 105.0,
+    "endS": 108.0,
+    "text": "Câu tổng hợp 035 cho video mười phút."
+  },
+  {
+    "id": "cue-0035",
+    "startS": 108.0,
+    "endS": 111.0,
+    "text": "Câu tổng hợp 036 cho video mười phút."
+  },
+  {
+    "id": "cue-0036",
+    "startS": 111.0,
+    "endS": 114.0,
+    "text": "Câu tổng hợp 037 cho video mười phút."
+  },
+  {
+    "id": "cue-0037",
+    "startS": 114.0,
+    "endS": 117.0,
+    "text": "Câu tổng hợp 038 cho video mười phút."
+  },
+  {
+    "id": "cue-0038",
+    "startS": 117.0,
+    "endS": 120.0,
+    "text": "Câu tổng hợp 039 cho video mười phút."
+  },
+  {
+    "id": "cue-0039",
+    "startS": 120.0,
+    "endS": 123.0,
+    "text": "Câu tổng hợp 040 cho video mười phút."
+  },
+  {
+    "id": "cue-0040",
+    "startS": 123.0,
+    "endS": 126.0,
+    "text": "Câu tổng hợp 041 cho video mười phút."
+  },
+  {
+    "id": "cue-0041",
+    "startS": 126.0,
+    "endS": 129.0,
+    "text": "Câu tổng hợp 042 cho video mười phút."
+  },
+  {
+    "id": "cue-0042",
+    "startS": 129.0,
+    "endS": 132.0,
+    "text": "Câu tổng hợp 043 cho video mười phút."
+  },
+  {
+    "id": "cue-0043",
+    "startS": 132.0,
+    "endS": 135.0,
+    "text": "Câu tổng hợp 044 cho video mười phút."
+  },
+  {
+    "id": "cue-0044",
+    "startS": 135.0,
+    "endS": 138.0,
+    "text": "Câu tổng hợp 045 cho video mười phút."
+  },
+  {
+    "id": "cue-0045",
+    "startS": 138.0,
+    "endS": 141.0,
+    "text": "Câu tổng hợp 046 cho video mười phút."
+  },
+  {
+    "id": "cue-0046",
+    "startS": 141.0,
+    "endS": 144.0,
+    "text": "Câu tổng hợp 047 cho video mười phút."
+  },
+  {
+    "id": "cue-0047",
+    "startS": 144.0,
+    "endS": 147.0,
+    "text": "Câu tổng hợp 048 cho video mười phút."
+  },
+  {
+    "id": "cue-0048",
+    "startS": 147.0,
+    "endS": 150.0,
+    "text": "Câu tổng hợp 049 cho video mười phút."
+  },
+  {
+    "id": "cue-0049",
+    "startS": 150.0,
+    "endS": 153.0,
+    "text": "Câu tổng hợp 050 cho video mười phút."
+  },
+  {
+    "id": "cue-0050",
+    "startS": 153.0,
+    "endS": 156.0,
+    "text": "Câu tổng hợp 051 cho video mười phút."
+  },
+  {
+    "id": "cue-0051",
+    "startS": 156.0,
+    "endS": 159.0,
+    "text": "Câu tổng hợp 052 cho video mười phút."
+  },
+  {
+    "id": "cue-0052",
+    "startS": 159.0,
+    "endS": 162.0,
+    "text": "Câu tổng hợp 053 cho video mười phút."
+  },
+  {
+    "id": "cue-0053",
+    "startS": 162.0,
+    "endS": 165.0,
+    "text": "Câu tổng hợp 054 cho video mười phút."
+  },
+  {
+    "id": "cue-0054",
+    "startS": 165.0,
+    "endS": 168.0,
+    "text": "Câu tổng hợp 055 cho video mười phút."
+  },
+  {
+    "id": "cue-0055",
+    "startS": 168.0,
+    "endS": 171.0,
+    "text": "Câu tổng hợp 056 cho video mười phút."
+  },
+  {
+    "id": "cue-0056",
+    "startS": 171.0,
+    "endS": 174.0,
+    "text": "Câu tổng hợp 057 cho video mười phút."
+  },
+  {
+    "id": "cue-0057",
+    "startS": 174.0,
+    "endS": 178.2,
+    "text": "Câu tổng hợp 058 cho video mười phút."
+  },
+  {
+    "id": "cue-0058",
+    "startS": 180.0,
+    "endS": 183.0,
+    "text": "Câu tổng hợp 060 cho video mười phút."
+  },
+  {
+    "id": "cue-0059",
+    "startS": 183.0,
+    "endS": 186.0,
+    "text": "Câu tổng hợp 061 cho video mười phút."
+  },
+  {
+    "id": "cue-0060",
+    "startS": 186.0,
+    "endS": 189.0,
+    "text": "Câu tổng hợp 062 cho video mười phút."
+  },
+  {
+    "id": "cue-0061",
+    "startS": 189.0,
+    "endS": 192.0,
+    "text": "Câu tổng hợp 063 cho video mười phút."
+  },
+  {
+    "id": "cue-0062",
+    "startS": 192.0,
+    "endS": 195.0,
+    "text": "Câu tổng hợp 064 cho video mười phút."
+  },
+  {
+    "id": "cue-0063",
+    "startS": 195.0,
+    "endS": 198.0,
+    "text": "Câu tổng hợp 065 cho video mười phút."
+  },
+  {
+    "id": "cue-0064",
+    "startS": 198.0,
+    "endS": 201.0,
+    "text": "Câu tổng hợp 066 cho video mười phút."
+  },
+  {
+    "id": "cue-0065",
+    "startS": 201.0,
+    "endS": 204.0,
+    "text": "Câu tổng hợp 067 cho video mười phút."
+  },
+  {
+    "id": "cue-0066",
+    "startS": 204.0,
+    "endS": 207.0,
+    "text": "Câu tổng hợp 068 cho video mười phút."
+  },
+  {
+    "id": "cue-0067",
+    "startS": 207.0,
+    "endS": 210.0,
+    "text": "Câu tổng hợp 069 cho video mười phút."
+  },
+  {
+    "id": "cue-0068",
+    "startS": 210.0,
+    "endS": 213.0,
+    "text": "Câu tổng hợp 070 cho video mười phút."
+  },
+  {
+    "id": "cue-0069",
+    "startS": 213.0,
+    "endS": 216.0,
+    "text": "Câu tổng hợp 071 cho video mười phút."
+  },
+  {
+    "id": "cue-0070",
+    "startS": 216.0,
+    "endS": 219.0,
+    "text": "Câu tổng hợp 072 cho video mười phút."
+  },
+  {
+    "id": "cue-0071",
+    "startS": 219.0,
+    "endS": 222.0,
+    "text": "Câu tổng hợp 073 cho video mười phút."
+  },
+  {
+    "id": "cue-0072",
+    "startS": 222.0,
+    "endS": 225.0,
+    "text": "Câu tổng hợp 074 cho video mười phút."
+  },
+  {
+    "id": "cue-0073",
+    "startS": 225.0,
+    "endS": 228.0,
+    "text": "Câu tổng hợp 075 cho video mười phút."
+  },
+  {
+    "id": "cue-0074",
+    "startS": 228.0,
+    "endS": 231.0,
+    "text": "Câu tổng hợp 076 cho video mười phút."
+  },
+  {
+    "id": "cue-0075",
+    "startS": 231.0,
+    "endS": 234.0,
+    "text": "Câu tổng hợp 077 cho video mười phút."
+  },
+  {
+    "id": "cue-0076",
+    "startS": 234.0,
+    "endS": 237.0,
+    "text": "Câu tổng hợp 078 cho video mười phút."
+  },
+  {
+    "id": "cue-0077",
+    "startS": 237.0,
+    "endS": 240.0,
+    "text": "Câu tổng hợp 079 cho video mười phút."
+  },
+  {
+    "id": "cue-0078",
+    "startS": 240.0,
+    "endS": 243.0,
+    "text": "Câu tổng hợp 080 cho video mười phút."
+  },
+  {
+    "id": "cue-0079",
+    "startS": 243.0,
+    "endS": 246.0,
+    "text": "Câu tổng hợp 081 cho video mười phút."
+  },
+  {
+    "id": "cue-0080",
+    "startS": 246.0,
+    "endS": 249.0,
+    "text": "Câu tổng hợp 082 cho video mười phút."
+  },
+  {
+    "id": "cue-0081",
+    "startS": 249.0,
+    "endS": 252.0,
+    "text": "Câu tổng hợp 083 cho video mười phút."
+  },
+  {
+    "id": "cue-0082",
+    "startS": 252.0,
+    "endS": 255.0,
+    "text": "Câu tổng hợp 084 cho video mười phút."
+  },
+  {
+    "id": "cue-0083",
+    "startS": 255.0,
+    "endS": 258.0,
+    "text": "Câu tổng hợp 085 cho video mười phút."
+  },
+  {
+    "id": "cue-0084",
+    "startS": 258.0,
+    "endS": 261.0,
+    "text": "Câu tổng hợp 086 cho video mười phút."
+  },
+  {
+    "id": "cue-0085",
+    "startS": 261.0,
+    "endS": 264.0,
+    "text": "Câu tổng hợp 087 cho video mười phút."
+  },
+  {
+    "id": "cue-0086",
+    "startS": 264.0,
+    "endS": 267.0,
+    "text": "Câu tổng hợp 088 cho video mười phút."
+  },
+  {
+    "id": "cue-0087",
+    "startS": 267.0,
+    "endS": 270.0,
+    "text": "Câu tổng hợp 089 cho video mười phút."
+  },
+  {
+    "id": "cue-0088",
+    "startS": 270.0,
+    "endS": 273.0,
+    "text": "Câu tổng hợp 090 cho video mười phút."
+  },
+  {
+    "id": "cue-0089",
+    "startS": 273.0,
+    "endS": 276.0,
+    "text": "Câu tổng hợp 091 cho video mười phút."
+  },
+  {
+    "id": "cue-0090",
+    "startS": 276.0,
+    "endS": 279.0,
+    "text": "Câu tổng hợp 092 cho video mười phút."
+  },
+  {
+    "id": "cue-0091",
+    "startS": 279.0,
+    "endS": 282.0,
+    "text": "Câu tổng hợp 093 cho video mười phút."
+  },
+  {
+    "id": "cue-0092",
+    "startS": 282.0,
+    "endS": 285.0,
+    "text": "Câu tổng hợp 094 cho video mười phút."
+  },
+  {
+    "id": "cue-0093",
+    "startS": 285.0,
+    "endS": 288.0,
+    "text": "Câu tổng hợp 095 cho video mười phút."
+  },
+  {
+    "id": "cue-0094",
+    "startS": 288.0,
+    "endS": 291.0,
+    "text": "Câu tổng hợp 096 cho video mười phút."
+  },
+  {
+    "id": "cue-0095",
+    "startS": 291.0,
+    "endS": 294.0,
+    "text": "Câu tổng hợp 097 cho video mười phút."
+  },
+  {
+    "id": "cue-0096",
+    "startS": 294.0,
+    "endS": 298.2,
+    "text": "Câu tổng hợp 098 cho video mười phút."
+  },
+  {
+    "id": "cue-0097",
+    "startS": 300.0,
+    "endS": 303.0,
+    "text": "Câu tổng hợp 100 cho video mười phút."
+  },
+  {
+    "id": "cue-0098",
+    "startS": 303.0,
+    "endS": 306.0,
+    "text": "Câu tổng hợp 101 cho video mười phút."
+  },
+  {
+    "id": "cue-0099",
+    "startS": 306.0,
+    "endS": 309.0,
+    "text": "Câu tổng hợp 102 cho video mười phút."
+  },
+  {
+    "id": "cue-0100",
+    "startS": 309.0,
+    "endS": 312.0,
+    "text": "Câu tổng hợp 103 cho video mười phút."
+  },
+  {
+    "id": "cue-0101",
+    "startS": 312.0,
+    "endS": 315.0,
+    "text": "Câu tổng hợp 104 cho video mười phút."
+  },
+  {
+    "id": "cue-0102",
+    "startS": 315.0,
+    "endS": 318.0,
+    "text": "Câu tổng hợp 105 cho video mười phút."
+  },
+  {
+    "id": "cue-0103",
+    "startS": 318.0,
+    "endS": 321.0,
+    "text": "Câu tổng hợp 106 cho video mười phút."
+  },
+  {
+    "id": "cue-0104",
+    "startS": 321.0,
+    "endS": 324.0,
+    "text": "Câu tổng hợp 107 cho video mười phút."
+  },
+  {
+    "id": "cue-0105",
+    "startS": 324.0,
+    "endS": 327.0,
+    "text": "Câu tổng hợp 108 cho video mười phút."
+  },
+  {
+    "id": "cue-0106",
+    "startS": 327.0,
+    "endS": 330.0,
+    "text": "Câu tổng hợp 109 cho video mười phút."
+  },
+  {
+    "id": "cue-0107",
+    "startS": 330.0,
+    "endS": 333.0,
+    "text": "Câu tổng hợp 110 cho video mười phút."
+  },
+  {
+    "id": "cue-0108",
+    "startS": 333.0,
+    "endS": 336.0,
+    "text": "Câu tổng hợp 111 cho video mười phút."
+  },
+  {
+    "id": "cue-0109",
+    "startS": 336.0,
+    "endS": 339.0,
+    "text": "Câu tổng hợp 112 cho video mười phút."
+  },
+  {
+    "id": "cue-0110",
+    "startS": 339.0,
+    "endS": 342.0,
+    "text": "Câu tổng hợp 113 cho video mười phút."
+  },
+  {
+    "id": "cue-0111",
+    "startS": 342.0,
+    "endS": 345.0,
+    "text": "Câu tổng hợp 114 cho video mười phút."
+  },
+  {
+    "id": "cue-0112",
+    "startS": 345.0,
+    "endS": 348.0,
+    "text": "Câu tổng hợp 115 cho video mười phút."
+  },
+  {
+    "id": "cue-0113",
+    "startS": 348.0,
+    "endS": 351.0,
+    "text": "Câu tổng hợp 116 cho video mười phút."
+  },
+  {
+    "id": "cue-0114",
+    "startS": 351.0,
+    "endS": 354.0,
+    "text": "Câu tổng hợp 117 cho video mười phút."
+  },
+  {
+    "id": "cue-0115",
+    "startS": 354.0,
+    "endS": 357.0,
+    "text": "Câu tổng hợp 118 cho video mười phút."
+  },
+  {
+    "id": "cue-0116",
+    "startS": 357.0,
+    "endS": 360.0,
+    "text": "Câu tổng hợp 119 cho video mười phút."
+  },
+  {
+    "id": "cue-0117",
+    "startS": 360.0,
+    "endS": 363.0,
+    "text": "Câu tổng hợp 120 cho video mười phút."
+  },
+  {
+    "id": "cue-0118",
+    "startS": 363.0,
+    "endS": 366.0,
+    "text": "Câu tổng hợp 121 cho video mười phút."
+  },
+  {
+    "id": "cue-0119",
+    "startS": 366.0,
+    "endS": 369.0,
+    "text": "Câu tổng hợp 122 cho video mười phút."
+  },
+  {
+    "id": "cue-0120",
+    "startS": 369.0,
+    "endS": 372.0,
+    "text": "Câu tổng hợp 123 cho video mười phút."
+  },
+  {
+    "id": "cue-0121",
+    "startS": 372.0,
+    "endS": 375.0,
+    "text": "Câu tổng hợp 124 cho video mười phút."
+  },
+  {
+    "id": "cue-0122",
+    "startS": 375.0,
+    "endS": 378.0,
+    "text": "Câu tổng hợp 125 cho video mười phút."
+  },
+  {
+    "id": "cue-0123",
+    "startS": 378.0,
+    "endS": 381.0,
+    "text": "Câu tổng hợp 126 cho video mười phút."
+  },
+  {
+    "id": "cue-0124",
+    "startS": 381.0,
+    "endS": 384.0,
+    "text": "Câu tổng hợp 127 cho video mười phút."
+  },
+  {
+    "id": "cue-0125",
+    "startS": 384.0,
+    "endS": 387.0,
+    "text": "Câu tổng hợp 128 cho video mười phút."
+  },
+  {
+    "id": "cue-0126",
+    "startS": 387.0,
+    "endS": 390.0,
+    "text": "Câu tổng hợp 129 cho video mười phút."
+  },
+  {
+    "id": "cue-0127",
+    "startS": 390.0,
+    "endS": 393.0,
+    "text": "Câu tổng hợp 130 cho video mười phút."
+  },
+  {
+    "id": "cue-0128",
+    "startS": 393.0,
+    "endS": 396.0,
+    "text": "Câu tổng hợp 131 cho video mười phút."
+  },
+  {
+    "id": "cue-0129",
+    "startS": 396.0,
+    "endS": 399.0,
+    "text": "Câu tổng hợp 132 cho video mười phút."
+  },
+  {
+    "id": "cue-0130",
+    "startS": 399.0,
+    "endS": 402.0,
+    "text": "Câu tổng hợp 133 cho video mười phút."
+  },
+  {
+    "id": "cue-0131",
+    "startS": 402.0,
+    "endS": 405.0,
+    "text": "Câu tổng hợp 134 cho video mười phút."
+  },
+  {
+    "id": "cue-0132",
+    "startS": 405.0,
+    "endS": 408.0,
+    "text": "Câu tổng hợp 135 cho video mười phút."
+  },
+  {
+    "id": "cue-0133",
+    "startS": 408.0,
+    "endS": 411.0,
+    "text": "Câu tổng hợp 136 cho video mười phút."
+  },
+  {
+    "id": "cue-0134",
+    "startS": 411.0,
+    "endS": 414.0,
+    "text": "Câu tổng hợp 137 cho video mười phút."
+  },
+  {
+    "id": "cue-0135",
+    "startS": 414.0,
+    "endS": 418.2,
+    "text": "Câu tổng hợp 138 cho video mười phút."
+  },
+  {
+    "id": "cue-0136",
+    "startS": 420.0,
+    "endS": 423.0,
+    "text": "Câu tổng hợp 140 cho video mười phút."
+  },
+  {
+    "id": "cue-0137",
+    "startS": 423.0,
+    "endS": 426.0,
+    "text": "Câu tổng hợp 141 cho video mười phút."
+  },
+  {
+    "id": "cue-0138",
+    "startS": 426.0,
+    "endS": 429.0,
+    "text": "Câu tổng hợp 142 cho video mười phút."
+  },
+  {
+    "id": "cue-0139",
+    "startS": 429.0,
+    "endS": 432.0,
+    "text": "Câu tổng hợp 143 cho video mười phút."
+  },
+  {
+    "id": "cue-0140",
+    "startS": 432.0,
+    "endS": 435.0,
+    "text": "Câu tổng hợp 144 cho video mười phút."
+  },
+  {
+    "id": "cue-0141",
+    "startS": 435.0,
+    "endS": 438.0,
+    "text": "Câu tổng hợp 145 cho video mười phút."
+  },
+  {
+    "id": "cue-0142",
+    "startS": 438.0,
+    "endS": 441.0,
+    "text": "Câu tổng hợp 146 cho video mười phút."
+  },
+  {
+    "id": "cue-0143",
+    "startS": 441.0,
+    "endS": 444.0,
+    "text": "Câu tổng hợp 147 cho video mười phút."
+  },
+  {
+    "id": "cue-0144",
+    "startS": 444.0,
+    "endS": 447.0,
+    "text": "Câu tổng hợp 148 cho video mười phút."
+  },
+  {
+    "id": "cue-0145",
+    "startS": 447.0,
+    "endS": 450.0,
+    "text": "Câu tổng hợp 149 cho video mười phút."
+  },
+  {
+    "id": "cue-0146",
+    "startS": 450.0,
+    "endS": 453.0,
+    "text": "Câu tổng hợp 150 cho video mười phút."
+  },
+  {
+    "id": "cue-0147",
+    "startS": 453.0,
+    "endS": 456.0,
+    "text": "Câu tổng hợp 151 cho video mười phút."
+  },
+  {
+    "id": "cue-0148",
+    "startS": 456.0,
+    "endS": 459.0,
+    "text": "Câu tổng hợp 152 cho video mười phút."
+  },
+  {
+    "id": "cue-0149",
+    "startS": 459.0,
+    "endS": 462.0,
+    "text": "Câu tổng hợp 153 cho video mười phút."
+  },
+  {
+    "id": "cue-0150",
+    "startS": 462.0,
+    "endS": 465.0,
+    "text": "Câu tổng hợp 154 cho video mười phút."
+  },
+  {
+    "id": "cue-0151",
+    "startS": 465.0,
+    "endS": 468.0,
+    "text": "Câu tổng hợp 155 cho video mười phút."
+  },
+  {
+    "id": "cue-0152",
+    "startS": 468.0,
+    "endS": 471.0,
+    "text": "Câu tổng hợp 156 cho video mười phút."
+  },
+  {
+    "id": "cue-0153",
+    "startS": 471.0,
+    "endS": 474.0,
+    "text": "Câu tổng hợp 157 cho video mười phút."
+  },
+  {
+    "id": "cue-0154",
+    "startS": 474.0,
+    "endS": 477.0,
+    "text": "Câu tổng hợp 158 cho video mười phút."
+  },
+  {
+    "id": "cue-0155",
+    "startS": 477.0,
+    "endS": 480.0,
+    "text": "Câu tổng hợp 159 cho video mười phút."
+  },
+  {
+    "id": "cue-0156",
+    "startS": 480.0,
+    "endS": 483.0,
+    "text": "Câu tổng hợp 160 cho video mười phút."
+  },
+  {
+    "id": "cue-0157",
+    "startS": 483.0,
+    "endS": 486.0,
+    "text": "Câu tổng hợp 161 cho video mười phút."
+  },
+  {
+    "id": "cue-0158",
+    "startS": 486.0,
+    "endS": 489.0,
+    "text": "Câu tổng hợp 162 cho video mười phút."
+  },
+  {
+    "id": "cue-0159",
+    "startS": 489.0,
+    "endS": 492.0,
+    "text": "Câu tổng hợp 163 cho video mười phút."
+  },
+  {
+    "id": "cue-0160",
+    "startS": 492.0,
+    "endS": 495.0,
+    "text": "Câu tổng hợp 164 cho video mười phút."
+  },
+  {
+    "id": "cue-0161",
+    "startS": 495.0,
+    "endS": 498.0,
+    "text": "Câu tổng hợp 165 cho video mười phút."
+  },
+  {
+    "id": "cue-0162",
+    "startS": 498.0,
+    "endS": 501.0,
+    "text": "Câu tổng hợp 166 cho video mười phút."
+  },
+  {
+    "id": "cue-0163",
+    "startS": 501.0,
+    "endS": 504.0,
+    "text": "Câu tổng hợp 167 cho video mười phút."
+  },
+  {
+    "id": "cue-0164",
+    "startS": 504.0,
+    "endS": 507.0,
+    "text": "Câu tổng hợp 168 cho video mười phút."
+  },
+  {
+    "id": "cue-0165",
+    "startS": 507.0,
+    "endS": 510.0,
+    "text": "Câu tổng hợp 169 cho video mười phút."
+  },
+  {
+    "id": "cue-0166",
+    "startS": 510.0,
+    "endS": 513.0,
+    "text": "Câu tổng hợp 170 cho video mười phút."
+  },
+  {
+    "id": "cue-0167",
+    "startS": 513.0,
+    "endS": 516.0,
+    "text": "Câu tổng hợp 171 cho video mười phút."
+  },
+  {
+    "id": "cue-0168",
+    "startS": 516.0,
+    "endS": 519.0,
+    "text": "Câu tổng hợp 172 cho video mười phút."
+  },
+  {
+    "id": "cue-0169",
+    "startS": 519.0,
+    "endS": 522.0,
+    "text": "Câu tổng hợp 173 cho video mười phút."
+  },
+  {
+    "id": "cue-0170",
+    "startS": 522.0,
+    "endS": 525.0,
+    "text": "Câu tổng hợp 174 cho video mười phút."
+  },
+  {
+    "id": "cue-0171",
+    "startS": 525.0,
+    "endS": 528.0,
+    "text": "Câu tổng hợp 175 cho video mười phút."
+  },
+  {
+    "id": "cue-0172",
+    "startS": 528.0,
+    "endS": 531.0,
+    "text": "Câu tổng hợp 176 cho video mười phút."
+  },
+  {
+    "id": "cue-0173",
+    "startS": 531.0,
+    "endS": 534.0,
+    "text": "Câu tổng hợp 177 cho video mười phút."
+  },
+  {
+    "id": "cue-0174",
+    "startS": 534.0,
+    "endS": 538.2,
+    "text": "Câu tổng hợp 178 cho video mười phút."
+  },
+  {
+    "id": "cue-0175",
+    "startS": 540.0,
+    "endS": 543.0,
+    "text": "Câu tổng hợp 180 cho video mười phút."
+  },
+  {
+    "id": "cue-0176",
+    "startS": 543.0,
+    "endS": 546.0,
+    "text": "Câu tổng hợp 181 cho video mười phút."
+  },
+  {
+    "id": "cue-0177",
+    "startS": 546.0,
+    "endS": 549.0,
+    "text": "Câu tổng hợp 182 cho video mười phút."
+  },
+  {
+    "id": "cue-0178",
+    "startS": 549.0,
+    "endS": 552.0,
+    "text": "Câu tổng hợp 183 cho video mười phút."
+  },
+  {
+    "id": "cue-0179",
+    "startS": 552.0,
+    "endS": 555.0,
+    "text": "Câu tổng hợp 184 cho video mười phút."
+  },
+  {
+    "id": "cue-0180",
+    "startS": 555.0,
+    "endS": 558.0,
+    "text": "Câu tổng hợp 185 cho video mười phút."
+  },
+  {
+    "id": "cue-0181",
+    "startS": 558.0,
+    "endS": 561.0,
+    "text": "Câu tổng hợp 186 cho video mười phút."
+  },
+  {
+    "id": "cue-0182",
+    "startS": 561.0,
+    "endS": 564.0,
+    "text": "Câu tổng hợp 187 cho video mười phút."
+  },
+  {
+    "id": "cue-0183",
+    "startS": 564.0,
+    "endS": 567.0,
+    "text": "Câu tổng hợp 188 cho video mười phút."
+  },
+  {
+    "id": "cue-0184",
+    "startS": 567.0,
+    "endS": 570.0,
+    "text": "Câu tổng hợp 189 cho video mười phút."
+  },
+  {
+    "id": "cue-0185",
+    "startS": 570.0,
+    "endS": 573.0,
+    "text": "Câu tổng hợp 190 cho video mười phút."
+  },
+  {
+    "id": "cue-0186",
+    "startS": 573.0,
+    "endS": 576.0,
+    "text": "Câu tổng hợp 191 cho video mười phút."
+  },
+  {
+    "id": "cue-0187",
+    "startS": 576.0,
+    "endS": 579.0,
+    "text": "Câu tổng hợp 192 cho video mười phút."
+  },
+  {
+    "id": "cue-0188",
+    "startS": 579.0,
+    "endS": 582.0,
+    "text": "Câu tổng hợp 193 cho video mười phút."
+  },
+  {
+    "id": "cue-0189",
+    "startS": 582.0,
+    "endS": 585.0,
+    "text": "Câu tổng hợp 194 cho video mười phút."
+  },
+  {
+    "id": "cue-0190",
+    "startS": 585.0,
+    "endS": 588.0,
+    "text": "Câu tổng hợp 195 cho video mười phút."
+  },
+  {
+    "id": "cue-0191",
+    "startS": 588.0,
+    "endS": 591.0,
+    "text": "Câu tổng hợp 196 cho video mười phút."
+  },
+  {
+    "id": "cue-0192",
+    "startS": 591.0,
+    "endS": 594.0,
+    "text": "Câu tổng hợp 197 cho video mười phút."
+  },
+  {
+    "id": "cue-0193",
+    "startS": 594.0,
+    "endS": 597.0,
+    "text": "Câu tổng hợp 198 cho video mười phút."
+  },
+  {
+    "id": "cue-0194",
+    "startS": 597.0,
+    "endS": 599.5,
+    "text": "Câu tổng hợp 199 cho video mười phút."
+  }
+]
