@@ -6,12 +6,12 @@ Sáu spike có commit trên các nhánh riêng, chưa tích hợp vào `local-de
 
 | Nhánh | Đã kiểm | Việc còn lại |
 |---|---|---|
-| `spike/captions` | Probe Chromium, runner yt-dlp offline, import đồng thời | Nối phép đo playhead nguồn server; review lại importer và probe trước khi giao đo tay |
+| `spike/captions` | Probe Chromium, runner yt-dlp offline, import đồng thời và playhead cùng máy | Review lại importer và probe trước khi giao đo tay, nhất là khi cue dày hoặc player đổi video |
 | `spike/audio-source` | Oracle gặp bot-check ở metadata video đầu; test offline | Review lại nhận diện track và offset. Không tự thử lại khi bị chặn |
 | `spike/batch-translation` | HTTP mock và backoff | Review lại gate, chuẩn bị đo provider thật; chưa có baseline |
-| `spike/playback-sync` | Đo đồng hồ media, có rủi ro cắt đuôi | Kiểm tín hiệu cuối clip ở đầu ra WebAudio và review |
+| `spike/playback-sync` | WebAudio offline mất marker cuối khi trễ 100 ms và dừng ở biên | Đối chiếu đường phát thời gian thực và review; chưa chốt chính sách khi câu tràn slot |
 | `spike/server-access` | Chromium loopback, job 62 giây qua restart 3/3 | Review; chưa xác nhận LNA, optional permission, phím thật hoặc bốn đích khác |
-| `spike/tts-models` | Runner và analyzer tổng hợp | Review, chuẩn bị adapter và bằng chứng license trước khi đo model thật |
+| `spike/tts-models` | Runner và analyzer tổng hợp, đối chiếu metadata sáu file VieNeu | Chuẩn bị adapter, xác minh phụ thuộc và license tách nền, review trước khi đo model thật |
 
 ## Đã xong
 
