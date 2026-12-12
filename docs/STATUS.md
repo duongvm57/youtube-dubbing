@@ -2,14 +2,15 @@
 
 ## Đang làm
 
-[PR khung dự án](tasks/project-scaffold.md) trên `chore/project-scaffold`, đích `local-dev`. Popup đọc health từ server stub. Nút player chưa bật lồng tiếng. Còn kiểm tra vị trí nút khi YouTube thay nhóm điều khiển và chạy `scripts/verify` trên checkout sạch.
+[PR khung dự án](tasks/project-scaffold.md) trên `chore/project-scaffold`, đích `local-dev`, đang chờ review độc lập. Popup đọc health từ server stub. Nút player chưa bật lồng tiếng.
 
-Pilot AEL đang mở. [Spec](../.ael/system.k) đã gắn với mã extension, server và test cho Origin, manifest, ranh giới content script. `json3ToCues` mới có chữ ký, chưa có logic chuyển phụ đề.
+Pilot AEL đang mở. [AEL Spec](../.ael/system.k) đã bao phủ extension, server và [Verify](../.agents/skills/verify/README.md). `json3ToCues` mới có chữ ký, chưa có logic chuyển phụ đề.
 
 ## Đã xong
 
 - [Plan](plan.md) đã được duyệt. [Product Decisions](decisions.md) ghi các lựa chọn đã chốt.
 - [UI Design](design/README.md) đã merge vào `main` qua PR #2.
+- `scripts/verify` đạt 9/9 trên Chromium từ checkout sạch. [CI](https://github.com/duongvm57/youtube-dubbing/actions/runs/48918465618) đã chạy cả ba job. Fixture tổng hợp không thay thế kiểm tra trên Edge và YouTube thật.
 
 ## Việc tiếp theo
 
