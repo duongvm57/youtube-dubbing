@@ -5,13 +5,273 @@ import io
 import json
 import sys
 import tempfile
+import time
 import unittest
+import wave
 from pathlib import Path
 from unittest.mock import Mock
 
 sys.path.insert(0, str(Path(__file__).parent))
 
 import benchmark
+
+_UNSET = object()
+
+
+class TtsEventValidationTest(unittest.TestCase):
+    def valid_events(self) -> list[dict]:
+        started = time.monotonic() + 1.0
+        return [
+            {"type": "start", "requestId": "tts-1-0", "_receivedAt": started},
+            {"type": "first_audio", "requestId": "tts-1-0", "_receivedAt": started + 0.25},
+            {
+                "type": "done",
+                "requestId": "tts-1-0",
+                "audioDurationS": 2.0,
+                "audioBytes": 96_000,
+                "_receivedAt": started + 1.0,
+            },
+        ]
+
+    def collect(self, events: list[dict]) -> tuple[dict, dict]:
+        client = Mock()
+        client.next_event.side_effect = events
+        records, diagnostics = benchmark.send_tts_batch(
+            client,
+            ["xin chào"],
+            [{"phraseIndex": 0, "dueS": 0.0}],
+            {"repetition": 1},
+            0.0,
+            1.0,
+            False,
+        )
+        self.assertEqual(len(records), 1)
+        return records[0], diagnostics
+
+    def test_overflowing_rtf_invalidates_item(self) -> None:
+        events = self.valid_events()
+        events[-1]["audioDurationS"] = 5e-324
+        record, _ = self.collect(events)
+        self.assertTrue(record["error"])
+        self.assertIsNone(record["rtf"])
+        self.assertIsNone(record["ttfaS"])
+        json.dumps(record, allow_nan=False)
+
+    def test_valid_tts_events_produce_finite_metrics(self) -> None:
+        record, _diagnostics = self.collect(self.valid_events())
+        self.assertIsNone(record["error"])
+        self.assertAlmostEqual(record["ttfaS"], 0.25)
+        self.assertAlmostEqual(record["processingS"], 1.0)
+        self.assertAlmostEqual(record["rtf"], 0.5)
+        self.assertEqual(record["audioDurationS"], 2.0)
+        self.assertEqual(record["audioBytes"], 96_000)
+
+    def test_tts_events_must_arrive_in_start_first_audio_done_order(self) -> None:
+        valid = self.valid_events()
+        start, first, done = valid
+        for events in (
+            [first, start, done],
+            [start, done, first],
+            [start, first, dict(first), done],
+            [start, dict(start), first, done],
+        ):
+            with self.subTest(events=[event["type"] for event in events]):
+                record, _diagnostics = self.collect(events)
+                self.assertTrue(record["error"])
+                self.assertIsNone(record["ttfaS"])
+                self.assertIsNone(record["rtf"])
+
+    def test_tts_event_timestamps_must_be_finite_and_ordered(self) -> None:
+        for mutate in (
+            lambda events: events[0].update(_receivedAt=float("nan")),
+            lambda events: events[1].update(_receivedAt=events[0]["_receivedAt"] - 0.1),
+            lambda events: events[2].update(_receivedAt=events[1]["_receivedAt"] - 0.1),
+        ):
+            events = self.valid_events()
+            mutate(events)
+            with self.subTest(events=events):
+                record, _diagnostics = self.collect(events)
+                self.assertTrue(record["error"])
+                self.assertIsNone(record["ttfaS"])
+                self.assertIsNone(record["rtf"])
+
+    def test_tts_start_timestamp_cannot_precede_request_send(self) -> None:
+        events = self.valid_events()
+        events[0]["_receivedAt"] = 0.0
+        record, _diagnostics = self.collect(events)
+        self.assertTrue(record["error"])
+        self.assertIsNone(record["queueWaitS"])
+        self.assertIsNone(record["ttfaS"])
+        self.assertIsNone(record["rtf"])
+
+    def test_tts_cpu_time_must_be_finite_nonnegative_when_present(self) -> None:
+        for value in (float("nan"), float("inf"), -0.1, "1", True):
+            events = self.valid_events()
+            events[-1]["cpuS"] = value
+            with self.subTest(cpuS=value):
+                record, _diagnostics = self.collect(events)
+                self.assertTrue(record["error"])
+                self.assertIsNone(record["cpuS"])
+                self.assertIsNone(record["rtf"])
+
+    def test_tts_audio_duration_must_be_finite_positive_number(self) -> None:
+        for value in (0, -1, float("nan"), float("inf"), "2", True):
+            events = self.valid_events()
+            events[-1]["audioDurationS"] = value
+            with self.subTest(audioDurationS=value):
+                record, _diagnostics = self.collect(events)
+                self.assertTrue(record["error"])
+                self.assertIsNone(record["ttfaS"])
+                self.assertIsNone(record["rtf"])
+                self.assertIsNone(record["audioDurationS"])
+
+    def test_tts_audio_bytes_must_be_positive_integer_not_bool(self) -> None:
+        for value in (0, -1, 1.5, "96000", True, None):
+            events = self.valid_events()
+            events[-1]["audioBytes"] = value
+            with self.subTest(audioBytes=value):
+                record, _diagnostics = self.collect(events)
+                self.assertTrue(record["error"])
+                self.assertIsNone(record["ttfaS"])
+                self.assertIsNone(record["rtf"])
+                self.assertIsNone(record["audioBytes"])
+
+
+class AudioFixtureValidationTest(unittest.TestCase):
+    def write_wav(self, path: Path, duration_s: float, sample_rate: int, channels: int, sample_width: int = 2) -> None:
+        frames = int(duration_s * sample_rate)
+        with wave.open(str(path), "wb") as target:
+            target.setnchannels(channels)
+            target.setsampwidth(sample_width)
+            target.setframerate(sample_rate)
+            target.writeframes(b"\x01" * frames * channels * sample_width)
+
+    def config_for(
+        self,
+        wav_path: Path,
+        spec=_UNSET,
+        separator_rate: int | None = None,
+        separator_channels: int | None = None,
+    ) -> dict:
+        root = Path(__file__).parent
+        config = json.loads((root / "matrix.synthetic.json").read_text(encoding="utf-8"))
+        config["inputs"] = dict(config["inputs"], audioFixturePath=str(wav_path))
+        if spec is not _UNSET:
+            if spec is None:
+                config["inputs"].pop("audioFixtureSpec", None)
+            else:
+                config["inputs"]["audioFixtureSpec"] = spec
+        adapter_config = dict(config["separators"][0]["adapterConfig"])
+        if separator_rate is not None:
+            adapter_config["sampleRate"] = separator_rate
+        if separator_channels is not None:
+            adapter_config["channels"] = separator_channels
+        config["separators"][0]["adapterConfig"] = adapter_config
+        return config
+
+    def validate(self, config: dict) -> list[str]:
+        root = Path(__file__).parent
+        return benchmark.validate_config(config, root, config["machines"][0])
+
+    def test_audio_fixture_spec_is_required(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "input.wav"
+            self.write_wav(path, 0.25, 48_000, 2)
+            config = self.config_for(path, None, 48_000, 2)
+            self.assertTrue(any("audioFixtureSpec" in error for error in self.validate(config)))
+
+    def test_audio_fixture_spec_rejects_invalid_duration_rate_or_channels(self) -> None:
+        valid = {"durationS": 0.25, "sampleRate": 48_000, "channels": 2}
+        invalid_updates = (
+            {"durationS": 0},
+            {"durationS": float("nan")},
+            {"durationS": "0.25"},
+            {"sampleRate": 0},
+            {"sampleRate": 48_000.0},
+            {"sampleRate": True},
+            {"channels": 0},
+            {"channels": 1.5},
+            {"channels": True},
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "input.wav"
+            self.write_wav(path, 0.25, 48_000, 2)
+            for update in invalid_updates:
+                spec = dict(valid, **update)
+                with self.subTest(update=update):
+                    config = self.config_for(path, spec, 48_000, 2)
+                    self.assertTrue(any("audioFixtureSpec" in error for error in self.validate(config)))
+
+    def test_audio_fixture_rejects_shape_not_matching_config(self) -> None:
+        spec = {"durationS": 0.25, "sampleRate": 44_100, "channels": 2}
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "input.wav"
+            self.write_wav(path, 0.25, 16_000, 1)
+            config = self.config_for(path, spec, 44_100, 2)
+            errors = self.validate(config)
+            self.assertTrue(any("channels" in error for error in errors))
+            self.assertTrue(any("sampleRate" in error for error in errors))
+
+    def test_audio_fixture_rejects_pcm8_and_wrong_duration(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "input.wav"
+            self.write_wav(path, 0.25, 48_000, 2, sample_width=1)
+            spec = {"durationS": 0.5, "sampleRate": 48_000, "channels": 2}
+            config = self.config_for(path, spec, 48_000, 2)
+            errors = self.validate(config)
+            self.assertTrue(any("PCM16" in error for error in errors))
+            self.assertTrue(any("duration" in error for error in errors))
+
+    def test_audio_fixture_rejects_truncated_pcm_data(self) -> None:
+        spec = {"durationS": 1.0, "sampleRate": 44_100, "channels": 2}
+        with tempfile.TemporaryDirectory() as temporary:
+            valid_path = Path(temporary) / "valid.wav"
+            self.write_wav(valid_path, 1.0, 44_100, 2)
+            valid_config = self.config_for(valid_path, spec, 44_100, 2)
+            self.assertEqual(self.validate(valid_config), [])
+            valid_bytes = valid_path.read_bytes()
+            for name, data in (
+                ("header-only.wav", valid_bytes[:44]),
+                ("missing-one-byte.wav", valid_bytes[:-1]),
+            ):
+                path = Path(temporary) / name
+                path.write_bytes(data)
+                with self.subTest(name=name):
+                    config = self.config_for(path, spec, 44_100, 2)
+                    errors = self.validate(config)
+                    self.assertTrue(any("frame cuối" in error for error in errors), errors)
+
+    def test_audio_fixture_uses_configured_sample_rate_without_assuming_mdx_rate(self) -> None:
+        spec = {"durationS": 0.25, "sampleRate": 48_000, "channels": 2}
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "input.wav"
+            self.write_wav(path, 0.25, 48_000, 2)
+            matching = self.config_for(path, spec, 48_000, 2)
+            self.assertEqual(self.validate(matching), [])
+            mismatched = self.config_for(path, spec, 44_100, 2)
+            errors = self.validate(mismatched)
+            self.assertTrue(any("sampleRate" in error for error in errors))
+
+    def test_generator_writes_requested_stereo_pcm16_workload(self) -> None:
+        from fixtures.make_synthetic_audio import write_fixture
+
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "source-10min.wav"
+            write_fixture(path, duration_s=0.25, sample_rate=48_000, channels=2)
+            with wave.open(str(path), "rb") as source:
+                self.assertEqual(source.getnchannels(), 2)
+                self.assertEqual(source.getsampwidth(), 2)
+                self.assertEqual(source.getframerate(), 48_000)
+                self.assertEqual(source.getnframes(), 12_000)
+
+    def test_template_declares_real_workload_shape_as_config(self) -> None:
+        root = Path(__file__).parent
+        template = json.loads((root / "matrix.template.json").read_text(encoding="utf-8"))
+        spec = template["inputs"].get("audioFixtureSpec")
+        self.assertIsInstance(spec, dict)
+        self.assertEqual(spec.get("durationS"), 600)
+        self.assertEqual(spec.get("channels"), 2)
+        self.assertIn("sampleRate", spec)
 
 
 class StatisticsTest(unittest.TestCase):
@@ -105,6 +365,12 @@ class StatisticsTest(unittest.TestCase):
         positive = benchmark.derive_max_ttfa_increase([{**base, "ttfaIncreasePct": 7.5, "baselineExact": True}])
         self.assertEqual(positive["perPolicy"]["policy"]["basis"], "measured-zero-stall")
         self.assertEqual(positive["perPolicy"]["policy"]["percent"], 7.5)
+        measured = dict(base, ttfaIncreasePct=7.5, baselineExact=True)
+        synthetic = dict(measured, ttfaIncreasePct=99, synthetic=True)
+        mixed = benchmark.derive_max_ttfa_increase([measured, synthetic], "policy")
+        self.assertEqual(mixed["selected"]["percent"], 7.5)
+        only_synthetic = benchmark.derive_max_ttfa_increase([synthetic], "policy")
+        self.assertIsNone(only_synthetic["selected"]["evidence"])
         mismatched = benchmark.derive_max_ttfa_increase([{**base, "ttfaIncreasePct": 7.5, "baselineExact": False}])
         self.assertEqual(mismatched["perPolicy"]["policy"]["basis"], "fallback-no-positive-zero-stall-measurement")
 
@@ -177,7 +443,7 @@ class SyntheticEndToEndTest(unittest.TestCase):
             self.assertIn("perPolicy", summary["maxTtfaIncrease"])
             self.assertTrue(
                 all(
-                    value["basis"] in {"measured-zero-stall-synthetic-not-baseline", "fallback-no-positive-zero-stall-measurement"}
+                    value["basis"] == "fallback-no-positive-zero-stall-measurement"
                     for value in summary["maxTtfaIncrease"]["perPolicy"].values()
                 )
             )
@@ -199,7 +465,8 @@ class SyntheticEndToEndTest(unittest.TestCase):
         config = json.loads((root / "matrix.synthetic.json").read_text(encoding="utf-8"))
         config["repetitions"] = 1
         config["inputs"] = {
-            key: str((root / value).resolve()) for key, value in config["inputs"].items()
+            key: str((root / value).resolve()) if isinstance(value, str) else value
+            for key, value in config["inputs"].items()
         }
         config["ttsModels"] = [dict(config["ttsModels"][0])]
         config["ttsModels"][0]["adapterCommand"] = ["python3", "-c", "raise SystemExit(3)"]

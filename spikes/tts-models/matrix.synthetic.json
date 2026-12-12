@@ -13,7 +13,12 @@
   "inputs": {
     "phrasesPath": "fixtures/phrases_30.txt",
     "speechSchedulePath": "fixtures/dense_speech_schedule.json",
-    "audioFixturePath": "fixtures/synthetic-source.wav"
+    "audioFixturePath": "fixtures/synthetic-source.wav",
+    "audioFixtureSpec": {
+      "durationS": 0.5,
+      "sampleRate": 16000,
+      "channels": 1
+    }
   },
   "ttsVoiceId": "synthetic-voice",
   "repetitions": 5,
@@ -72,7 +77,9 @@
       "adapterConfig": {
         "loadS": 0.002,
         "separationRtf": 0.0003,
-        "outputDurationS": 600
+        "outputDurationS": 600,
+        "sampleRate": 16000,
+        "channels": 1
       }
     }
   ],

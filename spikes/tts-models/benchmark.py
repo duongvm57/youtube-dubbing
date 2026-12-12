@@ -23,6 +23,7 @@ import subprocess
 import sys
 import threading
 import time
+import wave
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Iterable
@@ -181,6 +182,66 @@ def has_todo_placeholder(value: Any) -> bool:
     return value is None or "todo" in str(value).lower()
 
 
+def finite_number(value: Any) -> bool:
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def positive_integer(value: Any) -> bool:
+    return type(value) is int and value >= 1
+
+
+def audio_fixture_spec_errors(spec: Any) -> list[str]:
+    if not isinstance(spec, dict):
+        return ["inputs.audioFixtureSpec phải là object với durationS, sampleRate và channels"]
+    errors: list[str] = []
+    duration = spec.get("durationS")
+    sample_rate = spec.get("sampleRate")
+    channels = spec.get("channels")
+    if not finite_number(duration) or duration <= 0:
+        errors.append("inputs.audioFixtureSpec.durationS phải là số hữu hạn dương")
+    if not positive_integer(sample_rate):
+        errors.append("inputs.audioFixtureSpec.sampleRate phải là số nguyên dương")
+    if not positive_integer(channels):
+        errors.append("inputs.audioFixtureSpec.channels phải là số nguyên dương")
+    return errors
+
+
+def audio_fixture_errors(path: Path, spec: Any) -> list[str]:
+    errors = audio_fixture_spec_errors(spec)
+    if errors:
+        return errors
+    duration = spec["durationS"]
+    sample_rate = spec["sampleRate"]
+    channels = spec["channels"]
+    try:
+        with wave.open(str(path), "rb") as source:
+            actual_channels = source.getnchannels()
+            actual_rate = source.getframerate()
+            actual_width = source.getsampwidth()
+            compression = source.getcomptype()
+            actual_frames = source.getnframes()
+            actual_duration = actual_frames / float(actual_rate) if actual_rate else 0.0
+            final_frame = b""
+            if actual_frames:
+                source.setpos(actual_frames - 1)
+                final_frame = source.readframes(1)
+    except (EOFError, OSError, wave.Error) as exc:
+        return errors + [f"inputs.audioFixturePath không phải WAV đọc được: {exc}"]
+    if actual_width != 2 or compression != "NONE":
+        errors.append("inputs.audioFixturePath phải là WAV PCM16 không nén")
+    if actual_channels != channels:
+        errors.append(f"inputs.audioFixturePath channels là {actual_channels}, cần {channels}")
+    if actual_rate != sample_rate:
+        errors.append(f"inputs.audioFixturePath sampleRate là {actual_rate}, cần {sample_rate}")
+    frame_size = actual_channels * actual_width
+    if actual_frames < 1 or len(final_frame) != frame_size:
+        errors.append("inputs.audioFixturePath bị cắt hoặc không đọc đủ frame cuối")
+    tolerance_s = 0.5 / float(sample_rate)
+    if abs(actual_duration - float(duration)) > tolerance_s:
+        errors.append(f"inputs.audioFixturePath duration là {actual_duration:.6f}s, cần {float(duration):.6f}s")
+    return errors
+
+
 def validate_config(config: dict[str, Any], config_dir: Path, machine: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     machine_id = str(machine.get("id"))
@@ -221,6 +282,14 @@ def validate_config(config: dict[str, Any], config_dir: Path, machine: dict[str,
         except (BenchmarkError, ValueError, TypeError) as exc:
             errors.append(f"không đọc được speech schedule: {exc}")
 
+    audio_path_value = inputs.get("audioFixturePath")
+    audio_spec = inputs.get("audioFixtureSpec")
+    spec_errors = audio_fixture_spec_errors(audio_spec)
+    errors.extend(spec_errors)
+    if not spec_errors and audio_path_value and resolve_input_path(config_dir, str(audio_path_value)).exists():
+        errors.extend(audio_fixture_errors(resolve_input_path(config_dir, str(audio_path_value)), audio_spec))
+    expected_audio = audio_spec if isinstance(audio_spec, dict) else {}
+
     for collection in ("ttsModels", "separators"):
         seen: set[str] = set()
         if not config.get(collection):
@@ -259,6 +328,18 @@ def validate_config(config: dict[str, Any], config_dir: Path, machine: dict[str,
                 for key, value in adapter_config.items():
                     if value is None or value == "":
                         errors.append(f"{collection}.{entry_id}.adapterConfig.{key} trống")
+                if collection == "separators":
+                    for key in ("sampleRate", "channels"):
+                        value = adapter_config.get(key)
+                        if key not in adapter_config and not uses_synthetic_adapter(entry):
+                            errors.append(f"{collection}.{entry_id}.adapterConfig.{key} thiếu; cần khai báo theo artifact")
+                        elif value is not None and value != "" and not positive_integer(value):
+                            errors.append(f"{collection}.{entry_id}.adapterConfig.{key} phải là số nguyên dương")
+                        expected = expected_audio.get(key)
+                        if positive_integer(value) and positive_integer(expected) and value != expected:
+                            errors.append(
+                                f"{collection}.{entry_id}.adapterConfig.{key} là {value}, không khớp inputs.audioFixtureSpec.{key} là {expected}"
+                            )
             reserved = {"type", "kind", "modelId", "artifact", "threads", "voiceId"} & set(adapter_config)
             if reserved:
                 errors.append(f"{collection}.{entry_id}.adapterConfig không được override các key protocol: {sorted(reserved)}")
@@ -434,6 +515,7 @@ def send_tts_batch(
         sends[request_id]["dueS"] = due
 
     pending = set(sends)
+    event_sequences = {request_id: [] for request_id in sends}
     deadline = time.monotonic() + timeout_s
     timed_out = False
     while pending and not timed_out and time.monotonic() < deadline:
@@ -444,6 +526,8 @@ def send_tts_batch(
             break
         event_type = event.get("type")
         request_id = str(event.get("requestId")) if event.get("requestId") is not None else None
+        if event_type in {"start", "first_audio", "done", "error"} and request_id in event_sequences:
+            event_sequences[request_id].append(event_type)
         if event_type == "start" and request_id in pending:
             start_events[request_id] = event
         elif event_type == "first_audio" and request_id in pending:
@@ -477,19 +561,38 @@ def send_tts_batch(
         elif start_event is None:
             error = f"missing start event for {request_id}"
         audio_duration = done.get("audioDurationS") if done else None
-        processing_s = (done["_receivedAt"] - start_event["_receivedAt"]) if done and start_event else None
-        total_s = (done["_receivedAt"] - send["startedAt"]) if done and "_receivedAt" in done else None
-        ttfa_s = (first["_receivedAt"] - start_event["_receivedAt"]) if first and start_event else None
-        end_to_end_first_audio_s = (first["_receivedAt"] - send["startedAt"]) if first else None
-        queue_wait_s = (start_event["_receivedAt"] - send["startedAt"]) if start_event else None
-        if error is None and processing_s is not None and audio_duration:
+        audio_bytes = done.get("audioBytes") if done else None
+        cpu_s = done.get("cpuS") if done else None
+        if error is None:
+            if event_sequences[request_id] != ["start", "first_audio", "done"]:
+                error = f"invalid TTS event order for {request_id}"
+            elif start_event is None or first is None:
+                error = f"missing TTS lifecycle event for {request_id}"
+            elif not all(finite_number(event.get("_receivedAt")) for event in (start_event, first, done)):
+                error = f"invalid TTS event timestamp for {request_id}"
+            elif not (send["startedAt"] <= start_event["_receivedAt"] <= first["_receivedAt"] <= done["_receivedAt"]):
+                error = f"out-of-order TTS event timestamp for {request_id}"
+            elif not finite_number(audio_duration) or audio_duration <= 0:
+                error = f"invalid audioDurationS for {request_id}"
+            elif type(audio_bytes) is not int or audio_bytes < 1:
+                error = f"invalid audioBytes for {request_id}"
+            elif cpu_s is not None and (not finite_number(cpu_s) or cpu_s < 0):
+                error = f"invalid cpuS for {request_id}"
+        if error is None:
+            processing_s = done["_receivedAt"] - start_event["_receivedAt"]
+            total_s = done["_receivedAt"] - send["startedAt"]
+            ttfa_s = first["_receivedAt"] - start_event["_receivedAt"]
+            end_to_end_first_audio_s = first["_receivedAt"] - send["startedAt"]
+            queue_wait_s = start_event["_receivedAt"] - send["startedAt"]
+            ready_offset_s = done["_receivedAt"] - queue_origin
             rtf = processing_s / float(audio_duration)
-        else:
-            rtf = None
-        if error is None and first is None:
-            error = f"missing first_audio event for {request_id}"
-        if error is None and not done.get("audioBytes"):
-            error = f"missing positive audioBytes for {request_id}"
+            if not math.isfinite(rtf):
+                error = f"non-finite RTF for {request_id}"
+        if error is not None:
+            processing_s = total_s = ttfa_s = end_to_end_first_audio_s = queue_wait_s = ready_offset_s = rtf = None
+            audio_duration = None
+            audio_bytes = None
+            cpu_s = None
         if done and isinstance(done.get("peakRssBytes"), int):
             peaks.append(int(done["peakRssBytes"]))
         records.append(
@@ -505,10 +608,10 @@ def send_tts_batch(
                 "endToEndFirstAudioS": end_to_end_first_audio_s,
                 "processingS": processing_s,
                 "totalS": total_s,
-                "readyOffsetS": (done["_receivedAt"] - queue_origin) if done and "_receivedAt" in done else None,
+                "readyOffsetS": ready_offset_s,
                 "audioDurationS": audio_duration,
-                "audioBytes": done.get("audioBytes") if done else None,
-                "cpuS": done.get("cpuS") if done else None,
+                "audioBytes": audio_bytes,
+                "cpuS": cpu_s,
                 "rtf": rtf,
                 "error": error,
                 "synthetic": bool(done.get("synthetic")) if done else False,
@@ -1135,7 +1238,8 @@ def derive_max_ttfa_increase(comparisons: list[dict[str, Any]], selected_policy:
     usable = [
         item
         for item in comparisons
-        if item.get("ttfaIncreasePct") is not None
+        if item.get("synthetic") is False
+        and finite_number(item.get("ttfaIncreasePct"))
         and item.get("baselineExact")
         and item.get("ttfaIncreasePct") > 0
         and item.get("stallCountMax") == 0
@@ -1151,7 +1255,7 @@ def derive_max_ttfa_increase(comparisons: list[dict[str, Any]], selected_policy:
             winner = max(candidates, key=lambda item: item["ttfaIncreasePct"])
             per_policy[policy] = {
                 "percent": winner["ttfaIncreasePct"],
-                "basis": "measured-zero-stall-synthetic-not-baseline" if winner.get("synthetic") else "measured-zero-stall",
+                "basis": "measured-zero-stall",
                 "evidence": {
                     "machineId": winner["machineId"],
                     "ttsModelId": winner["ttsModelId"],

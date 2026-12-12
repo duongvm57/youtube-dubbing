@@ -18,7 +18,7 @@ Codec `neuphonic/neucodec-onnx-decoder-int8` phải có sẵn trong cache offlin
 
 ## Adapter Demucs CPU
 
-Đặt `adapterCommand` thành `["python", "demucs_adapter.py"]` với Python có Demucs 4.0.1. `adapterConfig.modelDir` trỏ đến thư mục model local tin cậy đã kiểm hash, `adapterConfig.modelName` là tên model hoặc signature trong thư mục đó. Không dùng checkpoint chưa xác minh. Đầu vào là WAV PCM 16-bit có số kênh và sample rate khớp model.
+Đặt `adapterCommand` thành `["python", "demucs_adapter.py"]` với Python có Demucs 4.0.1. `adapterConfig.modelDir` trỏ đến thư mục model local tin cậy đã kiểm hash, `adapterConfig.modelName` là tên model hoặc signature trong thư mục đó. Điền `adapterConfig.sampleRate` và `adapterConfig.channels` đúng thuộc tính `samplerate`/`audio_channels` của artifact đã chọn. Không dùng checkpoint chưa xác minh. Đầu vào là WAV PCM 16-bit có số kênh và sample rate khớp model.
 
 Adapter xử lý từng khối 30 giây, cộng các stem không phải `vocals`, giữ cả khối cuối ngắn hơn và không ghi audio ra đĩa. `first_segment` chỉ phát sau khi tính xong khối đầu. Pause có hiệu lực giữa các khối, không ngắt inference đang chạy. Không dùng thời gian này làm số đo độ trễ truyền mạng hay chất lượng nghe tại chỗ nối. Job không có tín hiệu nền nào bị loại khỏi benchmark.
 
@@ -30,7 +30,7 @@ uv run --no-project --with numpy --with torch==2.8.0 --with torchaudio==2.8.0 --
 
 ## Adapter MDX-Net ONNX
 
-`adapterCommand`: `["python", "mdx_adapter.py"]`. Điền `adapterConfig.modelPath` bằng đường dẫn ONNX local, `sampleRate`, `nFft`, `hop`, `bins`, `steps` và `stem` theo đúng artifact. Không tự suy loại stem từ tên file. `instrumental` dùng trực tiếp tín hiệu dự đoán; `vocals` lấy hỗn hợp trừ giọng. Cùng giao thức WAV và pause/resume như Demucs.
+`adapterCommand`: `["python", "mdx_adapter.py"]`. Điền `adapterConfig.modelPath` bằng đường dẫn ONNX local, `sampleRate`, `channels`, `nFft`, `hop`, `bins`, `steps` và `stem` theo đúng artifact. MDX adapter hiện chỉ nhận stereo nên `channels` là 2; vẫn phải khai báo để runner đối chiếu workload trước khi chạy. Không tự suy loại stem từ tên file. `instrumental` dùng trực tiếp tín hiệu dự đoán; `vocals` lấy hỗn hợp trừ giọng. Cùng giao thức WAV và pause/resume như Demucs.
 
 Chỉ nhận graph một input và một output float32 `[1,4,bins,steps]`, thứ tự thực/ảo kênh trái rồi thực/ảo kênh phải. Dùng Hann tuần hoàn, STFT có căn giữa, cắt nửa cửa sổ ở hai biên sau khi khôi phục. Không hỗ trợ graph dự đoán mask, hiệu chỉnh gain riêng hoặc nhiều stem. Cần xác minh cách tiền xử lý của model trước khi đo. `threads` giới hạn luồng intra-op của ONNX Runtime, không phải toàn bộ tiến trình.
 
@@ -38,7 +38,7 @@ Test dùng graph nhân gain stereo tổng hợp qua CPUExecutionProvider, không
 
 ## Demucs MLX trên Apple Silicon
 
-`adapterCommand`: `["python", "mlx_adapter.py"]` với `demucs-mlx==1.6.1` trên macOS arm64. Đặt `adapterConfig.modelDir` trỏ đến cache v1 đã kiểm chứng và `adapterConfig.modelName` là tên model registry. Adapter gọi trực tiếp loader safetensors, không gọi đường tự tải hoặc chuyển đổi. Dùng `threads: 1` cho một job và batch size 1; đây **không phải** giới hạn số lõi GPU. Không đặt override `separationThreads` khác 1 cho MLX.
+`adapterCommand`: `["python", "mlx_adapter.py"]` với `demucs-mlx==1.6.1` trên macOS arm64. Đặt `adapterConfig.modelDir` trỏ đến cache v1 đã kiểm chứng và `adapterConfig.modelName` là tên model registry. Điền `adapterConfig.sampleRate` và `adapterConfig.channels` đúng artifact như Demucs CPU. Adapter gọi trực tiếp loader safetensors, không gọi đường tự tải hoặc chuyển đổi. Dùng `threads: 1` cho một job và batch size 1; đây **không phải** giới hạn số lõi GPU. Không đặt override `separationThreads` khác 1 cho MLX.
 
 `mx.eval` đồng bộ trước khi báo hoàn thành từng đoạn. CPU và peak RSS chỉ mô tả tiến trình, không đo riêng bộ nhớ hay mức sử dụng GPU. Test Linux chỉ xác minh từ chối sai nền tảng, cộng stem và kiểm shape, chưa chạy MLX. Cần kiểm trên Mac thật trước khi dùng số liệu.
 
@@ -68,9 +68,9 @@ Không sửa trực tiếp `matrix.template.json` thành kết quả đã đo. S
 4. `threads` hoặc `threadsByMachine` theo cấu hình đã tinh chỉnh. Nếu một bên chưa tinh chỉnh được, kết luận so sánh phải ghi “chưa kết luận được” theo benchmark-checklist.
 5. `ttsVoiceId` thành một giọng mẫu cố định dùng chung cho mọi model TTS. Không đổi giọng giữa các bên vì như vậy phép so sánh đo cả khác giọng, không chỉ khác model.
 6. Đặt 30 câu thật và lịch thoại trong `local/` (Git bỏ qua), trỏ `phrasesPath` và `speechSchedulePath` trong matrix local tới hai file này. Dùng cùng dữ liệu cho cả ba máy. Giữ nguyên fixture tổng hợp để chạy test offline.
-7. Tạo file nguồn 10 phút bằng `python3 spikes/tts-models/fixtures/make_synthetic_audio.py spikes/tts-models/fixtures/source-10min.wav --duration-s 600` nếu chưa có file thật. File này là workload tổng hợp để so sánh lặp lại giữa các máy, không phải mẫu nội dung đại diện. Nếu chủ dự án cung cấp file 10 phút thật, trỏ `audioFixturePath` tới file đó và ghi nguồn trong báo cáo. `synthetic-source.wav` chỉ là fixture 0,5 giây để test harness.
+7. Điền `inputs.audioFixtureSpec` gồm `durationS: 600`, `channels` và `sampleRate` khớp mọi separator trong matrix. Runner không resample, nên không xếp các separator cần rate hoặc số kênh khác nhau vào cùng một ma trận. Nếu chưa có file thật, tạo workload tổng hợp trong đường dẫn đã bỏ qua Git, ví dụ khi cấu hình đã chọn stereo 44,1 kHz: `python3 spikes/tts-models/fixtures/make_synthetic_audio.py spikes/tts-models/fixtures/source-10min.wav --duration-s 600 --sample-rate 44100 --channels 2`. Nếu `adapterConfig.sampleRate` của MDX hoặc separator khác là 48.000 thì phải tạo và khai báo 48.000, không giả định 44.100. File tổng hợp chỉ để so sánh lặp lại giữa các máy, không phải mẫu nội dung đại diện và không được dùng làm baseline thật. Nếu chủ dự án cung cấp file 10 phút thật, trỏ `audioFixturePath` tới file đó, cập nhật `audioFixtureSpec` theo đúng file và ghi nguồn trong báo cáo. `synthetic-source.wav` chỉ là fixture mono 16 kHz 0,5 giây để test harness.
 
-Kiểm tra matrix trước khi chạy:
+Kiểm tra matrix trước khi chạy. Cả `validate` và `run` đọc WAV ở `audioFixturePath` rồi từ chối file không phải PCM16, sai duration, sai channels/sampleRate theo `audioFixtureSpec`, hoặc spec không khớp `sampleRate`/`channels` đã khai báo của một separator áp dụng cho máy đó:
 
 ```sh
 python3 spikes/tts-models/benchmark.py validate \
@@ -170,7 +170,7 @@ Adapter xử lý một stream theo thứ tự nhận và phát ba event cho mỗ
 {"type":"done","requestId":"tts-1-0","audioDurationS":2.4,"audioBytes":115200,"cpuS":1.9,"peakRssBytes":123456}
 ```
 
-Nếu backend không streaming, adapter phát `first_audio` ngay trước `done`. TTFA khi đó là upper bound bảo thủ và phải ghi chú trong báo cáo. Adapter không được bỏ qua text, không được trả audio rỗng và phải trả `{"type":"error","requestId":"...","error":"..."}` khi thất bại. `audioBytes` phải là số byte audio thật đã sinh; analyzer đánh lỗi item thiếu giá trị này.
+Nếu backend không streaming, adapter phát `first_audio` ngay trước `done`. TTFA khi đó là upper bound bảo thủ và phải ghi chú trong báo cáo. Adapter không được bỏ qua text, không được trả audio rỗng và phải trả `{"type":"error","requestId":"...","error":"..."}` khi thất bại. Runner chỉ chấp nhận đúng thứ tự `start` → `first_audio` → `done` cho từng request, với timestamp không lùi. `audioDurationS` phải là số hữu hạn dương, `audioBytes` phải là integer dương không phải boolean, và `cpuS` nếu có phải là số hữu hạn không âm. Item vi phạm bị đánh lỗi, các trường đo TTFA/RTF và audio bị null, và không thể đóng góp baseline.
 
 Với tách nền, runner gửi:
 

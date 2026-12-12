@@ -7,6 +7,7 @@ Trạng thái: **chưa đo model thật**. [Runner và adapter](../../spikes/tts
 Các kết quả sau chỉ chứng minh harness chạy được bằng dữ liệu tổng hợp, không phải số đo model và không được dùng làm baseline.
 
 - `python3 -W error::ResourceWarning -m unittest discover -s spikes/tts-models -p 'test_*.py'`: kiểm cả trường hợp TTS chạy riêng hoặc chạy chung gặp lỗi. Khi đó không dùng cặp này để suy ra ngưỡng TTFA.
+- Runner từ chối item TTS sai thứ tự `start`/`first_audio`/`done`, timestamp lùi hoặc không hữu hạn, `audioDurationS` không hữu hạn dương, `audioBytes` không phải integer dương, và `cpuS` không hữu hạn không âm. Item lỗi có metric null nên không đóng góp baseline. `validate`/`run` cũng từ chối WAV không phải PCM16 hoặc sai duration/channels/sampleRate theo `audioFixtureSpec` và adapter config.
 - `python3 spikes/tts-models/benchmark.py validate --config spikes/tts-models/matrix.synthetic.json --machine synthetic-machine`: pass.
 - Smoke run synthetic ngày 2026-12-12 theo đúng hai đợt `browser-load off/on`, 5 repetition mỗi case, analyzer merge tạo 8 nhóm TTS, 5 nhóm separation và 4 comparison; tổng lỗi 0; mọi nhóm đều mang nhãn synthetic. Không báo cáo TTFA/RTF synthetic ở đây vì chúng là hằng số fixture.
 
@@ -75,6 +76,8 @@ Mỗi dòng là một tổ hợp `machine × TTS model × separator × policy` s
 | `<machine>` | `<model>` | `<separator>` | parallel-limited | — | — | — | — | — | — | — |
 
 ## `maxTtfaIncrease`
+
+Analyzer vẫn hiển thị các so sánh `synthetic` để kiểm tra harness nhưng loại chúng trước khi chọn ngưỡng. Nếu chỉ có dữ liệu tổng hợp, báo cáo ghi fallback 25% và không gắn bằng chứng đo.
 
 Chưa đặt giá trị. Sau khi chủ dự án chọn policy, chạy analyzer với `--policy <policy>` và điền:
 
