@@ -63,11 +63,14 @@ export interface DubFlowSettings {
   subtitleStyle: SubtitleStyleConfig;
 }
 
+export type DubFlowSettingsField = keyof DubFlowSettings;
 export type DubFlowSettingsPatch = Partial<DubFlowSettings>;
 
 export interface SettingsStorage {
   getItem(key: string): Promise<unknown>;
   setItem(key: string, value: unknown): Promise<void>;
+  getItems?(keys: readonly string[]): Promise<Record<string, unknown>>;
+  setItems?(entries: Readonly<Record<string, unknown>>): Promise<void>;
 }
 
 export interface StorageEventLike {
@@ -81,10 +84,42 @@ export interface StorageWindowLike {
 }
 
 export interface SubscribeSettingsOptions {
-  win?: Window | StorageWindowLike | null;
+  win?: Window | StorageWindowLike | null | undefined;
+  storage?: SettingsStorage | undefined;
 }
 
 export const SETTINGS_STORAGE_KEY = "dubflow.settings.v1";
+export const SETTINGS_KEY_PREFIX = `${SETTINGS_STORAGE_KEY}.`;
+export const SETTINGS_WRITE_LOCK_NAME = "dubflow.settings.write";
+
+const SETTINGS_FIELD_KEY_MAP: { readonly [K in DubFlowSettingsField]: `${typeof SETTINGS_STORAGE_KEY}.${K}` } = {
+  theme: `${SETTINGS_STORAGE_KEY}.theme`,
+  playbackMode: `${SETTINGS_STORAGE_KEY}.playbackMode`,
+  voice: `${SETTINGS_STORAGE_KEY}.voice`,
+  originalVolume: `${SETTINGS_STORAGE_KEY}.originalVolume`,
+  dubVolume: `${SETTINGS_STORAGE_KEY}.dubVolume`,
+  bgAudioEnabled: `${SETTINGS_STORAGE_KEY}.bgAudioEnabled`,
+  subtitleMode: `${SETTINGS_STORAGE_KEY}.subtitleMode`,
+  translationSource: `${SETTINGS_STORAGE_KEY}.translationSource`,
+  serverUrl: `${SETTINGS_STORAGE_KEY}.serverUrl`,
+  pairing: `${SETTINGS_STORAGE_KEY}.pairing`,
+  ai: `${SETTINGS_STORAGE_KEY}.ai`,
+  cacheLimitGb: `${SETTINGS_STORAGE_KEY}.cacheLimitGb`,
+  subtitleStyle: `${SETTINGS_STORAGE_KEY}.subtitleStyle`,
+};
+
+export const SETTINGS_FIELDS = Object.keys(SETTINGS_FIELD_KEY_MAP) as readonly DubFlowSettingsField[];
+
+export function getSettingsFieldStorageKey(field: DubFlowSettingsField): string {
+  return SETTINGS_FIELD_KEY_MAP[field];
+}
+
+export function isSettingsStorageKey(key: string): boolean {
+  return key === SETTINGS_STORAGE_KEY || key.startsWith(SETTINGS_KEY_PREFIX);
+}
+
+const ALL_SETTINGS_FIELD_STORAGE_KEYS: readonly string[] = SETTINGS_FIELDS.map(getSettingsFieldStorageKey);
+const ALL_READ_STORAGE_KEYS: readonly string[] = [SETTINGS_STORAGE_KEY, ...ALL_SETTINGS_FIELD_STORAGE_KEYS];
 
 export const SAMPLE_VOICES: readonly VoiceOption[] = [
   { id: "ngoc-anh", label: "Ngọc Anh · Nữ · miền Bắc (mẫu)" },
@@ -260,22 +295,116 @@ export function createBrowserSettingsStorage(): SettingsStorage {
       async setItem(key: string, value: unknown): Promise<void> {
         await chromeStorage.set({ [key]: value });
       },
+      async getItems(keys: readonly string[]): Promise<Record<string, unknown>> {
+        return (await chromeStorage.get([...keys])) as Record<string, unknown>;
+      },
+      async setItems(entries: Readonly<Record<string, unknown>>): Promise<void> {
+        await chromeStorage.set({ ...entries });
+      },
     };
   }
 
+  const readLocal = (key: string): unknown => {
+    try {
+      const raw = globalThis.localStorage?.getItem(key);
+      return raw !== null && raw !== undefined ? (JSON.parse(raw) as unknown) : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+
   return {
     async getItem(key: string): Promise<unknown> {
-      try {
-        const raw = globalThis.localStorage?.getItem(key);
-        return raw ? (JSON.parse(raw) as unknown) : undefined;
-      } catch {
-        return undefined;
-      }
+      return readLocal(key);
     },
     async setItem(key: string, value: unknown): Promise<void> {
       globalThis.localStorage?.setItem(key, JSON.stringify(value));
     },
+    async getItems(keys: readonly string[]): Promise<Record<string, unknown>> {
+      const out: Record<string, unknown> = {};
+      for (const key of keys) {
+        const value = readLocal(key);
+        if (value !== undefined) {
+          out[key] = value;
+        }
+      }
+      return out;
+    },
+    async setItems(entries: Readonly<Record<string, unknown>>): Promise<void> {
+      for (const [key, value] of Object.entries(entries)) {
+        globalThis.localStorage?.setItem(key, JSON.stringify(value));
+      }
+    },
   };
+}
+
+async function readStorageItems(
+  storage: SettingsStorage,
+  keys: readonly string[],
+): Promise<Record<string, unknown>> {
+  if (typeof storage.getItems === "function") {
+    return storage.getItems(keys);
+  }
+  const pairs = await Promise.all(keys.map(async (key) => [key, await storage.getItem(key)] as const));
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of pairs) {
+    if (value !== undefined) {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+
+async function writeStorageItems(
+  storage: SettingsStorage,
+  entries: Readonly<Record<string, unknown>>,
+): Promise<void> {
+  const keys = Object.keys(entries);
+  if (keys.length === 0) {
+    return;
+  }
+  if (typeof storage.setItems === "function") {
+    await storage.setItems(entries);
+    return;
+  }
+  for (const key of keys) {
+    await storage.setItem(key, entries[key]);
+  }
+}
+
+function assembleSettingsFromItems(items: Readonly<Record<string, unknown>>): DubFlowSettings {
+  const merged: Record<string, unknown> = {};
+  const legacyRaw = items[SETTINGS_STORAGE_KEY];
+  if (typeof legacyRaw === "object" && legacyRaw !== null && !Array.isArray(legacyRaw)) {
+    Object.assign(merged, legacyRaw as Record<string, unknown>);
+  }
+  for (const field of SETTINGS_FIELDS) {
+    const fieldKey = getSettingsFieldStorageKey(field);
+    if (Object.prototype.hasOwnProperty.call(items, fieldKey) && items[fieldKey] !== undefined) {
+      merged[field] = items[fieldKey];
+    }
+  }
+  return normalizeSettings(merged);
+}
+
+async function readSettingsFromStorage(storage: SettingsStorage): Promise<DubFlowSettings> {
+  const items = await readStorageItems(storage, ALL_READ_STORAGE_KEYS);
+  return assembleSettingsFromItems(items);
+}
+
+function settingsToFieldEntries(settings: DubFlowSettings): Record<string, unknown> {
+  const entries: Record<string, unknown> = {};
+  for (const field of SETTINGS_FIELDS) {
+    entries[getSettingsFieldStorageKey(field)] = settings[field];
+  }
+  return entries;
+}
+
+function areFieldValuesEqual(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) {
+    return true;
+  }
+  return JSON.stringify(a) === JSON.stringify(b);
 }
 
 const storageWriteQueues = new WeakMap<SettingsStorage, Promise<void>>();
@@ -301,10 +430,46 @@ function enqueueStorageWrite<T>(storage: SettingsStorage | undefined, task: () =
   return result;
 }
 
+interface LockManagerLike {
+  request<T>(name: string, callback: () => Promise<T> | T): Promise<T>;
+}
+
+function getWebLocks(): LockManagerLike | null {
+  const nav = (globalThis as { navigator?: { locks?: unknown } }).navigator;
+  const locks = nav?.locks;
+  if (locks && typeof (locks as LockManagerLike).request === "function") {
+    return locks as LockManagerLike;
+  }
+  return null;
+}
+
+async function withCrossContextWriteLock<T>(
+  storage: SettingsStorage | undefined,
+  task: () => Promise<T>,
+): Promise<T> {
+  return enqueueStorageWrite(storage, async () => {
+    const locks = getWebLocks();
+    if (!locks) {
+      return task();
+    }
+    let entered = false;
+    try {
+      return await locks.request(SETTINGS_WRITE_LOCK_NAME, async () => {
+        entered = true;
+        return await task();
+      });
+    } catch (error: unknown) {
+      if (entered) {
+        throw error;
+      }
+      return task();
+    }
+  });
+}
+
 export async function loadSettings(storage: SettingsStorage = createBrowserSettingsStorage()): Promise<DubFlowSettings> {
   try {
-    const raw = await storage.getItem(SETTINGS_STORAGE_KEY);
-    return normalizeSettings(raw);
+    return await readSettingsFromStorage(storage);
   } catch {
     return createDefaultSettings();
   }
@@ -314,10 +479,10 @@ export async function saveSettings(
   settings: DubFlowSettings,
   storage?: SettingsStorage,
 ): Promise<DubFlowSettings> {
-  return enqueueStorageWrite(storage, async () => {
+  return withCrossContextWriteLock(storage, async () => {
     const resolvedStorage = storage ?? createBrowserSettingsStorage();
     const normalized = normalizeSettings(settings);
-    await resolvedStorage.setItem(SETTINGS_STORAGE_KEY, normalized);
+    await writeStorageItems(resolvedStorage, settingsToFieldEntries(normalized));
     return normalized;
   });
 }
@@ -326,12 +491,17 @@ export async function updateSettings(
   mutator: (current: DubFlowSettings) => DubFlowSettings,
   storage?: SettingsStorage,
 ): Promise<DubFlowSettings> {
-  return enqueueStorageWrite(storage, async () => {
+  return withCrossContextWriteLock(storage, async () => {
     const resolvedStorage = storage ?? createBrowserSettingsStorage();
-    const raw = await resolvedStorage.getItem(SETTINGS_STORAGE_KEY);
-    const current = normalizeSettings(raw);
+    const current = await readSettingsFromStorage(resolvedStorage);
     const next = normalizeSettings(mutator(current));
-    await resolvedStorage.setItem(SETTINGS_STORAGE_KEY, next);
+    const entries: Record<string, unknown> = {};
+    for (const field of SETTINGS_FIELDS) {
+      if (!areFieldValuesEqual(current[field], next[field])) {
+        entries[getSettingsFieldStorageKey(field)] = next[field];
+      }
+    }
+    await writeStorageItems(resolvedStorage, entries);
     return next;
   });
 }
@@ -340,15 +510,28 @@ export async function patchSettings(
   patch: DubFlowSettingsPatch,
   storage?: SettingsStorage,
 ): Promise<DubFlowSettings> {
-  return updateSettings((current) => {
-    const merged: Record<string, unknown> = { ...current };
-    for (const [key, value] of Object.entries(patch)) {
-      if (value !== undefined) {
-        merged[key] = value;
+  return enqueueStorageWrite(storage, async () => {
+    const resolvedStorage = storage ?? createBrowserSettingsStorage();
+    const patchedFields: DubFlowSettingsField[] = [];
+    const rawPatch: Record<string, unknown> = {};
+    for (const field of SETTINGS_FIELDS) {
+      if (Object.prototype.hasOwnProperty.call(patch, field) && patch[field] !== undefined) {
+        patchedFields.push(field);
+        rawPatch[field] = patch[field];
       }
     }
-    return normalizeSettings(merged);
-  }, storage);
+
+    if (patchedFields.length > 0) {
+      const normalizedPatch = normalizeSettings(rawPatch);
+      const entries: Record<string, unknown> = {};
+      for (const field of patchedFields) {
+        entries[getSettingsFieldStorageKey(field)] = normalizedPatch[field];
+      }
+      await writeStorageItems(resolvedStorage, entries);
+    }
+
+    return readSettingsFromStorage(resolvedStorage);
+  });
 }
 
 export function subscribeSettings(
@@ -356,6 +539,19 @@ export function subscribeSettings(
   options?: SubscribeSettingsOptions,
 ): () => void {
   const cleanups: Array<() => void> = [];
+  let disposed = false;
+  let notifySeq = 0;
+
+  const emitLatest = (): void => {
+    const currentSeq = ++notifySeq;
+    const resolvedStorage = options?.storage ?? createBrowserSettingsStorage();
+    void loadSettings(resolvedStorage).then((latest) => {
+      if (disposed || currentSeq !== notifySeq) {
+        return;
+      }
+      listener(latest);
+    });
+  };
 
   const chromeOnChanged =
     typeof chrome !== "undefined" &&
@@ -370,11 +566,10 @@ export function subscribeSettings(
       if (areaName !== "local") {
         return;
       }
-      const entry = changes[SETTINGS_STORAGE_KEY];
-      if (!entry) {
+      if (!Object.keys(changes).some(isSettingsStorageKey)) {
         return;
       }
-      listener(normalizeSettings(entry.newValue));
+      emitLatest();
     };
     chromeOnChanged.addListener(handleChromeChange);
     cleanups.push(() => {
@@ -393,18 +588,10 @@ export function subscribeSettings(
 
   if (targetWin && typeof targetWin.addEventListener === "function") {
     const handleWindowStorage = (event: StorageEventLike): void => {
-      if (event.key !== null && event.key !== SETTINGS_STORAGE_KEY) {
+      if (event.key !== null && !isSettingsStorageKey(event.key)) {
         return;
       }
-      if (event.newValue === null) {
-        listener(createDefaultSettings());
-        return;
-      }
-      try {
-        listener(normalizeSettings(JSON.parse(event.newValue) as unknown));
-      } catch {
-        listener(createDefaultSettings());
-      }
+      emitLatest();
     };
     (targetWin as StorageWindowLike).addEventListener("storage", handleWindowStorage);
     cleanups.push(() => {
@@ -415,6 +602,7 @@ export function subscribeSettings(
   }
 
   return () => {
+    disposed = true;
     for (const cleanup of cleanups) {
       cleanup();
     }
