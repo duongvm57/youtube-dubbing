@@ -130,6 +130,14 @@ class DocCodes(TempRepos):
                 self.assertIn(f"docs/x.md:1: '{code}", err)
                 repo.git("reset", "-q", "--hard")
 
+    def test_chip_name_does_not_hide_plan_codes(self):
+        repo = self.fresh()
+        ok, err = repo.commit("docs/hardware.md", "Mac M1 Pro (Apple M1 Pro)\n")
+        self.assertTrue(ok, err)
+        ok, err = repo.commit("docs/hardware.md", "Mac M1 Pro: xem M1\n")
+        self.assertFalse(ok, err)
+        self.assertEqual(err.count("'M1'"), 1, err)
+
     def test_archive_and_plain_text_pass(self):
         repo = self.fresh()
         ok, err = repo.commit("docs/archive/old.md", "R" + "0 S" + "1 p" + "7-remote\n")
