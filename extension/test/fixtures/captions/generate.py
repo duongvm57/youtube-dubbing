@@ -27,13 +27,7 @@ def edge_events():
     ]
 
 
-def main():
-    write_json3("edge-cases.json3", edge_events())
-    write_expected("edge-cases.expected.json", [
-        (0, 2, "Câu một"), (2, 4.5, "Câu hai"), (4.5, 5.5, "Câu ba"),
-    ])
-
-    # Tạo cả hai từ lịch cố định, không dùng lại phép chuyển json3 để tính đáp án.
+def write_ten_minute_schedule():
     standard, expected = [], []
     for i in range(200):
         start = i * 3
@@ -46,6 +40,14 @@ def main():
         standard.append({"tStartMs": start * 1000, "dDurationMs": 2500 if i == 199 else 4200, "segs": [{"utf8": text}]})
     write_json3("standard-10min.json3", standard)
     write_expected("standard-10min.expected.json", expected)
+
+
+def main():
+    write_json3("edge-cases.json3", edge_events())
+    write_expected("edge-cases.expected.json", [
+        (0, 2, "Câu một"), (2, 4.5, "Câu hai"), (4.5, 5.5, "Câu ba"),
+    ])
+    write_ten_minute_schedule()
     (ROOT / "empty-track.json3").write_bytes(b"")
 
 

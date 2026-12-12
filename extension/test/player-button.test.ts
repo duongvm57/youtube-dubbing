@@ -310,16 +310,13 @@ test("mountPlayerButton_restores_single_button_across_dom_replacements_and_clean
     FakeMutationObserver as unknown as typeof MutationObserver,
   );
 
-  // Initially no player -> 0 buttons, 1 style tag
   assert.equal(doc.querySelectorAll(PLAYER_BUTTON_SELECTOR).length, 0);
   assert.equal(doc.querySelectorAll(`style[${PLAYER_STYLES_ATTRIBUTE}]`).length, 1);
 
-  // Player appears dynamically -> strictly 1 button
   const { player, controls } = buildPlayerTree(doc, false);
   assert.equal(doc.querySelectorAll(PLAYER_BUTTON_SELECTOR).length, 1);
   assert.equal(controls.querySelectorAll(PLAYER_BUTTON_SELECTOR).length, 1);
 
-  // Inject stray duplicate outside controls + duplicate inside controls -> reconciled back to 1
   const stray = doc.createElement("button");
   stray.setAttribute(PLAYER_BUTTON_ATTRIBUTE, "");
   doc.body.appendChild(stray);
@@ -330,7 +327,6 @@ test("mountPlayerButton_restores_single_button_across_dom_replacements_and_clean
   assert.equal(doc.querySelectorAll(PLAYER_BUTTON_SELECTOR).length, 1);
   assert.equal(controls.querySelectorAll(PLAYER_BUTTON_SELECTOR).length, 1);
 
-  // Replace .ytp-right-controls inside #movie_player -> restored automatically
   controls.remove();
   const replacedControls = doc.createElement("div");
   replacedControls.setAttribute("class", "ytp-right-controls");
@@ -339,7 +335,6 @@ test("mountPlayerButton_restores_single_button_across_dom_replacements_and_clean
   assert.equal(doc.querySelectorAll(PLAYER_BUTTON_SELECTOR).length, 1);
   assert.equal(replacedControls.querySelectorAll(PLAYER_BUTTON_SELECTOR).length, 1);
 
-  // Replace entire #movie_player -> restored automatically
   player.remove();
   const rebuilt = buildPlayerTree(doc, true);
   assert.equal(doc.querySelectorAll(PLAYER_BUTTON_SELECTOR).length, 1);
