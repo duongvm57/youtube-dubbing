@@ -15,6 +15,7 @@ import { startMockServer } from './mock-server.mjs';
 
 function evidenceWithRepetitions(evidence, repetitions) {
   const copy = structuredClone(evidence);
+  delete copy.benchmarkConfig.evaluationMode;
   copy.benchmarkConfig.repetitions = repetitions;
   for (const row of copy.benchmarks) {
     const measurementCount = row.batchesPerRun * repetitions;
@@ -159,6 +160,7 @@ test('completion requires at least five repetitions while shorter evidence stays
 test('short smoke still validates requested fault and rate-limit evidence', async () => {
   const evidence = JSON.parse(await readFile(new URL('./results.json', import.meta.url), 'utf8'));
   const smoke = evidenceWithRepetitions(evidence, 1);
+  assert.equal(evaluateSpikeResults(smoke, { mode: 'smoke' }).ok, true);
   for (const [name, mutate] of [
     ['accepted fault', r => { r.integrityScenarios[0].integrity.valid = true; }],
     ['missing retry', r => { r.rateLimitScenarios[0].retryCount = 0; }],
@@ -213,8 +215,29 @@ test('clean completion and smoke reject contradictory retry counters', async () 
   }
 });
 
+test('negative smoke rejects impossible retry evidence without fault injection', async () => {
+  const evidence = JSON.parse(await readFile(new URL('./results.json', import.meta.url), 'utf8'));
+  const { value, mode } = evaluationVariants(evidence).find(variant => variant.name === 'negative');
+  assert.equal(evaluateSpikeResults(value, { mode }).ok, true);
+  for (const [scenario, maxRetries, backoffMsTotal] of [
+    ['http-500', 0, 1000],
+    ['http-500', 2, 0],
+    ['http-500', 2, 1000],
+    ['always-429', 0, 1000],
+  ]) {
+    const copy = structuredClone(value);
+    Object.assign(copy.benchmarkConfig, { scenario, maxRetries });
+    for (const row of copy.benchmarks) row.scenario = scenario;
+    Object.assign(copy.benchmarks[0], { status429Count: 1, backoffMsTotal });
+    const result = evaluateSpikeResults(copy, { mode });
+    assert.equal(result.ok, false);
+    assert.ok(result.failures.some(message => /status429Count|backoffMsTotal/.test(message)));
+  }
+});
+
 test('evaluation accepts missing evaluationMode and reports malformed label', async () => {
   const storedEvidence = JSON.parse(await readFile(new URL('./results.json', import.meta.url), 'utf8'));
+  delete storedEvidence.benchmarkConfig.evaluationMode;
   assert.deepEqual(evaluateSpikeResults(storedEvidence), { ok: true, failures: [] });
 
   const malformed = structuredClone(storedEvidence);

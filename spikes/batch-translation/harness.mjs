@@ -862,20 +862,18 @@ function validateBenchmarkRow(row, index, config, segmentCount, repetitions, mod
   }
 
   const requireCleanRows = mode === 'completion' || config.scenario === 'ok';
+  const canReturn429 = ['always-429', 'rate-limit-after-3'].includes(config.scenario);
   const status429Valid = isNonNegativeInteger(row.status429Count);
   if (!status429Valid) {
     failures.push(`${label}: status429Count must be a non-negative integer`);
-  } else if (requireCleanRows && row.status429Count !== 0) {
-    failures.push(`${label}: clean benchmark has status429Count ${row.status429Count}`);
+  } else if (!canReturn429 && row.status429Count !== 0) {
+    failures.push(`${label}: scenario cannot produce status429Count ${row.status429Count}`);
   }
   const backoffValid = isNonNegativeFiniteNumber(row.backoffMsTotal);
   if (!backoffValid) {
     failures.push(`${label}: backoffMsTotal must be a finite non-negative number`);
-  } else if (requireCleanRows && row.backoffMsTotal !== 0) {
-    failures.push(`${label}: clean benchmark has backoffMsTotal ${row.backoffMsTotal}`);
-  }
-  if (status429Valid && backoffValid && row.backoffMsTotal > 0 && row.status429Count === 0) {
-    failures.push(`${label}: backoffMsTotal contradicts status429Count`);
+  } else if (row.backoffMsTotal > 0 && (!canReturn429 || config.maxRetries === 0 || row.status429Count === 0)) {
+    failures.push(`${label}: backoffMsTotal requires a 429 response and an allowed retry`);
   }
   validateIntegrity(row.integrity, label, failures, requireCleanRows
     ? { expectedTotal: segmentCount * repetitions, requireValid: true, requireDetection: true }
