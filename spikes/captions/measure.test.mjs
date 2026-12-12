@@ -359,12 +359,40 @@ test("measure dừng trước server khi page bị 429", async (t) => {
     })],
   });
 
-  const payload = await measure(page, directory, config());
-
-  assertPayloadSchema(payload, ["page"]);
-  assert.equal(payload.sources.page.error_kind, "429");
+  await assert.rejects(measure(page, directory, config()), (error) => {
+    assert.equal(error.code, "access_blocked");
+    assert.equal(error.source, "page");
+    assert.equal(error.blockedBy, "429");
+    assert.match(error.message, /nguồn page.*429/);
+    return true;
+  });
   assert.equal((await readPythonCalls(fakePython.logPath)).length, 0);
   assert.equal(page.watchOptions, null);
+});
+
+test("measure vẫn đo server khi page chỉ bị 403", async (t) => {
+  const directory = await makeDataset(t);
+  const fakePython = await installFakePython(t, "success");
+  const page = new FakePage({
+    probeResults: [probePayload({
+      status: "track_error",
+      error_kind: "403",
+      first_cue_latency_ms: "",
+      next_minute_cue_ready: "",
+      seek_timestamp_error_ms: "",
+      text_cue_count: "",
+      segment_count: "",
+      notes: "probe=page-console-v2",
+    })],
+  });
+
+  const payload = await measure(page, directory, config());
+
+  assertPayloadSchema(payload, ["page", "server"]);
+  assert.equal(payload.sources.page.error_kind, "403");
+  assert.equal(payload.sources.server.status, "read");
+  assert.equal((await readPythonCalls(fakePython.logPath)).length, 1);
+  assert.equal(page.finishCalls.length, 1);
 });
 
 test("measure thử tlang sau server và giữ hai nguồn khi tlang bị 403", async (t) => {
@@ -613,10 +641,13 @@ test("measure dừng trước server khi page bị bot block", async (t) => {
     })],
   });
 
-  const payload = await measure(page, directory, config());
-
-  assertPayloadSchema(payload, ["page"]);
-  assert.match(payload.sources.page.notes, /blocked=bot/);
+  await assert.rejects(measure(page, directory, config()), (error) => {
+    assert.equal(error.code, "access_blocked");
+    assert.equal(error.source, "page");
+    assert.equal(error.blockedBy, "bot");
+    assert.match(error.message, /nguồn page.*bot-check/);
+    return true;
+  });
   assert.equal((await readPythonCalls(fakePython.logPath)).length, 0);
   assert.equal(page.watchOptions, null);
 });

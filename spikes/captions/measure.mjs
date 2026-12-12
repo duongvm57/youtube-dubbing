@@ -221,6 +221,33 @@ function blockedBy(source) {
   return "";
 }
 
+export function fatalAccessBlock(source) {
+  if (!source) {
+    return "";
+  }
+  if (source.error_kind === "429") {
+    return "429";
+  }
+  const notes = typeof source.notes === "string" ? source.notes : "";
+  if (notes.includes("blocked=bot") || notes.includes("block=bot")) {
+    return "bot";
+  }
+  return "";
+}
+
+export function accessBlockedError(sourceName, source) {
+  const blocked = fatalAccessBlock(source);
+  if (!blocked) {
+    return null;
+  }
+  const reason = blocked === "bot" ? "bot-check" : blocked;
+  const error = new Error(`access_blocked: nguồn ${sourceName} bị chặn (${reason}); dừng toàn bộ phiên đo`);
+  error.code = "access_blocked";
+  error.source = sourceName;
+  error.blockedBy = blocked;
+  return error;
+}
+
 function translationOutcome(source) {
   if (!source || !source.status) {
     return "track_error:incomplete";
@@ -391,8 +418,9 @@ export async function measure(page, directory, config) {
     appendNote(pageSource, `server_track_fallback=${selectedTrack.languageCode}.${kindOf(selectedTrack)}`);
   }
 
-  if (blockedBy(pageSource)) {
-    return casePayload(config, { page: pageSource });
+  const pageBlockError = accessBlockedError("page", pageSource);
+  if (pageBlockError) {
+    throw pageBlockError;
   }
 
   const preServerSnapshot = await evaluateWithTimeout(page, readPlayerSnapshot, undefined, evaluateTimeoutMs, "pre_server_snapshot");

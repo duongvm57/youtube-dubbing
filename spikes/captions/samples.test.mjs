@@ -65,14 +65,20 @@ function restoreGlobal(name, value) {
   };
 }
 
-function runInFakeBrowser(fn, { href, response, bodyText = '', anchors = [] }) {
+function runInFakeBrowser(fn, { href, response, bodyText = '', anchors = [], player = null, errorText = '' }) {
   const fakeDocument = {
     body: { innerText: bodyText },
-    querySelector() {
-      return null;
+    querySelector(selector) {
+      return selector === '.html5-video-player' ? player : null;
     },
     querySelectorAll(selector) {
-      return selector === 'a[href]' ? anchors : [];
+      if (selector === 'a[href]') {
+        return anchors;
+      }
+      if (selector.includes('player-error') && errorText) {
+        return [{ innerText: errorText }];
+      }
+      return [];
     },
   };
   const restores = [
@@ -125,10 +131,16 @@ class FakePage {
     if (fn.name === 'readPlayerSnapshot') {
       const videoId = videoIdFromUrl(this.currentUrl);
       const scenario = this.scenarios.get(videoId) || {};
+      const response = scenario.playerFallback ? null : playerResponse(videoId, scenario);
+      const player = scenario.playerFallback
+        ? { getPlayerResponse: () => playerResponse(videoId, scenario) }
+        : null;
       return runInFakeBrowser(fn, {
         href: this.currentUrl,
-        response: playerResponse(videoId, scenario),
+        response,
+        player,
         bodyText: scenario.bodyText || '',
+        errorText: scenario.errorText || '',
       });
     }
     if (fn.name === 'readVideoLinks') {
@@ -428,4 +440,58 @@ test('prepare từ chối template sai trước khi gọi mạng', async (t) => 
     (error) => error.code === 'invalid_template',
   );
   assert.equal(page.navigations.length, 0);
+});
+
+test('prepare dùng fallback html5 player và không bot-check khi status OK có mô tả nhạy cảm', async (t) => {
+  const { directory } = await makeDataset(t);
+  const seeds = standardSeeds();
+  const scenarios = standardScenarios();
+  scenarios.set(testId('y', 1), {
+    tracks: manualTracks('en', 'vi', 'fr'),
+    duration: 620,
+    playerFallback: true,
+    bodyText: 'Video description mentions a captcha tutorial and says the author is not a bot.',
+  });
+  const page = new FakePage({ scenarios });
+
+  const result = await prepare(page, directory, prepareOptions(seeds));
+
+  assert.equal(result.changed, true);
+  assert.equal(result.selected.yes.length, 14);
+});
+
+test('prepare không nhận snapshot thiếu playabilityStatus OK là video hợp lệ', async (t) => {
+  const { directory, template } = await makeDataset(t);
+  const seeds = standardSeeds();
+  const scenarios = standardScenarios();
+  scenarios.set(testId('y', 1), {
+    tracks: manualTracks('en', 'vi', 'fr'),
+    duration: 620,
+    status: '',
+  });
+  const page = new FakePage({ scenarios });
+
+  await assert.rejects(
+    prepare(page, directory, prepareOptions(seeds)),
+    (error) => error.code === 'insufficient_samples' && error.details.yesCount === 13,
+  );
+  assert.equal(await readFile(path.join(directory, 'videos.csv'), 'utf8'), template);
+});
+
+test('prepare vẫn nhận bot-check từ banner lỗi player thực sự', async (t) => {
+  const { directory, template } = await makeDataset(t);
+  const scenarios = standardScenarios();
+  scenarios.set(testId('y', 1), {
+    tracks: manualTracks('en', 'vi', 'fr'),
+    duration: 620,
+    errorText: 'Sign in to confirm you are not a bot',
+  });
+  const page = new FakePage({ scenarios });
+
+  await assert.rejects(
+    prepare(page, directory, prepareOptions(standardSeeds())),
+    (error) => error.code === 'bot_check',
+  );
+  assert.equal(page.navigations.length, 1);
+  assert.equal(await readFile(path.join(directory, 'videos.csv'), 'utf8'), template);
 });

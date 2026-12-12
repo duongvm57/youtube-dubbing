@@ -111,6 +111,12 @@ class ServerProbeTest(unittest.TestCase):
         self.assertEqual(result["text_cue_count"], 195)
         self.assertEqual(result["notes"], "server_track=en-orig")
 
+    def test_asr_falls_back_to_unsuffixed_original_track(self):
+        result = self.run_fixture(FIXTURE.read_bytes(), requested_key="en")
+        self.assertEqual(result["status"], "read")
+        self.assertEqual(result["text_cue_count"], 195)
+        self.assertEqual(result["notes"], "server_track=en")
+
     def write_dataset(self, directory):
         gate = probe.csv_gate
         gate.write_templates(directory, False)

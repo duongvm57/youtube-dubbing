@@ -837,14 +837,32 @@
       clearInterval(timer);
     }, Math.max(1000, Number(options.timeoutMs) || 120000));
     const finish = async ({ video, started, ready, minutes, target, payload }) => {
+      record();
       clearInterval(timer);
       clearTimeout(expiry);
       if (expired) throw new Error("watch_expired");
       if (changed || !sameVideo() || video !== videoId) throw new Error("Video đã đổi");
-      const start = samples.findLast(sample => sample.at <= started);
-      const end = samples.find(sample => sample.at >= ready);
+      const endSample = samples[samples.length - 1];
+      const absoluteStart = samples.findLast(sample => sample.at <= started);
+      const absoluteAligned = absoluteStart && Math.abs(started - absoluteStart.at) < 200;
+      let start;
+      let end;
+      let effectiveReadyAt;
+      let timingUsable = false;
+      if (absoluteAligned) {
+        start = absoluteStart;
+        end = samples.find(sample => sample.at >= ready);
+        effectiveReadyAt = ready;
+        timingUsable = Boolean(start && end && started <= ready && started - start.at < 200 && end.at - ready < 200);
+      } else {
+        start = samples[0];
+        const elapsed = Math.max(0, ready - started);
+        effectiveReadyAt = start ? start.at + elapsed : NaN;
+        end = start ? samples.find(sample => sample.at >= effectiveReadyAt) || endSample : null;
+        timingUsable = Boolean(start && end && Number.isFinite(effectiveReadyAt) && Math.abs(end.at - effectiveReadyAt) < 200);
+      }
       const row = payload.sources.server;
-      if (start && end && started <= ready && started - start.at < 200 && end.at - ready < 200) {
+      if (timingUsable) {
         const windowSamples = samples.filter(s => s.at >= start.at && s.at <= end.at);
         const continuous = windowSamples.every((s, i) => {
           if (!Number.isFinite(s.position)) return false;
@@ -856,7 +874,7 @@
           const minute = Math.floor(start.position / 60) + 1;
           if (!minutes.includes(minute) || end.position < minute * 60) {
             row.next_minute_cue_ready = minutes.includes(minute) ? "yes" : "no";
-          } else if (windowSamples.some(s => s.at <= ready && s.position >= minute * 60)) {
+          } else if (windowSamples.some(s => s.at <= effectiveReadyAt && s.position >= minute * 60)) {
             row.next_minute_cue_ready = "no";
           }
         }

@@ -430,7 +430,7 @@ test("visit không SPA mở watch và chấp nhận redirect shorts đúng video
   await session.close();
 });
 
-test("visit SPA fallback popstate giữ cùng document", async () => {
+test("visit SPA ưu tiên popstate giữ cùng document và không click anchor", async () => {
   const env = makeEnv({ spaClickMode: "none", popstateHandles: true });
   const session = await openFake(env);
   await session.visit(ID_A, false);
@@ -439,19 +439,20 @@ test("visit SPA fallback popstate giữ cùng document", async () => {
   assert.equal(env.playerVideoId, ID_B);
   assert.equal(env.fullNavigations, fullNavigations);
   assert.equal(env.pushStateCalls, 1);
+  assert.equal(env.trustedClicks, 0);
   assert.equal(env.window.__dubflowMeasureSession.navigateStartCount, 1);
   await session.close();
 });
 
-test("visit SPA dùng click router khi YouTube xử lý điều hướng", async () => {
-  const env = makeEnv({ spaClickMode: "router" });
+test("visit SPA chỉ fallback click router khi popstate không xử lý điều hướng", async () => {
+  const env = makeEnv({ spaClickMode: "router", popstateHandles: false });
   const session = await openFake(env);
   await session.visit(ID_A, false);
   const fullNavigations = env.fullNavigations;
   await session.visit(ID_B, true);
   assert.equal(env.playerVideoId, ID_B);
   assert.equal(env.fullNavigations, fullNavigations);
-  assert.equal(env.pushStateCalls, 0);
+  assert.equal(env.pushStateCalls, 1);
   assert.equal(env.trustedClicks, 1);
   assert.equal(env.window.__dubflowMeasureSession.navigateStartCount, 1);
   await session.close();

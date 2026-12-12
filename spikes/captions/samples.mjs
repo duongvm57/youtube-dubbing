@@ -96,7 +96,7 @@ class SamplePreparationError extends Error {
 }
 
 function readPlayerSnapshot() {
-  const player = document.querySelector('#movie_player');
+  const player = document.querySelector('#movie_player') || document.querySelector('.html5-video-player');
   let response = window.ytInitialPlayerResponse || null;
   if ((!response || !response.videoDetails) && player && typeof player.getPlayerResponse === 'function') {
     try {
@@ -124,22 +124,37 @@ function readPlayerSnapshot() {
     playabilityText = JSON.stringify(playability).toLowerCase();
   } catch {
   }
-  const botText = `${bodyText}\n${playabilityText}`;
+  const hasBotPhrase = (text) => text.includes("sign in to confirm you're not a bot")
+    || text.includes('confirm you’re not a bot')
+    || text.includes('not a bot')
+    || text.includes('not a robot')
+    || text.includes('unusual traffic')
+    || text.includes('captcha');
+  const errorSelectors = [
+    'ytd-player-error-message-renderer',
+    'yt-player-error-message-renderer',
+    '#player-error-message',
+    '.ytp-error',
+    '.ytp-player-error',
+    '[role="alert"]',
+  ];
+  const playerErrorText = Array.from(document.querySelectorAll(errorSelectors.join(',')))
+    .map((element) => String(element.innerText || element.textContent || ''))
+    .join('\n')
+    .toLowerCase();
+  const status = typeof playability.status === 'string' ? playability.status : '';
   const host = String(location.hostname || '').toLowerCase();
   return {
     href: String(location.href || ''),
     videoId: typeof videoDetails.videoId === 'string' ? videoDetails.videoId : '',
     durationSeconds: Number(videoDetails.lengthSeconds) || 0,
     isLive: Boolean(videoDetails.isLive || videoDetails.isLiveContent),
-    playabilityStatus: typeof playability.status === 'string' ? playability.status : '',
+    playabilityStatus: status,
     playabilityReason: typeof playability.reason === 'string' ? playability.reason : '',
     captionTracks: tracks,
-    botCheck: botText.includes("sign in to confirm you're not a bot")
-      || botText.includes('confirm you’re not a bot')
-      || botText.includes('not a bot')
-      || botText.includes('not a robot')
-      || botText.includes('unusual traffic')
-      || botText.includes('captcha'),
+    botCheck: hasBotPhrase(playabilityText)
+      || hasBotPhrase(playerErrorText)
+      || (status !== 'OK' && hasBotPhrase(bodyText)),
     consent: host === 'consent.youtube.com' || bodyText.includes('before you continue to youtube'),
   };
 }
@@ -357,8 +372,8 @@ function classifySnapshot(snapshot, candidate, order) {
   if (!snapshot || !snapshot.videoId || snapshot.videoId !== candidate.id) {
     return skipped(candidate.id, 'player_response_missing_or_mismatched');
   }
-  if (snapshot.playabilityStatus && snapshot.playabilityStatus !== 'OK') {
-    return skipped(candidate.id, `playability:${snapshot.playabilityStatus}`);
+  if (snapshot.playabilityStatus !== 'OK') {
+    return skipped(candidate.id, snapshot.playabilityStatus ? `playability:${snapshot.playabilityStatus}` : 'playability_missing');
   }
   if (snapshot.isLive) {
     return skipped(candidate.id, 'live_content');

@@ -465,26 +465,30 @@ export async function openSession(endpoint, browser, auth, options = {}) {
         return;
       }
       const path = `/watch?v=${videoId}`;
-      await evaluatePage(page, installSpaLink, path);
-      try {
-        await page.click(SPA_LINK_SELECTOR, { timeout: timeouts.spaClickTimeoutMs });
-      } catch {
-      } finally {
-        try {
-          await evaluatePage(page, removeSpaLink);
-        } catch {
-        }
-      }
+      await evaluatePage(page, pushSpaState, path);
       await sleep(timeouts.spaSettleMs);
-      const afterClick = await readStateLenient();
-      if (!afterClick || !afterClick.marker) {
+      const afterPush = await readStateLenient();
+      if (!afterPush || !afterPush.marker) {
         throw new SessionError("spa_document_replaced", "Điều hướng SPA làm thay document, nên không dùng cho phép đo SPA.");
       }
-      const navigationStarted = afterClick.navigateStartCount > before.navigateStartCount ||
-        afterClick.playerVideoId === videoId ||
-        afterClick.locationVideoId === videoId;
+      const navigationStarted = afterPush.navigateStartCount > before.navigateStartCount ||
+        afterPush.playerVideoId === videoId;
       if (!navigationStarted) {
-        await evaluatePage(page, pushSpaState, path);
+        await evaluatePage(page, installSpaLink, path);
+        try {
+          await page.click(SPA_LINK_SELECTOR, { timeout: timeouts.spaClickTimeoutMs });
+        } catch {
+        } finally {
+          try {
+            await evaluatePage(page, removeSpaLink);
+          } catch {
+          }
+        }
+        await sleep(timeouts.spaSettleMs);
+        const afterClick = await readStateLenient();
+        if (!afterClick || !afterClick.marker) {
+          throw new SessionError("spa_document_replaced", "Điều hướng SPA làm thay document, nên không dùng cho phép đo SPA.");
+        }
       }
     };
 

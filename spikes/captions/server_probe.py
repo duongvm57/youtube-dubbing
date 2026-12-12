@@ -53,9 +53,12 @@ def subtitle_lang_request(lang, kind):
 def choose_requested_track(requested, lang, kind):
     if not isinstance(requested, dict):
         return None, None
-    key = original_asr_lang(lang) if kind == "asr" else lang
-    track_info = requested.get(key)
-    return (key, track_info) if isinstance(track_info, dict) else (None, None)
+    keys = [original_asr_lang(lang), lang] if kind == "asr" else [lang]
+    for key in dict.fromkeys(keys):
+        track_info = requested.get(key)
+        if isinstance(track_info, dict):
+            return key, track_info
+    return None, None
 
 
 def measure(binary, video_id, lang, kind, timing=None):
