@@ -6,8 +6,11 @@ export const PLAYER_BUTTON_ATTRIBUTE = "data-dubflow-player-button";
 export const PLAYER_BUTTON_SELECTOR = `[${PLAYER_BUTTON_ATTRIBUTE}]`;
 export const PLAYER_STYLES_ATTRIBUTE = "data-dubflow-player-styles";
 
+const PLAYER_ROOT_ID = "movie_player";
+const PLAYER_CONTROLS_CLASS_SELECTOR = ".ytp-right-controls";
+const PLAYER_LEFT_CONTROLS_SELECTOR = ".ytp-right-controls-left";
 const AUTOPLAY_ANCHOR_SELECTOR =
-  '.ytp-autonav-toggle-button-container, [data-tooltip-target-id="ytp-autonav-toggle-button"]';
+  '.ytp-autonav-toggle-button-container, [data-tooltip-target-id="ytp-autonav-toggle-button"], .ytp-autonav-toggle-button';
 
 const PLAYER_BUTTON_LABEL = "Bật lồng tiếng DubFlow";
 
@@ -124,12 +127,49 @@ export function createPlayerButton(doc: Document): HTMLButtonElement {
   return button;
 }
 
+interface MountTarget {
+  parent: Element;
+  anchor: Element | null;
+}
+
+function resolveMountTarget(controls: Element): MountTarget | null {
+  const matched = controls.querySelector(AUTOPLAY_ANCHOR_SELECTOR);
+  if (matched) {
+    const buttonAncestor = matched.closest("button");
+    const anchor = buttonAncestor && controls.contains(buttonAncestor) ? buttonAncestor : matched;
+    const parent = anchor.parentElement;
+    if (parent && !parent.closest("button")) {
+      return { parent, anchor };
+    }
+  }
+
+  const leftGroup = controls.querySelector(PLAYER_LEFT_CONTROLS_SELECTOR);
+  const parent = leftGroup && !leftGroup.closest("button") ? leftGroup : controls;
+  return parent.closest("button") ? null : { parent, anchor: null };
+}
+
+function isButtonInPlace(button: HTMLButtonElement, target: MountTarget): boolean {
+  if (button.parentElement !== target.parent) {
+    return false;
+  }
+  return target.anchor
+    ? button.nextElementSibling === target.anchor
+    : target.parent.firstElementChild === button;
+}
+
+function hasAddedPlayerButton(nodes: ArrayLike<Node>): boolean {
+  for (let i = 0; i < nodes.length; i += 1) {
+    const node = nodes[i];
+    if (node && node.nodeType === 1 && (node as Element).hasAttribute(PLAYER_BUTTON_ATTRIBUTE)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function ensurePlayerStyles(doc: Document): void {
   const host = doc.head ?? doc.documentElement;
-  if (!host) {
-    return;
-  }
-  if (doc.querySelector(`style[${PLAYER_STYLES_ATTRIBUTE}]`)) {
+  if (!host || host.querySelector(`style[${PLAYER_STYLES_ATTRIBUTE}]`)) {
     return;
   }
   const style = doc.createElement("style");
@@ -139,37 +179,37 @@ export function ensurePlayerStyles(doc: Document): void {
 }
 
 export function ensurePlayerButton(doc: Document): HTMLButtonElement | null {
-  const controls = doc.querySelector(PLAYER_RIGHT_CONTROLS_SELECTOR);
+  const controls =
+    doc.getElementById(PLAYER_ROOT_ID)?.querySelector(PLAYER_CONTROLS_CLASS_SELECTOR) ?? null;
   const allButtons = Array.from(doc.querySelectorAll<HTMLButtonElement>(PLAYER_BUTTON_SELECTOR));
+  const target = controls ? resolveMountTarget(controls) : null;
 
-  if (!controls) {
+  if (!controls || !target) {
     for (const button of allButtons) {
       button.remove();
     }
     return null;
   }
 
-  let kept: HTMLButtonElement | null = null;
+  const kept =
+    allButtons.find((button) => isButtonInPlace(button, target)) ??
+    allButtons.find(
+      (button) =>
+        button !== target.anchor && !button.contains(target.parent) && controls.contains(button),
+    ) ??
+    createPlayerButton(doc);
+
   for (const button of allButtons) {
-    if (button.parentElement === controls && kept === null) {
-      kept = button;
-    } else {
+    if (button !== kept) {
       button.remove();
     }
   }
 
-  if (kept !== null) {
-    return kept;
+  if (!isButtonInPlace(kept, target)) {
+    target.parent.insertBefore(kept, target.anchor ?? target.parent.firstElementChild);
   }
 
-  const button = createPlayerButton(doc);
-  const anchor = controls.querySelector(AUTOPLAY_ANCHOR_SELECTOR);
-  if (anchor && anchor.parentElement === controls) {
-    controls.insertBefore(button, anchor);
-  } else {
-    controls.insertBefore(button, controls.firstChild);
-  }
-  return button;
+  return kept;
 }
 
 export interface PlayerButtonMount {
@@ -183,31 +223,47 @@ export function mountPlayerButton(
   ObserverCtor: typeof MutationObserver | undefined =
     typeof MutationObserver !== "undefined" ? MutationObserver : undefined,
 ): PlayerButtonMount {
+  let trackedControls: Element | null = null;
+  let observer: MutationObserver | null = null;
+
   const reconcile = (): void => {
     ensurePlayerStyles(doc);
     ensurePlayerButton(doc);
+    trackedControls =
+      doc.getElementById(PLAYER_ROOT_ID)?.querySelector(PLAYER_CONTROLS_CLASS_SELECTOR) ?? null;
+    observer?.takeRecords();
+  };
+
+  const shouldReconcile = (records: MutationRecord[]): boolean => {
+    const player = doc.getElementById(PLAYER_ROOT_ID);
+    if (!player) {
+      return trackedControls !== null || records.some((r) => hasAddedPlayerButton(r.addedNodes));
+    }
+    const controls = trackedControls;
+    if (!controls || !player.contains(controls)) {
+      return true;
+    }
+    return records.some((r) => controls.contains(r.target) || hasAddedPlayerButton(r.addedNodes));
   };
 
   reconcile();
 
-  let observer: MutationObserver | null = null;
   const observeTarget = doc.documentElement ?? doc.body ?? doc;
   if (ObserverCtor && observeTarget) {
-    observer = new ObserverCtor(() => {
-      reconcile();
+    observer = new ObserverCtor((records) => {
+      if (shouldReconcile(records)) {
+        reconcile();
+      }
     });
     observer.observe(observeTarget, { childList: true, subtree: true });
   }
 
-  const onNavigate = (): void => {
-    reconcile();
-  };
-  win?.addEventListener("yt-navigate-finish", onNavigate);
+  win?.addEventListener("yt-navigate-finish", reconcile);
 
   return {
     disconnect(): void {
       observer?.disconnect();
-      win?.removeEventListener("yt-navigate-finish", onNavigate);
+      win?.removeEventListener("yt-navigate-finish", reconcile);
     },
   };
 }
