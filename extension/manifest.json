@@ -3,10 +3,12 @@
   "name": "DubFlow",
   "version": "0.1.0",
   "description": "Extension lồng tiếng Việt cho YouTube.",
+  "permissions": ["storage"],
   "action": {
     "default_title": "DubFlow",
     "default_popup": "dist/popup.html"
   },
+  "options_page": "dist/settings.html",
   "background": {
     "service_worker": "dist/background.js"
   },

@@ -7,15 +7,21 @@ import { DEFAULT_SERVER_ENDPOINT, type ServerEndpoint } from "../src/shared/serv
 import {
   checkPopupServerHealth,
   createPopupHealthController,
+  extractPopupDraft,
+  fetchVoicesFromServer,
+  isPopupDraftDirty,
+  mergePopupDraftIntoSettings,
+  parseVoicesPayload,
   type PopupHealthView,
 } from "../src/ui/popup-state.ts";
+import { createDefaultSettings, SAMPLE_VOICES } from "../src/ui/settings-store.ts";
 
 async function withMockHealthServer(
-  handler: (reqUrl: string) => { status: number; body: unknown },
+  handler: (reqUrl: string, authHeader: string | undefined) => { status: number; body: unknown },
   run: (endpoint: ServerEndpoint) => Promise<void>,
 ): Promise<void> {
   const server = createServer((req, res) => {
-    const result = handler(req.url ?? "/");
+    const result = handler(req.url ?? "/", req.headers.authorization);
     res.writeHead(result.status, { "content-type": "application/json" });
     res.end(JSON.stringify(result.body));
   });
@@ -184,4 +190,52 @@ test("popup_controller_emits_checking_and_ignores_stale_responses", async () => 
   const finalView = updates.at(-1);
   assert.equal(finalView?.status, "ready");
   assert.equal(finalView?.statusText, "Server: OK");
+});
+
+test("popup_fetches_voices_from_server_and_falls_back_to_samples", async () => {
+  await withMockHealthServer(
+    (url, auth) => {
+      assert.equal(url, "/v1/voices");
+      assert.equal(auth, "Bearer test-tok");
+      return {
+        status: 200,
+        body: [
+          { id: "v1", name: "Lan Anh", gender: "Nữ", region: "miền Bắc" },
+          { id: "v2", name: "Hải Nam" },
+        ],
+      };
+    },
+    async (endpoint) => {
+      const list = await fetchVoicesFromServer(endpoint, "test-tok");
+      assert.deepEqual(list, [
+        { id: "v1", label: "Lan Anh · Nữ · miền Bắc" },
+        { id: "v2", label: "Hải Nam" },
+      ]);
+    },
+  );
+
+  await withMockHealthServer(
+    () => ({ status: 404, body: { detail: "not found" } }),
+    async (endpoint) => {
+      const fallback = await fetchVoicesFromServer(endpoint, null);
+      assert.deepEqual(fallback, [...SAMPLE_VOICES]);
+    },
+  );
+
+  assert.deepEqual(parseVoicesPayload(null), []);
+});
+
+test("popup_draft_tracks_dirty_state_and_merges_cleanly", () => {
+  const settings = createDefaultSettings();
+  const saved = extractPopupDraft(settings);
+  const edited = { ...saved, playbackMode: "sub" as const, originalVolume: 20, translationSource: "youtube-vi" as const };
+
+  assert.equal(isPopupDraftDirty(saved, saved), false);
+  assert.equal(isPopupDraftDirty(saved, edited), true);
+
+  const merged = mergePopupDraftIntoSettings(settings, edited);
+  assert.equal(merged.playbackMode, "sub");
+  assert.equal(merged.originalVolume, 20);
+  assert.equal(merged.translationSource, "youtube-vi");
+  assert.equal(merged.cacheLimitGb, settings.cacheLimitGb);
 });

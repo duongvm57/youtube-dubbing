@@ -24,6 +24,8 @@ await build({
     content: "src/content/index.ts",
     "main-world": "src/main-world/index.ts",
     popup: "src/ui/popup.ts",
+    settings: "src/ui/settings.ts",
+    subtitles: "src/ui/subtitles.ts",
   },
   outdir,
   bundle: true,
@@ -34,6 +36,16 @@ await build({
     __DUBFLOW_BUILD_SERVER_URL__: JSON.stringify(resolveBuildServerUrl(process.env.DUBFLOW_SERVER_URL)),
   },
 });
-for (const file of ["popup.html", "popup.css"]) {
+
+const uiAssets = [
+  "popup.html",
+  "popup.css",
+  "settings.html",
+  "settings.css",
+  "subtitles.html",
+  "subtitles.css",
+];
+
+for (const file of uiAssets) {
   await copyFile(join(root, "src/ui", file), join(outdir, file));
 }

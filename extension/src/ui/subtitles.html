@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DubFlow — Kiểu phụ đề</title>
+  <link rel="stylesheet" href="./subtitles.css">
+</head>
+<body>
+  <div class="panel-shell" id="panel-frame" data-dubflow-subtitles>
+    <header class="shell-topbar">
+      <div class="topbar-left">
+        <a class="back-link" href="./settings.html" aria-label="Quay lại trang Cài đặt">
+          <svg class="ui-icon" style="--icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 3.5L5.5 8L10 12.5"></path>
+          </svg>
+          <span>Cài đặt</span>
+        </a>
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <div class="brand-lockup">
+          <svg class="brand-logo" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+            <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--primary)"></rect>
+            <rect x="6" y="8.5" width="10" height="3" rx="1.5" fill="var(--on-primary)" opacity="0.48"></rect>
+            <circle cx="7.5" cy="17.5" r="1.75" fill="var(--on-primary)"></circle>
+            <rect x="11.5" y="16" width="10.5" height="3" rx="1.5" fill="var(--on-primary)"></rect>
+          </svg>
+          <span class="brand-name">DubFlow</span>
+          <span class="brand-version tabular">0.1.0</span>
+        </div>
+      </div>
+
+      <div class="theme-segmented" role="radiogroup" aria-label="Chế độ giao diện">
+        <button type="button" class="theme-seg-btn" role="radio" data-theme-choice="light" aria-checked="false">
+          <svg class="ui-icon" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="8" r="3"></circle>
+            <path d="M8 1.75V3M8 13v1.25M1.75 8H3M13 8h1.25M3.58 3.58l.88.88M11.54 11.54l.88.88M12.42 3.58l-.88.88M4.46 11.54l-.88.88"></path>
+          </svg>
+          <span>Sáng</span>
+        </button>
+        <button type="button" class="theme-seg-btn" role="radio" data-theme-choice="dark" aria-checked="false">
+          <svg class="ui-icon" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13.25 9.9A5.5 5.5 0 0 1 6.1 2.75a5.5 5.5 0 1 0 7.15 7.15Z"></path>
+          </svg>
+          <span>Tối</span>
+        </button>
+        <button type="button" class="theme-seg-btn" role="radio" data-theme-choice="system" aria-checked="true">
+          <svg class="ui-icon" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2.75" width="12" height="8.5" rx="1.5"></rect>
+            <path d="M5.5 13.25h5M8 11.25v2"></path>
+          </svg>
+          <span>Theo hệ thống</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="shell-body">
+      <nav class="shell-sidebar" aria-label="Danh mục cài đặt">
+        <a class="nav-item" href="./settings.html#server">
+          <svg class="ui-icon" style="--icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2.5" width="12" height="4.5" rx="1.25"></rect>
+            <rect x="2" y="9" width="12" height="4.5" rx="1.25"></rect>
+            <circle cx="4.75" cy="4.75" r="0.6" fill="currentColor"></circle>
+            <circle cx="4.75" cy="11.25" r="0.6" fill="currentColor"></circle>
+          </svg>
+          <span>Kết nối server</span>
+        </a>
+
+        <a class="nav-item" href="./subtitles.html" aria-current="page">
+          <svg class="ui-icon" style="--icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="1.75" y="3" width="12.5" height="10" rx="1.75"></rect>
+            <path d="M4.5 8.75h4M10.5 8.75h1M4.5 10.75h2.25M8.75 10.75h2.75"></path>
+          </svg>
+          <span>Kiểu phụ đề</span>
+        </a>
+
+        <a class="nav-item" href="./settings.html#ai">
+          <svg class="ui-icon" style="--icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 4.25h6.5M5.75 2.5v1.75M7.5 4.25c-.55 2.55-2.1 4.45-4.5 5.4"></path>
+            <path d="M4.25 6.4c.75 1.15 1.85 2.2 3.25 2.95"></path>
+            <path d="M8.75 13.25l2.25-5.75 2.25 5.75M9.55 11.35h2.9"></path>
+          </svg>
+          <span>Dịch bằng AI · nâng cao</span>
+        </a>
+
+        <a class="nav-item" href="./settings.html#cache">
+          <svg class="ui-icon" style="--icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <ellipse cx="8" cy="4" rx="5.25" ry="1.85"></ellipse>
+            <path d="M2.75 4v8c0 1.02 2.35 1.85 5.25 1.85s5.25-.83 5.25-1.85V4"></path>
+            <path d="M2.75 8c0 1.02 2.35 1.85 5.25 1.85s5.25-.83 5.25-1.85"></path>
+          </svg>
+          <span>Bộ nhớ đệm</span>
+        </a>
+
+        <a class="nav-item" href="./settings.html#install">
+          <svg class="ui-icon" style="--icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2.5v7.25M5.25 7.25L8 10l2.75-2.75"></path>
+            <path d="M2.75 11.25v1.25a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1v-1.25"></path>
+          </svg>
+          <span>Cài đặt và gỡ</span>
+        </a>
+      </nav>
+
+      <main class="shell-main" id="panel-scroll">
+        <div class="content-column">
+          <div class="page-header">
+            <h1 class="page-title">Kiểu phụ đề</h1>
+            <div class="segmented segmented--tabs" role="tablist" aria-label="Chế độ hiển thị phụ đề">
+              <button type="button" class="segmented-btn" role="tab" id="tab-translated" data-mode="translated" aria-selected="false">Chỉ bản dịch</button>
+              <button type="button" class="segmented-btn" role="tab" id="tab-bilingual" data-mode="bilingual" aria-selected="true">Song ngữ</button>
+            </div>
+          </div>
+
+          <div class="preview-dock" id="preview-dock">
+            <div class="preview-viewport" id="panel-preview" aria-label="Khung xem trước phụ đề trực tiếp">
+              <span class="preview-tag">Xem trước</span>
+              <div class="scene-slot" id="panel-scene-slot">
+                <svg class="preview-scene-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#354052"></stop>
+                      <stop offset="55%" stop-color="#222A38"></stop>
+                      <stop offset="100%" stop-color="#141923"></stop>
+                    </linearGradient>
+                    <linearGradient id="lampGlow" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#F7E4B4" stop-opacity="0.34"></stop>
+                      <stop offset="45%" stop-color="#C8D6EC" stop-opacity="0.12"></stop>
+                      <stop offset="100%" stop-color="#1A212E" stop-opacity="0"></stop>
+                    </linearGradient>
+                    <linearGradient id="hoodGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#4A5A75"></stop>
+                      <stop offset="55%" stop-color="#2D394E"></stop>
+                      <stop offset="100%" stop-color="#1B2331"></stop>
+                    </linearGradient>
+                    <linearGradient id="fenderGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#3A5998"></stop>
+                      <stop offset="52%" stop-color="#253E72"></stop>
+                      <stop offset="100%" stop-color="#162442"></stop>
+                    </linearGradient>
+                    <linearGradient id="engineBlockGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#2E3644"></stop>
+                      <stop offset="100%" stop-color="#181D26"></stop>
+                    </linearGradient>
+                    <linearGradient id="metalGrad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#6B788E"></stop>
+                      <stop offset="50%" stop-color="#A8B5C9"></stop>
+                      <stop offset="100%" stop-color="#586478"></stop>
+                    </linearGradient>
+                    <linearGradient id="oilGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#F2C057"></stop>
+                      <stop offset="100%" stop-color="#B07118"></stop>
+                    </linearGradient>
+                  </defs>
+                  <rect x="0" y="0" width="1280" height="720" fill="url(#wallGrad)"></rect>
+                  <rect x="110" y="28" width="420" height="84" rx="6" fill="#DCE4F0" opacity="0.24"></rect>
+                  <rect x="750" y="28" width="420" height="84" rx="6" fill="#DCE4F0" opacity="0.24"></rect>
+                  <rect x="380" y="42" width="520" height="22" rx="11" fill="#F4EFE2" opacity="0.88"></rect>
+                  <polygon points="360,64 920,64 1140,480 140,480" fill="url(#lampGlow)"></polygon>
+                  <g opacity="0.5">
+                    <rect x="48" y="148" width="240" height="170" rx="8" fill="#1C2330" stroke="#3B485E" stroke-width="2"></rect>
+                    <rect x="82" y="176" width="10" height="86" rx="5" fill="#7D8BA1"></rect>
+                    <circle cx="87" cy="178" r="10" fill="#7D8BA1"></circle>
+                    <circle cx="87" cy="178" r="4" fill="#1C2330"></circle>
+                    <rect x="116" y="184" width="10" height="74" rx="5" fill="#6B7990"></rect>
+                    <circle cx="121" cy="186" r="9" fill="#6B7990"></circle>
+                    <circle cx="121" cy="186" r="3.5" fill="#1C2330"></circle>
+                    <rect x="150" y="194" width="9" height="62" rx="4.5" fill="#5D6B82"></rect>
+                    <rect x="196" y="218" width="32" height="58" rx="6" fill="#2A4D9B"></rect>
+                    <rect x="205" y="206" width="14" height="14" rx="3" fill="#D5A037"></rect>
+                    <rect x="236" y="226" width="28" height="50" rx="5" fill="#46546C"></rect>
+                    <rect x="244" y="216" width="12" height="12" rx="2" fill="#9AA7BC"></rect>
+                  </g>
+                  <g opacity="0.46">
+                    <rect x="990" y="144" width="242" height="186" rx="8" fill="#1A212E" stroke="#364256" stroke-width="2"></rect>
+                    <rect x="1014" y="178" width="194" height="12" rx="4" fill="#3B475C"></rect>
+                    <rect x="1014" y="246" width="194" height="12" rx="4" fill="#3B475C"></rect>
+                    <rect x="1032" y="142" width="44" height="36" rx="4" fill="#2A4D9B"></rect>
+                    <rect x="1088" y="148" width="36" height="30" rx="4" fill="#63728A"></rect>
+                    <rect x="1138" y="204" width="52" height="42" rx="5" fill="#C48F2D"></rect>
+                  </g>
+                  <path d="M90 0 L1190 0 L1075 186 Q640 222 205 186 Z" fill="url(#hoodGrad)" stroke="#5A6C89" stroke-width="2"></path>
+                  <path d="M235 162 Q640 194 1045 162" fill="none" stroke="#8093B0" stroke-width="2" opacity="0.5"></path>
+                  <line x1="250" y1="168" x2="188" y2="395" stroke="#8E9CB2" stroke-width="7" stroke-linecap="round"></line>
+                  <line x1="250" y1="168" x2="188" y2="395" stroke="#2B3444" stroke-width="3" stroke-linecap="round" stroke-dasharray="110 220"></line>
+                  <line x1="1030" y1="168" x2="1092" y2="395" stroke="#8E9CB2" stroke-width="7" stroke-linecap="round"></line>
+                  <path d="M0 320 L195 320 L250 560 L0 640 Z" fill="url(#fenderGrad)"></path>
+                  <path d="M1280 320 L1085 320 L1030 560 L1280 640 Z" fill="url(#fenderGrad)"></path>
+                  <path d="M150 610 Q640 658 1130 610 L1280 720 L0 720 Z" fill="#182747"></path>
+                  <path d="M190 320 L1090 320 L1130 612 Q640 656 150 612 Z" fill="#11161F" stroke="#2C374A" stroke-width="3"></path>
+                  <g transform="translate(215, 360)">
+                    <rect x="0" y="18" width="156" height="122" rx="10" fill="#1E2533" stroke="#39465D" stroke-width="2"></rect>
+                    <rect x="14" y="34" width="128" height="24" rx="4" fill="#2A3447"></rect>
+                    <circle cx="38" cy="46" r="8" fill="#C99A3B"></circle>
+                    <circle cx="118" cy="46" r="8" fill="#7C8BA3"></circle>
+                    <rect x="20" y="76" width="116" height="44" rx="6" fill="#151B25" stroke="#2F3B50" stroke-width="1.5"></rect>
+                    <rect x="34" y="92" width="54" height="6" rx="3" fill="#5D708F"></rect>
+                    <rect x="34" y="104" width="82" height="5" rx="2.5" fill="#3D4C64"></rect>
+                  </g>
+                  <g transform="translate(885, 355)">
+                    <rect x="0" y="20" width="176" height="132" rx="12" fill="#1E2634" stroke="#3A475E" stroke-width="2"></rect>
+                    <line x1="20" y1="54" x2="156" y2="54" stroke="#313E54" stroke-width="4" stroke-linecap="round"></line>
+                    <line x1="20" y1="74" x2="156" y2="74" stroke="#313E54" stroke-width="4" stroke-linecap="round"></line>
+                    <line x1="20" y1="94" x2="156" y2="94" stroke="#313E54" stroke-width="4" stroke-linecap="round"></line>
+                    <line x1="20" y1="114" x2="156" y2="114" stroke="#313E54" stroke-width="4" stroke-linecap="round"></line>
+                    <path d="M0 95 C-50 95 -62 124 -105 124" fill="none" stroke="#2A3343" stroke-width="34" stroke-linecap="round"></path>
+                    <path d="M0 95 C-50 95 -62 124 -105 124" fill="none" stroke="#47556E" stroke-width="34" stroke-dasharray="6 10" opacity="0.5"></path>
+                  </g>
+                  <g transform="translate(410, 336)">
+                    <rect x="0" y="0" width="405" height="236" rx="18" fill="url(#engineBlockGrad)" stroke="#485772" stroke-width="2.5"></rect>
+                    <rect x="32" y="24" width="340" height="44" rx="8" fill="url(#metalGrad)" opacity="0.82"></rect>
+                    <g stroke="#2B3444" stroke-width="3" opacity="0.55">
+                      <line x1="88" y1="26" x2="88" y2="66"></line>
+                      <line x1="145" y1="26" x2="145" y2="66"></line>
+                      <line x1="202" y1="26" x2="202" y2="66"></line>
+                      <line x1="259" y1="26" x2="259" y2="66"></line>
+                      <line x1="316" y1="26" x2="316" y2="66"></line>
+                    </g>
+                    <rect x="28" y="86" width="236" height="122" rx="12" fill="#232B3A" stroke="#3D4B63" stroke-width="2"></rect>
+                    <rect x="48" y="108" width="110" height="10" rx="5" fill="#6A7C99"></rect>
+                    <rect x="48" y="128" width="164" height="7" rx="3.5" fill="#465671"></rect>
+                    <rect x="48" y="146" width="136" height="7" rx="3.5" fill="#3B4961"></rect>
+                    <circle cx="328" cy="128" r="32" fill="#181F2B" stroke="#53637E" stroke-width="3"></circle>
+                    <circle cx="328" cy="128" r="21" fill="#283347" stroke="#7A8CA8" stroke-width="1.5"></circle>
+                    <rect x="314" y="123" width="28" height="10" rx="5" fill="#8EA0BC"></rect>
+                    <ellipse cx="328" cy="196" rx="14" ry="8" fill="#0E131B" stroke="#7E8FA9" stroke-width="2.5"></ellipse>
+                  </g>
+                  <g>
+                    <line x1="738" y1="532" x2="778" y2="306" stroke="#C5D0E0" stroke-width="6" stroke-linecap="round"></line>
+                    <line x1="738" y1="532" x2="749" y2="470" stroke="url(#oilGrad)" stroke-width="6.5" stroke-linecap="round"></line>
+                    <circle cx="745" cy="494" r="2.2" fill="#5A3908"></circle>
+                    <circle cx="741" cy="516" r="2.2" fill="#5A3908"></circle>
+                    <circle cx="783" cy="278" r="26" fill="none" stroke="#EAB84E" stroke-width="11"></circle>
+                    <circle cx="783" cy="278" r="26" fill="none" stroke="#F8DF9C" stroke-width="2.5" opacity="0.7"></circle>
+                    <rect x="772" y="298" width="16" height="18" rx="4" fill="#D59E2F" transform="rotate(10 780 307)"></rect>
+                    <path d="M812 248 C865 215 950 184 1065 162 L1095 232 C978 258 898 282 842 304 Z" fill="#24468E" stroke="#4D78D6" stroke-width="2"></path>
+                    <path d="M768 252 C776 238 806 236 826 248 C846 260 854 282 844 298 C834 312 808 312 794 300 C786 293 789 278 780 272 C770 266 762 262 768 252 Z" fill="#252D3B" stroke="#536178" stroke-width="2"></path>
+                    <path d="M776 266 C790 264 806 268 818 278" fill="none" stroke="#44526A" stroke-width="2.5" stroke-linecap="round"></path>
+                    <path d="M784 280 C798 279 810 284 820 292" fill="none" stroke="#44526A" stroke-width="2.5" stroke-linecap="round"></path>
+                  </g>
+                  <rect x="260" y="608" width="760" height="18" rx="6" fill="#232D3E" stroke="#3B4A63" stroke-width="1.5"></rect>
+                  <circle cx="310" cy="617" r="4" fill="#6F809B"></circle>
+                  <circle cx="640" cy="617" r="4" fill="#6F809B"></circle>
+                  <circle cx="970" cy="617" r="4" fill="#6F809B"></circle>
+                </svg>
+              </div>
+              <div class="subtitle-stage">
+                <div class="subtitle-anchor" id="panel-sub-anchor" data-pos="bottom">
+                  <div class="subtitle-box" id="panel-sub-box"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <section class="settings-card" aria-labelledby="card-title-position">
+            <div class="card-header">
+              <h2 class="card-title" id="card-title-position">Vị trí</h2>
+            </div>
+            <div class="fields-grid">
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label class="field-label" for="pos-select">Vị trí trên video</label>
+                </div>
+                <div class="select-wrap">
+                  <select class="control-select" id="pos-select">
+                    <option value="bottom" selected>Dưới</option>
+                    <option value="middle">Giữa</option>
+                    <option value="top">Trên</option>
+                  </select>
+                  <svg class="ui-icon select-chevron" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 6l4 4 4-4"></path>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label class="field-label" for="edge-input">Cách mép</label>
+                </div>
+                <div class="number-box">
+                  <input type="number" class="control-number" id="edge-input" min="0" max="30" step="1" value="10" aria-label="Cách mép tính theo phần trăm">
+                  <span class="number-unit">%</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-card" id="card-translated" aria-labelledby="card-title-translated">
+            <div class="card-header">
+              <h2 class="card-title" id="card-title-translated">Kiểu bản dịch</h2>
+            </div>
+            <div class="fields-grid">
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label class="field-label" for="tr-font">Phông chữ</label>
+                </div>
+                <div class="select-wrap">
+                  <select class="control-select" id="tr-font">
+                    <option value="default" selected>Mặc định</option>
+                    <option value="system-sans">Sans hệ thống</option>
+                    <option value="serif">Có chân (Serif)</option>
+                    <option value="mono">Đơn cách</option>
+                    <option value="rounded">Tròn</option>
+                  </select>
+                  <svg class="ui-icon select-chevron" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 6l4 4 4-4"></path>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label class="field-label" for="tr-size">Cỡ chữ</label>
+                  <span class="field-value" id="tr-size-val">100%</span>
+                </div>
+                <div class="slider-wrap">
+                  <input type="range" class="control-range" id="tr-size" min="50" max="200" step="10" value="100">
+                </div>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <span class="field-label" id="tr-color-label">Màu chữ</span>
+                </div>
+                <div class="swatch-row" role="group" aria-labelledby="tr-color-label" data-swatch-group="tr">
+                  <button type="button" class="swatch-btn" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="Màu trắng #FFFFFF" aria-pressed="true"></button>
+                  <button type="button" class="swatch-btn" data-color="#D1D5DB" style="background:#D1D5DB" aria-label="Màu xám sáng #D1D5DB" aria-pressed="false"></button>
+                  <button type="button" class="swatch-btn" data-color="#FFD27A" style="background:#FFD27A" aria-label="Màu vàng hổ phách #FFD27A" aria-pressed="false"></button>
+                  <button type="button" class="swatch-btn" data-color="#A8C5FF" style="background:#A8C5FF" aria-label="Màu xanh nhạt #A8C5FF" aria-pressed="false"></button>
+                  <button type="button" class="swatch-btn" data-color="#F3E4C6" style="background:#F3E4C6" aria-label="Màu vàng nhạt #F3E4C6" aria-pressed="false"></button>
+                  <button type="button" class="swatch-btn" data-color="#141A24" style="background:#141A24" aria-label="Màu đen than #141A24" aria-pressed="false"></button>
+                  <label class="color-custom-wrap" title="Chọn màu tùy chỉnh">
+                    <input type="color" class="color-native" id="tr-color-custom" value="#ffffff" aria-label="Màu chữ bản dịch tùy chỉnh">
+                    <span class="color-hex" id="tr-color-hex">#FFFFFF</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label class="field-label" for="tr-weight">Độ dày phông chữ</label>
+                </div>
+                <div class="select-wrap">
+                  <select class="control-select" id="tr-weight">
+                    <option value="300">Mảnh (300)</option>
+                    <option value="400" selected>Thường (400)</option>
+                    <option value="500">Vừa (500)</option>
+                    <option value="700">Đậm (700)</option>
+                  </select>
+                  <svg class="ui-icon select-chevron" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 6l4 4 4-4"></path>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label class="field-label" for="tr-edge">Kiểu viền</label>
+                </div>
+                <div class="select-wrap">
+                  <select class="control-select" id="tr-edge">
+                    <option value="none" selected>Không</option>
+                    <option value="shadow">Bóng đổ</option>
+                    <option value="outline">Viền</option>
+                    <option value="raised">Nổi</option>
+                    <option value="depressed">Chìm</option>
+                  </select>
+                  <svg class="ui-icon select-chevron" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 6l4 4 4-4"></path>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-card" id="card-original" aria-labelledby="card-title-original">
+            <div class="card-header">
+              <h2 class="card-title" id="card-title-original">Kiểu dòng gốc</h2>
+              <label class="switch-label" for="orig-same-switch">
+                <span>Giống bản dịch</span>
+                <button type="button" class="switch-btn" id="orig-same-switch" role="switch" aria-checked="false">
+                  <span class="switch-thumb"></span>
+                </button>
+              </label>
+            </div>
+
+            <div class="fields-grid">
+              <div class="field-group" data-orig-style-field>
+                <div class="field-label-row">
+                  <label class="field-label" for="orig-font">Phông chữ</label>
+                </div>
+                <div class="select-wrap">
+                  <select class="control-select" id="orig-font">
+                    <option value="default" selected>Mặc định</option>
+                    <option value="system-sans">Sans hệ thống</option>
+                    <option value="serif">Có chân (Serif)</option>
+                    <option value="mono">Đơn cách</option>
+                    <option value="rounded">Tròn</option>
+                  </select>
+                  <svg class="ui-icon select-chevron" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 6l4 4 4-4"></path>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="field-group" data-orig-style-field>
+                <div class="field-label-row">
+                  <label class="field-label" for="orig-size">Cỡ chữ</label>
+                  <span class="field-value" id="orig-size-val">100%</span>
+                </div>
+                <div class="slider-wrap">
+                  <input type="range" class="control-range" id="orig-size" min="50" max="200" step="10" value="100">
+                </div>
+              </div>
+
+              <div class="field-group" data-orig-style-field>
+                <div class="field-label-row">
+                  <span class="field-label" id="orig-color-label">Màu chữ</span>
+                </div>
+                <div class="swatch-row" role="group" aria-labelledby="orig-color-label" data-swatch-group="orig">
+                  <button type="button" class="swatch-btn" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="Màu trắng #FFFFFF" aria-pressed="false"></button>
+                  <button type="button" class="swatch-btn" data-color="#D1D5DB" style="background:#D1D5DB" aria-label="Màu xám sáng #D1D5DB" aria-pressed="true"></button>
+                  <button type="button" class="swatch-btn" data-color="#FFD27A" style="background:#FFD27A" aria-label="Màu vàng hổ phách #FFD27A" aria-pressed="false"></button>
+                  <button type="button" class="swatch-btn" data-color="#A8C5FF" style="background:#A8C5FF" aria-label="Màu xanh nhạt #A8C5FF" aria-pressed="false"></button>
+                  <button type="button" class="swatch-btn" data-color="#F3E4C6" style="background:#F3E4C6" aria-label="Màu vàng nhạt #F3E4C6" aria-pressed="false"></button>
+                  <button type="button" class="swatch-btn" data-color="#141A24" style="background:#141A24" aria-label="Màu đen than #141A24" aria-pressed="false"></button>
+                  <label class="color-custom-wrap" title="Chọn màu tùy chỉnh">
+                    <input type="color" class="color-native" id="orig-color-custom" value="#d1d5db" aria-label="Màu chữ dòng gốc tùy chỉnh">
+                    <span class="color-hex" id="orig-color-hex">#D1D5DB</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field-group" data-orig-style-field>
+                <div class="field-label-row">
+                  <label class="field-label" for="orig-weight">Độ dày phông chữ</label>
+                </div>
+                <div class="select-wrap">
+                  <select class="control-select" id="orig-weight">
+                    <option value="300">Mảnh (300)</option>
+                    <option value="400" selected>Thường (400)</option>
+                    <option value="500">Vừa (500)</option>
+                    <option value="700">Đậm (700)</option>
+                  </select>
+                  <svg class="ui-icon select-chevron" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 6l4 4 4-4"></path>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="field-group" data-orig-style-field>
+                <div class="field-label-row">
+                  <label class="field-label" for="orig-edge">Kiểu viền</label>
+                </div>
+                <div class="select-wrap">
+                  <select class="control-select" id="orig-edge">
+                    <option value="none">Không</option>
+                    <option value="shadow" selected>Bóng đổ</option>
+                    <option value="outline">Viền</option>
+                    <option value="raised">Nổi</option>
+                    <option value="depressed">Chìm</option>
+                  </select>
+                  <svg class="ui-icon select-chevron" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 6l4 4 4-4"></path>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label class="field-label" for="line-order">Thứ tự dòng</label>
+                </div>
+                <div class="select-wrap">
+                  <select class="control-select" id="line-order">
+                    <option value="translated-first" selected>Bản dịch ở trên</option>
+                    <option value="original-first">Dòng gốc ở trên</option>
+                  </select>
+                  <svg class="ui-icon select-chevron" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 6l4 4 4-4"></path>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-card" id="card-bg" aria-labelledby="card-title-bg">
+            <div class="card-header">
+              <h2 class="card-title" id="card-title-bg">Nền chung</h2>
+            </div>
+            <div class="fields-grid">
+              <div class="field-group">
+                <div class="field-label-row">
+                  <span class="field-label" id="bg-color-label">Màu nền</span>
+                </div>
+                <div class="swatch-row" role="group" aria-labelledby="bg-color-label" data-swatch-group="bg">
+                  <button type="button" class="swatch-btn" data-color="#000000" style="background:#000000" aria-label="Màu đen #000000" aria-pressed="true"></button>
+                  <button type="button" class="swatch-btn" data-color="#141A24" style="background:#141A24" aria-label="Màu xám đậm #141A24" aria-pressed="false"></button>
+                  <button type="button" class="swatch-btn" data-color="#1C2B4D" style="background:#1C2B4D" aria-label="Màu xanh đêm #1C2B4D" aria-pressed="false"></button>
+                  <button type="button" class="swatch-btn" data-color="#2B3341" style="background:#2B3341" aria-label="Màu xám đá #2B3341" aria-pressed="false"></button>
+                  <button type="button" class="swatch-btn" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="Màu trắng #FFFFFF" aria-pressed="false"></button>
+                  <label class="color-custom-wrap" title="Chọn màu nền tùy chỉnh">
+                    <input type="color" class="color-native" id="bg-color-custom" value="#000000" aria-label="Màu nền phụ đề tùy chỉnh">
+                    <span class="color-hex" id="bg-color-hex">#000000</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label class="field-label" for="bg-opacity">Độ mờ nền</label>
+                  <span class="field-value" id="bg-opacity-val">75%</span>
+                </div>
+                <div class="slider-wrap">
+                  <input type="range" class="control-range" id="bg-opacity" min="0" max="100" step="5" value="75">
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="panel-footer" id="panel-footer">
+            <span class="save-status" id="sub-save-status" aria-live="polite">Đã lưu</span>
+            <div class="footer-actions">
+              <button type="button" class="text-btn" id="btn-reset-defaults">Khôi phục mặc định</button>
+              <button type="button" class="btn-save" id="btn-save-subtitles" disabled>Lưu</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="./subtitles.js" defer></script>
+</body>
+</html>

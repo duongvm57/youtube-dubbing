@@ -19,12 +19,34 @@
         <h1 class="brand-name">DubFlow</h1>
         <span class="brand-version tabular">0.1.0</span>
       </div>
+      <button type="button" class="icon-btn" id="btn-open-settings" aria-label="Mở trang cài đặt" title="Mở trang cài đặt">
+        <svg class="ui-icon" style="--icon-size: 18px;" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="10" cy="10" r="2.75"></circle>
+          <path d="M16.2 12.1a1.35 1.35 0 0 0 .27 1.49l.05.05a1.64 1.64 0 1 1-2.32 2.32l-.05-.05a1.35 1.35 0 0 0-1.49-.27 1.35 1.35 0 0 0-.82 1.24v.14a1.64 1.64 0 1 1-3.28 0v-.08a1.35 1.35 0 0 0-.88-1.24 1.35 1.35 0 0 0-1.49.27l-.05.05a1.64 1.64 0 1 1-2.32-2.32l.05-.05a1.35 1.35 0 0 0 .27-1.49 1.35 1.35 0 0 0-1.24-.82H2.7a1.64 1.64 0 1 1 0-3.28h.08a1.35 1.35 0 0 0 1.24-.88 1.35 1.35 0 0 0-.27-1.49l-.05-.05a1.64 1.64 0 1 1 2.32-2.32l.05.05a1.35 1.35 0 0 0 1.49.27h.06a1.35 1.35 0 0 0 .82-1.24V2.7a1.64 1.64 0 1 1 3.28 0v.08a1.35 1.35 0 0 0 .82 1.24 1.35 1.35 0 0 0 1.49-.27l.05-.05a1.64 1.64 0 1 1 2.32 2.32l-.05.05a1.35 1.35 0 0 0-.27 1.49v.06a1.35 1.35 0 0 0 1.24.82h.14a1.64 1.64 0 1 1 0 3.28h-.08a1.35 1.35 0 0 0-1.24.82Z"></path>
+        </svg>
+      </button>
     </header>
 
-    <section class="server-row" data-dubflow-server-row data-status="checking" aria-label="Trạng thái server giọng đọc">
-      <div class="server-info">
+    <section class="server-row" id="server-row" data-dubflow-server-row data-status="checking" aria-label="Trạng thái server giọng đọc">
+      <div class="server-info" id="server-info">
         <span class="status-dot" data-dubflow-status-dot aria-hidden="true"></span>
-        <span class="server-status" data-dubflow-server-status role="status" aria-live="polite">Đang kiểm tra server...</span>
+        <div class="server-text-block">
+          <div class="server-line" id="server-connected-line">
+            <span class="server-addr" data-dubflow-server-endpoint></span>
+            <span class="server-sep" aria-hidden="true">·</span>
+            <strong class="server-status-label" data-dubflow-server-status role="status" aria-live="polite">Đang kiểm tra…</strong>
+          </div>
+          <div class="server-error-line" id="server-error-line" hidden>
+            <span class="server-error-msg" data-dubflow-server-error>Không nối được server</span>
+            <span class="server-error-sep" aria-hidden="true">·</span>
+            <button type="button" class="inline-link server-help-link" id="btn-server-help">
+              <span>Kiểm tra cài đặt</span>
+              <svg class="ui-icon" style="--icon-size: 11px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 3.5L10.5 8L6 12.5"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
       </div>
 
       <svg class="signal-path" data-dubflow-signal-path viewBox="0 0 58 20" width="58" height="20" role="group" aria-label="Đường đi tín hiệu">
@@ -32,46 +54,202 @@
         <circle class="signal-node-idle" data-dubflow-signal-stage="captions" cx="5" cy="10" r="2.5" role="img" aria-label="Phụ đề">
           <title>Phụ đề</title>
         </circle>
-        <circle class="signal-node-idle" data-dubflow-signal-stage="translate" cx="17" cy="10" r="2.5" role="img" aria-label="Dịch">
-          <title>Dịch</title>
+        <g data-dubflow-signal-group="translate">
+          <circle class="signal-node-idle" data-dubflow-signal-stage="translate" cx="17" cy="10" r="2.5" role="img" aria-label="Dịch">
+            <title>Dịch</title>
+          </circle>
+          <line class="signal-node-skipped-strike" data-dubflow-signal-skip="translate" x1="13" y1="10" x2="21" y2="10" hidden></line>
+        </g>
+        <circle class="signal-node-wait" data-dubflow-signal-stage="voice" cx="29" cy="10" r="4" role="img" aria-label="Giọng">
+          <title>Giọng</title>
         </circle>
-        <circle class="signal-node-wait" data-dubflow-signal-stage="voice" cx="29" cy="10" r="4" role="img" aria-label="Giọng (máy bạn)">
-          <title>Giọng (máy bạn)</title>
-        </circle>
-        <circle class="signal-node-idle" data-dubflow-signal-stage="bg" cx="41" cy="10" r="2.5" role="img" aria-label="Nền">
-          <title>Nền</title>
-        </circle>
+        <g data-dubflow-signal-group="bg">
+          <circle class="signal-node-idle" data-dubflow-signal-stage="bg" cx="41" cy="10" r="2.5" role="img" aria-label="Nền">
+            <title>Nền</title>
+          </circle>
+          <line class="signal-node-skipped-strike" data-dubflow-signal-skip="bg" x1="37" y1="10" x2="45" y2="10" hidden></line>
+        </g>
         <circle class="signal-node-idle" data-dubflow-signal-stage="speaker" cx="53" cy="10" r="2.5" role="img" aria-label="Loa">
           <title>Loa</title>
         </circle>
       </svg>
     </section>
 
-    <section class="popup-body" aria-label="Thông tin kết nối server">
-      <div class="status-card">
-        <div class="status-row">
-          <span class="status-label">Địa chỉ server</span>
-          <code class="server-addr tabular" data-dubflow-server-endpoint></code>
-        </div>
-        <p class="status-detail" data-dubflow-server-detail>Đang gọi /v1/health để kiểm tra kết nối.</p>
-        <dl class="meta-list" data-dubflow-server-meta hidden>
-          <div class="meta-item">
-            <dt>Model giọng</dt>
-            <dd class="tabular" data-dubflow-server-model></dd>
-          </div>
-          <div class="meta-item">
-            <dt>Xác thực</dt>
-            <dd class="tabular" data-dubflow-server-auth></dd>
-          </div>
-        </dl>
-      </div>
+    <div class="body-wrap" id="body-wrap">
+      <div class="scroll-edge scroll-edge-top" aria-hidden="true"></div>
+      <div class="popup-body" id="popup-body" tabindex="0" aria-label="Tuỳ chỉnh lồng tiếng và phụ đề">
+        <section class="group" aria-labelledby="group-voice-title">
+          <h2 class="group-title" id="group-voice-title">Giọng và phụ đề</h2>
 
-      <div class="actions-row">
-        <button type="button" class="retry-btn" data-dubflow-retry-button disabled>Kiểm tra lại</button>
-      </div>
+          <div class="segmented-block">
+            <div class="segmented" role="radiogroup" aria-label="Chế độ phát">
+              <button type="button" class="segment-btn" role="radio" id="mode-dub" data-mode="dub" aria-checked="true">Lồng tiếng + phụ đề</button>
+              <button type="button" class="segment-btn" role="radio" id="mode-sub" data-mode="sub" aria-checked="false">Chỉ phụ đề</button>
+            </div>
+            <p class="muted-note" id="mode-desc">Nghe giọng Việt đọc thay, kèm phụ đề trên video.</p>
+          </div>
 
-      <p class="scaffold-note">Bản khung DubFlow: điều khiển giọng đọc, phụ đề và chế độ phát sẽ có ở các bản tiếp theo.</p>
-    </section>
+          <div class="dub-only-group" id="dub-only-group">
+            <p class="dub-only-note" id="dub-only-note" hidden>Không dùng ở chế độ Chỉ phụ đề</p>
+
+            <div class="dub-only-controls" id="dub-only-controls">
+              <div class="field-block voice-field">
+                <span class="field-label" id="voice-label">Giọng đọc</span>
+                <div class="voice-row">
+                  <button
+                    type="button"
+                    class="select-trigger"
+                    id="voice-trigger"
+                    aria-labelledby="voice-label voice-trigger-text"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-controls="voice-menu"
+                  >
+                    <span class="select-trigger-text" id="voice-trigger-text">Ngọc Anh · Nữ · miền Bắc (mẫu)</span>
+                    <svg class="ui-icon select-trigger-chevron" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 6L8 10L12 6"></path>
+                    </svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="voice-preview-btn"
+                    id="voice-preview-btn"
+                    aria-label="Nghe thử giọng"
+                    aria-pressed="false"
+                    title="Nghe thử giọng"
+                  >
+                    <svg class="ui-icon" id="voice-play-icon" style="--icon-size: 15px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 3.5L12.5 8L5 12.5V3.5Z"></path>
+                    </svg>
+                    <svg class="ui-icon" id="voice-stop-icon" style="--icon-size: 15px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                      <rect x="4.5" y="4.5" width="7" height="7" rx="1"></rect>
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="voice-menu" id="voice-menu" role="listbox" aria-labelledby="voice-label" hidden></div>
+              </div>
+
+              <div class="sliders-grid">
+                <div class="slider-field">
+                  <div class="field-head">
+                    <label class="field-label" for="slider-original">Âm gốc</label>
+                    <span class="field-value tabular" id="val-original">0%</span>
+                  </div>
+                  <input type="range" class="range-input" id="slider-original" min="0" max="100" step="5" value="0" style="--pct: 0%;">
+                </div>
+
+                <div class="slider-field">
+                  <div class="field-head">
+                    <label class="field-label" for="slider-dub">Âm dịch</label>
+                    <span class="field-value tabular" id="val-dub">100%</span>
+                  </div>
+                  <input type="range" class="range-input" id="slider-dub" min="0" max="100" step="5" value="100" style="--pct: 100%;">
+                </div>
+              </div>
+
+              <div class="switch-row">
+                <div class="switch-copy">
+                  <span class="switch-label" id="bg-audio-label">Âm nền</span>
+                  <span class="switch-desc" id="bg-audio-desc">Tắt để máy đỡ tải: dùng tiếng gốc hạ nhỏ</span>
+                </div>
+                <button
+                  type="button"
+                  class="switch-btn"
+                  id="switch-bg-audio"
+                  role="switch"
+                  aria-checked="true"
+                  aria-labelledby="bg-audio-label"
+                  aria-describedby="bg-audio-desc"
+                >
+                  <span class="switch-knob" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-block">
+            <div class="field-head">
+              <label class="field-label" for="select-subtitle">Phụ đề</label>
+              <button type="button" class="inline-link" id="btn-subtitle-style">
+                <span>Tuỳ chỉnh kiểu</span>
+                <svg class="ui-icon" style="--icon-size: 12px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 3.5L10.5 8L6 12.5"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="select-wrap">
+              <select class="native-select" id="select-subtitle">
+                <option value="bilingual" selected>Song ngữ</option>
+                <option value="translated">Chỉ bản dịch</option>
+              </select>
+              <svg class="ui-icon native-select-chevron" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 6L8 10L12 6"></path>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="group" aria-labelledby="group-source-title">
+          <h2 class="group-title" id="group-source-title">Nguồn dịch</h2>
+          <div class="field-block">
+            <div class="select-wrap">
+              <select class="native-select" id="select-translator" aria-label="Nguồn dịch">
+                <option value="google" selected>Google Translate</option>
+                <option value="youtube-vi">Phụ đề Việt có sẵn</option>
+                <option value="ai" disabled>Dịch bằng AI (chưa cấu hình)</option>
+              </select>
+              <svg class="ui-icon native-select-chevron" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 6L8 10L12 6"></path>
+              </svg>
+            </div>
+            <p class="muted-note" id="translator-desc">Dịch miễn phí qua Google. Thêm dịch bằng AI trong phần Nâng cao.</p>
+          </div>
+        </section>
+
+        <section class="group" aria-labelledby="btn-advanced-disclosure">
+          <button
+            type="button"
+            class="disclosure-btn"
+            id="btn-advanced-disclosure"
+            aria-expanded="false"
+            aria-controls="advanced-panel"
+          >
+            <span>Nâng cao</span>
+            <svg class="ui-icon disclosure-chevron" style="--icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6L8 10L12 6"></path>
+            </svg>
+          </button>
+
+          <div class="disclosure-panel" id="advanced-panel" hidden>
+            <div class="ai-row">
+              <span class="ai-row-title">Dịch bằng AI</span>
+              <div class="ai-row-meta">
+                <span id="ai-config-status">Chưa cấu hình ·</span>
+                <button type="button" class="inline-link" id="btn-ai-settings">
+                  <span id="btn-ai-settings-label">Cài trong trang Cài đặt</span>
+                  <svg class="ui-icon" style="--icon-size: 12px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 3.5L10.5 8L6 12.5"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="scroll-edge scroll-edge-bottom" aria-hidden="true"></div>
+    </div>
+
+    <footer class="popup-footer">
+      <span class="save-status" id="save-status" aria-live="polite">Đã lưu</span>
+      <button type="button" class="save-btn" id="btn-save" data-state="saved" disabled>
+        <svg class="ui-icon spinner-icon" id="save-spinner" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" hidden>
+          <path d="M8 2.5A5.5 5.5 0 1 1 2.8 9.8"></path>
+        </svg>
+        <span id="btn-save-label">Lưu</span>
+      </button>
+    </footer>
   </main>
 
   <script src="./popup.js" defer></script>

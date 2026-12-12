@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DubFlow — Cài đặt</title>
+  <link rel="stylesheet" href="./settings.css">
+</head>
+<body>
+  <div class="settings-shell" id="settings-frame" data-dubflow-settings>
+    <header class="topbar">
+      <div class="brand-lockup">
+        <svg class="brand-logo" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+          <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--primary)"></rect>
+          <rect x="6" y="8.5" width="10" height="3" rx="1.5" fill="var(--on-primary)" opacity="0.48"></rect>
+          <circle cx="7.5" cy="17.5" r="1.75" fill="var(--on-primary)"></circle>
+          <rect x="11.5" y="16" width="10.5" height="3" rx="1.5" fill="var(--on-primary)"></rect>
+        </svg>
+        <div class="brand-text">
+          <h1 class="brand-name">DubFlow</h1>
+          <span class="brand-sub">Cài đặt</span>
+          <span class="brand-version tabular">0.1.0</span>
+        </div>
+      </div>
+
+      <div class="theme-segmented" role="radiogroup" aria-label="Chế độ giao diện">
+        <button type="button" class="theme-seg-btn" role="radio" data-theme-choice="light" aria-checked="false">
+          <svg class="ui-icon" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="8" r="3"></circle>
+            <path d="M8 1.75V3M8 13v1.25M1.75 8H3M13 8h1.25M3.58 3.58l.88.88M11.54 11.54l.88.88M12.42 3.58l-.88.88M4.46 11.54l-.88.88"></path>
+          </svg>
+          <span>Sáng</span>
+        </button>
+        <button type="button" class="theme-seg-btn" role="radio" data-theme-choice="dark" aria-checked="false">
+          <svg class="ui-icon" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13.25 9.9A5.5 5.5 0 0 1 6.1 2.75a5.5 5.5 0 1 0 7.15 7.15Z"></path>
+          </svg>
+          <span>Tối</span>
+        </button>
+        <button type="button" class="theme-seg-btn" role="radio" data-theme-choice="system" aria-checked="true">
+          <svg class="ui-icon" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2.75" width="12" height="8.5" rx="1.5"></rect>
+            <path d="M5.5 13.25h5M8 11.25v2"></path>
+          </svg>
+          <span>Theo hệ thống</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="shell-body">
+      <nav class="sidebar" aria-label="Danh mục cài đặt">
+        <ul class="nav-list">
+          <li>
+            <button type="button" class="nav-item" data-nav="server" aria-current="page">
+              <svg class="ui-icon" style="--icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2.5" width="12" height="4.5" rx="1.25"></rect>
+                <rect x="2" y="9" width="12" height="4.5" rx="1.25"></rect>
+                <circle cx="4.75" cy="4.75" r="0.6" fill="currentColor"></circle>
+                <circle cx="4.75" cy="11.25" r="0.6" fill="currentColor"></circle>
+              </svg>
+              <span>Kết nối server</span>
+            </button>
+          </li>
+          <li>
+            <a class="nav-item" id="nav-subtitles-link" href="./subtitles.html">
+              <svg class="ui-icon" style="--icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="1.75" y="3" width="12.5" height="10" rx="1.75"></rect>
+                <path d="M4.5 8.75h4M10.5 8.75h1M4.5 10.75h2.25M8.75 10.75h2.75"></path>
+              </svg>
+              <span>Kiểu phụ đề</span>
+            </a>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-nav="ai">
+              <svg class="ui-icon" style="--icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 4.25h6.5M5.75 2.5v1.75M7.5 4.25c-.55 2.55-2.1 4.45-4.5 5.4"></path>
+                <path d="M4.25 6.4c.75 1.15 1.85 2.2 3.25 2.95"></path>
+                <path d="M8.75 13.25l2.25-5.75 2.25 5.75M9.55 11.35h2.9"></path>
+              </svg>
+              <span>Dịch bằng AI · nâng cao</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-nav="cache">
+              <svg class="ui-icon" style="--icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <ellipse cx="8" cy="4" rx="5.25" ry="1.85"></ellipse>
+                <path d="M2.75 4v8c0 1.02 2.35 1.85 5.25 1.85s5.25-.83 5.25-1.85V4"></path>
+                <path d="M2.75 8c0 1.02 2.35 1.85 5.25 1.85s5.25-.83 5.25-1.85"></path>
+              </svg>
+              <span>Bộ nhớ đệm</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-nav="install">
+              <svg class="ui-icon" style="--icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 2.5v7.25M5.25 7.25L8 10l2.75-2.75"></path>
+                <path d="M2.75 11.25v1.25a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1v-1.25"></path>
+              </svg>
+              <span>Cài đặt và gỡ</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <main class="content-scroll" id="content-scroll">
+        <div class="content-column">
+          <section id="section-server" class="section-stack" aria-labelledby="title-server">
+            <header class="page-header">
+              <h2 class="page-title" id="title-server">Kết nối server</h2>
+              <p class="page-subtitle">Kết nối tới server DubFlow để tổng hợp giọng Việt và tách âm nền. Hỗ trợ server cục bộ, mạng riêng và internet HTTPS.</p>
+            </header>
+
+            <div class="card">
+              <div class="card-row">
+                <div class="status-summary">
+                  <span class="status-indicator" id="server-status-indicator" aria-hidden="true">
+                    <span class="status-dot-wait" id="server-status-dot"></span>
+                    <svg class="ui-icon status-error-icon" id="server-status-err-icon" style="--icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                      <circle cx="8" cy="8" r="6"></circle>
+                      <path d="M8 5.25v3.25M8 10.75h.01"></path>
+                    </svg>
+                  </span>
+                  <div class="status-body">
+                    <div class="row-info">
+                      <span class="status-heading" id="server-status-heading" role="status" aria-live="polite">Đang kiểm tra…</span>
+                      <span class="status-meta" id="server-status-addr-row">
+                        <span class="mono tabular" id="server-status-addr"></span>
+                        <span aria-hidden="true"> · </span>
+                        <span id="server-status-kind"></span>
+                      </span>
+                    </div>
+                    <div class="signal-strip" id="server-signal-path" role="img" aria-label="Đường đi tín hiệu"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-row card-row-top">
+                <div class="row-info">
+                  <label class="row-label" for="input-server-url">URL server</label>
+                  <span class="row-desc">Server mạng công cộng bắt buộc dùng HTTPS. Không tự chuyển token giữa hai địa chỉ khác nhau.</span>
+                  <div class="quick-links-row">
+                    <button type="button" class="inline-link inline-link-sm" id="btn-server-default">Dùng mặc định</button>
+                    <span class="row-desc" aria-hidden="true">·</span>
+                    <button type="button" class="inline-link inline-link-sm" id="btn-server-local">Máy này</button>
+                  </div>
+                </div>
+                <div class="field-stack-right">
+                  <input type="url" class="text-input mono" id="input-server-url" placeholder="https://dub.example.com" autocomplete="off" spellcheck="false">
+                  <p class="field-note" id="server-url-warning" hidden></p>
+                  <p class="field-error" id="server-url-error" role="alert" hidden>
+                    <svg class="ui-icon" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="8" cy="8" r="6"></circle>
+                      <path d="M8 5.25v3.25M8 10.75h.01"></path>
+                    </svg>
+                    <span id="server-url-error-text"></span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="card-row card-row-top">
+                <div class="row-info">
+                  <label class="row-label" for="input-server-token">Bearer token</label>
+                  <span class="row-desc">Gắn với đúng origin server đang chọn. Đổi địa chỉ sẽ tự xoá token đang điền.</span>
+                </div>
+                <div class="field-stack-right">
+                  <div class="password-wrap">
+                    <input type="password" class="text-input mono" id="input-server-token" placeholder="Dán token từ log server" autocomplete="off" spellcheck="false">
+                    <button type="button" class="eye-btn" id="btn-toggle-server-token" aria-label="Hiện token" aria-pressed="false" title="Hiện token">
+                      <svg class="ui-icon" id="server-eye-open" style="--icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M1.75 8s2.25-4 6.25-4 6.25 4 6.25 4-2.25 4-6.25 4-6.25-4-6.25-4Z"></path>
+                        <circle cx="8" cy="8" r="1.75"></circle>
+                      </svg>
+                      <svg class="ui-icon" id="server-eye-closed" style="--icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                        <path d="M2.25 2.25l11.5 11.5"></path>
+                        <path d="M6.4 6.53A1.75 1.75 0 0 0 9.47 9.6"></path>
+                        <path d="M4.1 4.45A7.6 7.6 0 0 0 1.75 8s2.25 4 6.25 4c1.3 0 2.45-.38 3.4-.95"></path>
+                        <path d="M6.55 4.18A5.7 5.7 0 0 1 8 4c4 0 6.25 4 6.25 4a9.2 9.2 0 0 1-1.35 1.75"></path>
+                      </svg>
+                    </button>
+                  </div>
+                  <p class="field-error" id="server-token-error" role="alert" hidden>
+                    <svg class="ui-icon" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="8" cy="8" r="6"></circle>
+                      <path d="M8 5.25v3.25M8 10.75h.01"></path>
+                    </svg>
+                    <span id="server-token-error-text"></span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="card-row" id="server-meta-version-row" hidden>
+                <div class="row-info">
+                  <span class="row-label">Phiên bản server</span>
+                </div>
+                <span class="row-value tabular" id="server-meta-version"></span>
+              </div>
+
+              <div class="card-row" id="server-meta-model-row" hidden>
+                <div class="row-info">
+                  <span class="row-label">Model giọng đang nạp</span>
+                </div>
+                <span class="row-value" id="server-meta-model"></span>
+              </div>
+
+              <div class="card-row" id="server-meta-auth-row" hidden>
+                <div class="row-info">
+                  <span class="row-label">Xác thực</span>
+                </div>
+                <span class="row-value tabular" id="server-meta-auth"></span>
+              </div>
+
+              <div class="card-row card-row-stack" id="server-local-guide" hidden>
+                <h3 class="row-title">Cách bật server local</h3>
+                <ol class="step-list">
+                  <li class="step-item">
+                    <span class="step-index" aria-hidden="true">1</span>
+                    <div class="step-body"><span>Mở Terminal</span></div>
+                  </li>
+                  <li class="step-item">
+                    <span class="step-index" aria-hidden="true">2</span>
+                    <div class="step-body">
+                      <span>Chạy lệnh</span>
+                      <div class="cmd-box">
+                        <code class="cmd-code" id="cmd-server-start">dubflow-server start</code>
+                        <button type="button" class="btn btn-secondary" data-copy-target="cmd-server-start">
+                          <svg class="ui-icon" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="5.5" y="5.5" width="8" height="8" rx="1.25"></rect>
+                            <path d="M3.5 10.5H3a1.25 1.25 0 0 1-1.25-1.25v-6A1.25 1.25 0 0 1 3 2h6a1.25 1.25 0 0 1 1.25 1.25v.5"></path>
+                          </svg>
+                          <span>Sao chép</span>
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="step-item">
+                    <span class="step-index" aria-hidden="true">3</span>
+                    <div class="step-body">
+                      <span>Bấm &ldquo;Kiểm tra kết nối&rdquo; hoặc mở mục <button type="button" class="inline-link inline-link-sm" id="link-goto-install">Cài đặt và gỡ</button> nếu chưa cài.</span>
+                    </div>
+                  </li>
+                </ol>
+              </div>
+
+              <div class="card-row">
+                <div class="row-info">
+                  <p class="feedback-inline" id="server-check-feedback" aria-live="polite">Đang chuẩn bị kiểm tra kết nối server…</p>
+                  <span class="status-meta tabular" id="server-last-checked" hidden></span>
+                </div>
+                <div class="row-control">
+                  <button type="button" class="btn btn-cancel" id="btn-server-check">Kiểm tra kết nối</button>
+                  <button type="button" class="btn btn-primary" id="btn-server-save">Lưu</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-row">
+                <div class="row-info">
+                  <span class="row-label" id="label-bg-audio">Âm nền</span>
+                  <span class="row-desc">Tách nhạc nền để giữ lại khi lồng tiếng. Tắt để máy đỡ tải.</span>
+                </div>
+                <div class="row-control">
+                  <button type="button" class="switch-btn" id="switch-bg-audio" role="switch" aria-checked="true" aria-labelledby="label-bg-audio">
+                    <span class="switch-knob" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="section-ai" class="section-stack" aria-labelledby="title-ai" hidden>
+            <header class="page-header">
+              <h2 class="page-title" id="title-ai">Dịch bằng AI · nâng cao</h2>
+              <p class="page-subtitle">Không bắt buộc. Khi chưa cấu hình, DubFlow dịch bằng Google Translate.</p>
+            </header>
+
+            <div class="card">
+              <div class="card-row">
+                <div class="row-info">
+                  <label class="row-label" for="input-ai-url">Địa chỉ API</label>
+                  <span class="row-desc">Đường dẫn tương thích chuẩn OpenAI.</span>
+                </div>
+                <div class="field-stack-right">
+                  <input type="url" class="text-input mono" id="input-ai-url" placeholder="https://api.openai.com/v1" autocomplete="off" spellcheck="false">
+                </div>
+              </div>
+
+              <div class="card-row card-row-top">
+                <div class="row-info">
+                  <label class="row-label" for="input-ai-key">Khoá API</label>
+                  <span class="row-desc">Chỉ lưu cục bộ trên máy của bạn.</span>
+                </div>
+                <div class="field-stack-right">
+                  <div class="password-wrap">
+                    <input type="password" class="text-input mono" id="input-ai-key" placeholder="sk-..." autocomplete="off" spellcheck="false">
+                    <button type="button" class="eye-btn" id="btn-toggle-ai-key" aria-label="Hiện khoá API" aria-pressed="false" title="Hiện khoá API">
+                      <svg class="ui-icon" id="icon-eye-open" style="--icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M1.75 8s2.25-4 6.25-4 6.25 4 6.25 4-2.25 4-6.25 4-6.25-4-6.25-4Z"></path>
+                        <circle cx="8" cy="8" r="1.75"></circle>
+                      </svg>
+                      <svg class="ui-icon" id="icon-eye-closed" style="--icon-size: 16px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                        <path d="M2.25 2.25l11.5 11.5"></path>
+                        <path d="M6.4 6.53A1.75 1.75 0 0 0 9.47 9.6"></path>
+                        <path d="M4.1 4.45A7.6 7.6 0 0 0 1.75 8s2.25 4 6.25 4c1.3 0 2.45-.38 3.4-.95"></path>
+                        <path d="M6.55 4.18A5.7 5.7 0 0 1 8 4c4 0 6.25 4 6.25 4a9.2 9.2 0 0 1-1.35 1.75"></path>
+                      </svg>
+                    </button>
+                  </div>
+                  <p class="field-error" id="ai-key-error" role="alert" hidden>
+                    <svg class="ui-icon" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="8" cy="8" r="6"></circle>
+                      <path d="M8 5.25v3.25M8 10.75h.01"></path>
+                    </svg>
+                    <span id="ai-key-error-text"></span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="card-row">
+                <div class="row-info">
+                  <label class="row-label" for="input-ai-model">Mô hình</label>
+                  <span class="row-desc">Tên model dùng để dịch phụ đề video.</span>
+                </div>
+                <div class="field-stack-right">
+                  <input type="text" class="text-input mono" id="input-ai-model" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false">
+                </div>
+              </div>
+
+              <div class="card-row">
+                <div class="row-info">
+                  <p class="neutral-note">
+                    <svg class="ui-icon" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="8" cy="8" r="6"></circle>
+                      <path d="M8 7.25v3.5M8 5.25h.01"></path>
+                    </svg>
+                    <span>Phụ đề của video sẽ được gửi tới nhà cung cấp này để dịch.</span>
+                  </p>
+                  <p class="feedback-inline" id="ai-check-feedback" aria-live="polite" hidden></p>
+                </div>
+                <div class="row-control">
+                  <button type="button" class="btn btn-cancel" id="btn-ai-check">Kiểm tra</button>
+                  <button type="button" class="btn btn-primary" id="btn-ai-save">Lưu</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="section-cache" class="section-stack" aria-labelledby="title-cache" hidden>
+            <header class="page-header">
+              <h2 class="page-title" id="title-cache">Bộ nhớ đệm</h2>
+              <p class="page-subtitle">Lưu tạm giọng đọc đã sinh, âm nền và bản dịch để phát lại không cần chờ.</p>
+            </header>
+
+            <div class="card">
+              <div class="card-row card-row-stack">
+                <div class="usage-head">
+                  <span class="row-label">Dung lượng đang dùng</span>
+                  <span class="usage-numbers tabular" id="cache-usage-label">0 GB / 5 GB</span>
+                </div>
+                <div class="usage-track" role="progressbar" id="cache-progress" aria-label="Dung lượng bộ nhớ đệm đang dùng" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+                  <div class="usage-fill" id="cache-usage-fill" style="transform: scaleX(0);"></div>
+                </div>
+                <p class="usage-breakdown" id="cache-breakdown">Chưa có dữ liệu lưu tạm từ server.</p>
+              </div>
+
+              <div class="card-row">
+                <div class="row-info">
+                  <label class="row-label" for="input-cache-limit">Giới hạn</label>
+                  <span class="row-desc">Đầy thì tự xoá video lâu không xem. Mặc định 5 GB.</span>
+                </div>
+                <div class="row-control cache-limit-controls">
+                  <input type="range" class="cache-range" id="range-cache-limit" min="1" max="50" step="1" value="5" aria-label="Thanh chọn giới hạn bộ nhớ đệm (GB)">
+                  <div class="unit-input-wrap">
+                    <input type="number" class="unit-input" id="input-cache-limit" value="5" min="1" max="100" step="1">
+                    <span class="unit-suffix" aria-hidden="true">GB</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-row">
+                <div class="row-info">
+                  <span class="row-label">Xoá dữ liệu lưu tạm</span>
+                  <span class="row-desc" id="cache-clear-desc">Xoá các bản lồng tiếng đã lưu trên server. Cài đặt và model giọng được giữ nguyên.</span>
+                  <p class="feedback-inline" id="cache-feedback" aria-live="polite" hidden></p>
+                </div>
+                <div class="row-control">
+                  <button type="button" class="btn btn-destructive-outline" id="btn-clear-cache">Xoá bộ nhớ đệm</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="section-install" class="section-stack" aria-labelledby="title-install" hidden>
+            <header class="page-header">
+              <h2 class="page-title" id="title-install">Cài đặt và gỡ</h2>
+              <p class="page-subtitle">Cài server giọng đọc cục bộ trên máy bạn (tuỳ chọn, dùng khi phát triển) hoặc gỡ bỏ sạch khi không còn dùng.</p>
+            </header>
+
+            <div class="card">
+              <div class="card-row card-row-stack">
+                <div class="tab-header-row">
+                  <h3 class="row-title">Cài đặt server local</h3>
+                  <span class="sample-tag">Lệnh mẫu</span>
+                </div>
+
+                <div class="tablist" role="tablist" aria-label="Chọn nền tảng cài đặt">
+                  <button type="button" class="tab-btn" role="tab" id="tab-mac" data-platform="mac" aria-selected="true" aria-controls="panel-install-cmd">Mac (Apple Silicon)</button>
+                  <button type="button" class="tab-btn" role="tab" id="tab-linux" data-platform="linux" aria-selected="false" aria-controls="panel-install-cmd">Windows · WSL · Linux</button>
+                  <button type="button" class="tab-btn" role="tab" id="tab-docker" data-platform="docker" aria-selected="false" aria-controls="panel-install-cmd">Docker</button>
+                </div>
+
+                <div id="panel-install-cmd" role="tabpanel" aria-labelledby="tab-mac" class="install-panel">
+                  <div class="cmd-box">
+                    <code class="cmd-code" id="cmd-install"></code>
+                    <button type="button" class="btn btn-secondary" data-copy-target="cmd-install">
+                      <svg class="ui-icon" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="5.5" y="5.5" width="8" height="8" rx="1.25"></rect>
+                        <path d="M3.5 10.5H3a1.25 1.25 0 0 1-1.25-1.25v-6A1.25 1.25 0 0 1 3 2h6a1.25 1.25 0 0 1 1.25 1.25v.5"></path>
+                      </svg>
+                      <span>Sao chép</span>
+                    </button>
+                  </div>
+                  <p class="row-desc" id="install-platform-note"></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-row card-row-stack">
+                <div class="row-info">
+                  <h3 class="row-title">Gỡ cài đặt</h3>
+                  <p class="row-desc">Chỉ xoá thư mục model và bộ nhớ đệm của DubFlow, không đụng model dùng chung của ứng dụng khác.</p>
+                </div>
+
+                <div class="cmd-box">
+                  <code class="cmd-code" id="cmd-uninstall">dubflow-server uninstall</code>
+                  <button type="button" class="btn btn-secondary" data-copy-target="cmd-uninstall">
+                    <svg class="ui-icon" style="--icon-size: 14px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="5.5" y="5.5" width="8" height="8" rx="1.25"></rect>
+                      <path d="M3.5 10.5H3a1.25 1.25 0 0 1-1.25-1.25v-6A1.25 1.25 0 0 1 3 2h6a1.25 1.25 0 0 1 1.25 1.25v.5"></path>
+                    </svg>
+                    <span>Sao chép</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <dialog class="confirm-dialog" id="dialog-clear-cache" aria-labelledby="dialog-clear-title" aria-describedby="dialog-clear-desc">
+      <div class="dialog-body">
+        <h3 class="dialog-title" id="dialog-clear-title">Xoá bộ nhớ đệm?</h3>
+        <p class="dialog-desc" id="dialog-clear-desc">Thao tác này sẽ xoá toàn bộ giọng đã sinh, âm nền và bản dịch lưu tạm. Cài đặt và model giọng vẫn được giữ nguyên.</p>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-cancel" id="btn-cancel-clear">Huỷ</button>
+        <button type="button" class="btn btn-destructive-outline" id="btn-confirm-clear">Xoá bộ nhớ đệm</button>
+      </div>
+    </dialog>
+  </div>
+
+  <script src="./settings.js" defer></script>
+</body>
+</html>

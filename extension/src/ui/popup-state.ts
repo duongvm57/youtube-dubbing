@@ -1,5 +1,13 @@
 import type { ServerHealth } from "../background/health.ts";
 import type { ServerEndpoint } from "../shared/server-endpoint.ts";
+import {
+  SAMPLE_VOICES,
+  type DubFlowSettings,
+  type PlaybackMode,
+  type SubtitleDisplayMode,
+  type TranslationSource,
+  type VoiceOption,
+} from "./settings-store.ts";
 
 export type PopupHealthStatus = "checking" | "ready" | "loading" | "error";
 
@@ -15,6 +23,16 @@ export interface PopupHealthView {
   ttsModel: string | null;
   authModes: string[] | null;
   retryDisabled: boolean;
+}
+
+export interface PopupFormDraft {
+  playbackMode: PlaybackMode;
+  voice: string;
+  originalVolume: number;
+  dubVolume: number;
+  bgAudioEnabled: boolean;
+  subtitleMode: SubtitleDisplayMode;
+  translationSource: TranslationSource;
 }
 
 export type HealthFetcher = (endpoint: ServerEndpoint) => Promise<ServerHealth>;
@@ -38,7 +56,7 @@ function isValidServerHealth(value: unknown): value is ServerHealth {
 export function createCheckingView(endpoint: ServerEndpoint): PopupHealthView {
   return {
     status: "checking",
-    statusText: "Đang kiểm tra server...",
+    statusText: "Đang kiểm tra…",
     detailText: "Đang gọi /v1/health để kiểm tra kết nối.",
     endpointUrl: endpoint.url,
     voiceStage: "wait",
@@ -81,7 +99,7 @@ export function createHealthResponseView(endpoint: ServerEndpoint, payload: unkn
   if (payload.state === "loading") {
     return {
       status: "loading",
-      statusText: "Server đang nạp model",
+      statusText: "Đang nạp model…",
       detailText: `Đang khởi tạo giọng đọc · phiên bản ${payload.version}`,
       endpointUrl: endpoint.url,
       voiceStage: "wait",
@@ -106,7 +124,8 @@ export function createHealthResponseView(endpoint: ServerEndpoint, payload: unkn
 }
 
 export function createErrorView(endpoint: ServerEndpoint, error: unknown): PopupHealthView {
-  const reason = error instanceof Error && error.message.trim().length > 0 ? error.message.trim() : "Lỗi kết nối không xác định";
+  const reason =
+    error instanceof Error && error.message.trim().length > 0 ? error.message.trim() : "Lỗi kết nối không xác định";
   return {
     status: "error",
     statusText: "Không nối được server",
@@ -149,5 +168,92 @@ export function createPopupHealthController(
       }
       return nextView;
     },
+  };
+}
+
+export function parseVoicesPayload(payload: unknown): VoiceOption[] {
+  if (!Array.isArray(payload)) {
+    return [];
+  }
+  const voices: VoiceOption[] = [];
+  for (const item of payload) {
+    if (typeof item !== "object" || item === null) {
+      continue;
+    }
+    const record = item as Record<string, unknown>;
+    if (typeof record.id !== "string" || record.id.trim().length === 0) {
+      continue;
+    }
+    const name = typeof record.name === "string" && record.name.trim().length > 0 ? record.name.trim() : record.id.trim();
+    const parts = [name];
+    if (typeof record.gender === "string" && record.gender.trim().length > 0) {
+      parts.push(record.gender.trim());
+    }
+    if (typeof record.region === "string" && record.region.trim().length > 0) {
+      parts.push(record.region.trim());
+    }
+    voices.push({
+      id: record.id.trim(),
+      label: parts.join(" · "),
+    });
+  }
+  return voices;
+}
+
+export async function fetchVoicesFromServer(
+  endpoint: ServerEndpoint,
+  token: string | null,
+  fetchFn: typeof fetch = globalThis.fetch,
+): Promise<VoiceOption[]> {
+  try {
+    const headers: Record<string, string> = { accept: "application/json" };
+    if (token) {
+      headers.authorization = `Bearer ${token}`;
+    }
+    const response = await fetchFn(new URL("/v1/voices", endpoint.url), { headers });
+    if (!response.ok) {
+      return [...SAMPLE_VOICES];
+    }
+    const parsed = parseVoicesPayload(await response.json());
+    return parsed.length > 0 ? parsed : [...SAMPLE_VOICES];
+  } catch {
+    return [...SAMPLE_VOICES];
+  }
+}
+
+export function extractPopupDraft(settings: DubFlowSettings): PopupFormDraft {
+  return {
+    playbackMode: settings.playbackMode,
+    voice: settings.voice,
+    originalVolume: settings.originalVolume,
+    dubVolume: settings.dubVolume,
+    bgAudioEnabled: settings.bgAudioEnabled,
+    subtitleMode: settings.subtitleMode,
+    translationSource: settings.translationSource,
+  };
+}
+
+export function isPopupDraftDirty(saved: PopupFormDraft, current: PopupFormDraft): boolean {
+  return (
+    saved.playbackMode !== current.playbackMode ||
+    saved.voice !== current.voice ||
+    saved.originalVolume !== current.originalVolume ||
+    saved.dubVolume !== current.dubVolume ||
+    saved.bgAudioEnabled !== current.bgAudioEnabled ||
+    saved.subtitleMode !== current.subtitleMode ||
+    saved.translationSource !== current.translationSource
+  );
+}
+
+export function mergePopupDraftIntoSettings(settings: DubFlowSettings, draft: PopupFormDraft): DubFlowSettings {
+  return {
+    ...settings,
+    playbackMode: draft.playbackMode,
+    voice: draft.voice,
+    originalVolume: draft.originalVolume,
+    dubVolume: draft.dubVolume,
+    bgAudioEnabled: draft.bgAudioEnabled,
+    subtitleMode: draft.subtitleMode,
+    translationSource: draft.translationSource,
   };
 }
