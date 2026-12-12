@@ -8,6 +8,6 @@ perf-issue: SWE-2.1 high
 hillclimb: SWE-2.1 high
 judgment and prose: inherit-parent
 arena runners: SWE-2.1 high, Gemini 4 Neon high, GPT-6.2-Astra medium
-arena cross-judge pool: Gemini 4 Neon high, GPT-6.2-Astra medium
+arena cross-judge pool: Gemini 4 Neon high, SWE-2.1 high
 swarm workers: SWE-2.1 high
-interrogate reviewers: SWE-2.1 high, Gemini 4 Neon high, GPT-6.2-Astra medium
+interrogate reviewers: SWE-2.1 high, Gemini 4 Neon high

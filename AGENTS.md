@@ -7,6 +7,7 @@
 - Mọi worker kickoff mở đầu bằng `Read <đường dẫn tuyệt đối tới .agents/skills/poteto-mode trong checkout hiện tại>/worker.md before anything else.` Sau đó yêu cầu worker đọc `AGENTS.md` trong worktree của mình, gồm mục AEL, rồi nêu mục tiêu, phạm vi và tiêu chuẩn hoàn thành.
 - Các implementation worker chạy song song trong Git worktree riêng, với phạm vi file không chồng lấn.
 - Mỗi slice đều được review bằng fresh context trước khi merge vào `main`. Reviewer chỉ đọc và không dùng chung context với tác giả.
+- Không dùng provider `codex` để review, kể cả khi chọn reviewer thay thế, cross-judge hay kế thừa model. Kiểm tra provider thực tế của profile trước khi giao review.
 - Nguồn sự thật: `docs/plan.md` (Plan đã duyệt, thứ tự PR, API, data model), `.ael/system.k` (architecture contract) và `docs/design/` (UI Design). Trạng thái hiện tại và việc tiếp theo: `docs/STATUS.md`. `docs/archive/` lưu lịch sử và bằng chứng; không đọc để implement một PR.
 - Fresh clone: chạy `git config core.hooksPath .githooks` trước commit đầu tiên.
 - Ngôn ngữ: mọi worker kickoff, báo cáo tiến độ, review và handback đều viết bằng tiếng Việt (giữ thuật ngữ kỹ thuật/học thuật bằng tiếng Anh).
