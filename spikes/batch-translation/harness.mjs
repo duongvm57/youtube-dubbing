@@ -618,66 +618,401 @@ async function runRateLimitScenarios(segments, baseUrl, mockLatencyMs) {
   return rows;
 }
 
-export function evaluateSpikeResults(results) {
-  const failures = [];
-  const { repetitions, includeFaultInjection } = results.benchmarkConfig;
-  const { segmentCount } = results.fixture;
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isNonNegativeInteger(value) {
+  return Number.isInteger(value) && value >= 0;
+}
+
+function isNonNegativeFiniteNumber(value) {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+}
+
+function displayValue(value) {
+  if (value === null) {
+    return 'null';
+  }
+  if (Array.isArray(value)) {
+    return 'array';
+  }
+  if (typeof value === 'object' || typeof value === 'function') {
+    return typeof value;
+  }
+  return String(value);
+}
+
+function expectValue(actual, expected, label, field, failures) {
+  if (actual !== expected) {
+    failures.push(`${label}: ${field} expected ${displayValue(expected)}, got ${displayValue(actual)}`);
+  }
+}
+
+function validateDistribution(summary, label, field, failures, keys) {
+  if (!Number.isInteger(summary.count) || summary.count < 1) {
+    return;
+  }
+  const [minKey, p50Key, p95Key, maxKey, meanKey] = keys;
+  if (!keys.every((key) => isNonNegativeFiniteNumber(summary[key]))) {
+    return;
+  }
+  if (!(summary[minKey] <= summary[p50Key] && summary[p50Key] <= summary[p95Key] && summary[p95Key] <= summary[maxKey])) {
+    failures.push(`${label}: ${field} must satisfy min <= p50 <= p95 <= max`);
+  }
+  if (summary[meanKey] < summary[minKey] || summary[meanKey] > summary[maxKey]) {
+    failures.push(`${label}: ${field}.${meanKey} must be within min and max`);
+  }
+}
+
+function validateMeasurementSummary(summary, label, field, failures, { expectedCount = null, maxCount = null } = {}) {
+  if (!isRecord(summary)) {
+    failures.push(`${label}: ${field} missing or malformed`);
+    return;
+  }
+  if (!Number.isInteger(summary.count) || summary.count < 1) {
+    failures.push(`${label}: ${field}.count must be a positive integer`);
+  } else if (expectedCount !== null && summary.count !== expectedCount) {
+    failures.push(`${label}: ${field}.count expected ${expectedCount}, got ${summary.count}`);
+  } else if (maxCount !== null && summary.count > maxCount) {
+    failures.push(`${label}: ${field}.count must not exceed ${maxCount}`);
+  }
+  for (const key of ['minMs', 'p50Ms', 'p95Ms', 'maxMs', 'meanMs']) {
+    if (!isNonNegativeFiniteNumber(summary[key])) {
+      failures.push(`${label}: ${field}.${key} must be a finite non-negative number`);
+    }
+  }
+  validateDistribution(summary, label, field, failures, ['minMs', 'p50Ms', 'p95Ms', 'maxMs', 'meanMs']);
+}
+
+function validateByteSummary(summary, label, failures, { expectedCount = null, maxCount = null } = {}) {
+  if (!isRecord(summary)) {
+    failures.push(`${label}: getUrlBytes missing or malformed`);
+    return;
+  }
+  if (!isNonNegativeInteger(summary.count)) {
+    failures.push(`${label}: getUrlBytes.count must be a non-negative integer`);
+    return;
+  }
+  if (expectedCount !== null && summary.count !== expectedCount) {
+    failures.push(`${label}: getUrlBytes.count expected ${expectedCount}, got ${summary.count}`);
+  } else if (maxCount !== null && summary.count > maxCount) {
+    failures.push(`${label}: getUrlBytes.count must not exceed ${maxCount}`);
+  }
+  for (const key of ['minBytes', 'p50Bytes', 'p95Bytes', 'maxBytes', 'meanBytes']) {
+    const value = summary[key];
+    if (summary.count === 0 ? value !== null : !isNonNegativeFiniteNumber(value)) {
+      failures.push(`${label}: getUrlBytes.${key} is inconsistent with count ${summary.count}`);
+    }
+  }
+  validateDistribution(summary, label, 'getUrlBytes', failures, ['minBytes', 'p50Bytes', 'p95Bytes', 'maxBytes', 'meanBytes']);
+}
+
+function validateIntegrity(integrity, label, failures, { expectedTotal = null, requireValid = null, requireDetection = false } = {}) {
+  if (!isRecord(integrity)) {
+    failures.push(`${label}: integrity missing or malformed`);
+    return;
+  }
+  for (const key of ['expected', 'returned', 'usable', 'missing', 'duplicate', 'invalid', 'extra', 'incomplete']) {
+    if (!isNonNegativeInteger(integrity[key])) {
+      failures.push(`${label}: integrity.${key} must be a non-negative integer`);
+    }
+  }
+  for (const key of ['wrongOrder', 'unknown']) {
+    if (integrity[key] !== null && !isNonNegativeInteger(integrity[key])) {
+      failures.push(`${label}: integrity.${key} must be null or a non-negative integer`);
+    }
+  }
+  if (typeof integrity.valid !== 'boolean') {
+    failures.push(`${label}: integrity.valid must be boolean`);
+  }
+  if (!Array.isArray(integrity.detection) || integrity.detection.some((value) => typeof value !== 'string')) {
+    failures.push(`${label}: integrity.detection must be an array of strings`);
+  } else if (requireDetection && integrity.detection.length === 0) {
+    failures.push(`${label}: integrity.detection missing`);
+  }
+
+  const numericKeys = ['expected', 'returned', 'usable', 'missing', 'duplicate', 'invalid', 'extra', 'incomplete'];
+  if (!numericKeys.every((key) => isNonNegativeInteger(integrity[key])) || typeof integrity.valid !== 'boolean') {
+    return;
+  }
+  if (expectedTotal !== null && integrity.expected !== expectedTotal) {
+    failures.push(`${label}: integrity.expected expected ${expectedTotal}, got ${integrity.expected}`);
+  }
+  if (integrity.missing !== integrity.expected - integrity.usable) {
+    failures.push(`${label}: integrity.missing contradicts expected and usable counts`);
+  }
+  if (isNonNegativeInteger(integrity.unknown)
+      && integrity.returned !== integrity.usable + integrity.duplicate + integrity.unknown + integrity.invalid) {
+    failures.push(`${label}: integrity.returned contradicts usability counters`);
+  }
+  const complete = integrity.missing === 0
+    && integrity.duplicate === 0
+    && integrity.wrongOrder === 0
+    && integrity.unknown === 0
+    && integrity.invalid === 0
+    && integrity.extra === 0
+    && integrity.incomplete === 0;
+  if (integrity.valid !== complete) {
+    failures.push(`${label}: integrity.valid contradicts integrity counters`);
+  }
+  if (requireValid !== null && integrity.valid !== requireValid) {
+    failures.push(`${label}: integrity.valid expected ${requireValid}`);
+  }
+}
+
+function validateExactRows(rows, expectedKeys, keyOf, label, failures) {
+  if (!Array.isArray(rows)) {
+    failures.push(`${label}: missing or malformed row array`);
+    return [];
+  }
+  const counts = new Map(expectedKeys.map((key) => [key, 0]));
+  rows.forEach((row, index) => {
+    if (!isRecord(row)) {
+      failures.push(`${label}[${index}]: row missing or malformed`);
+      return;
+    }
+    const key = keyOf(row);
+    if (!counts.has(key)) {
+      failures.push(`${label}[${index}]: unexpected extra row ${displayValue(key)}`);
+      return;
+    }
+    counts.set(key, counts.get(key) + 1);
+  });
+  for (const [key, count] of counts) {
+    if (count !== 1) {
+      failures.push(`${label}: expected exactly one row for ${key}, got ${count}`);
+    }
+  }
+  return rows;
+}
+
+function benchmarkLabel(row, index) {
+  if (!isRecord(row)) {
+    return `benchmarks[${index}]`;
+  }
+  return `benchmark ${displayValue(row.provider)} batch ${displayValue(row.batchSize)}`;
+}
+
+function validateBenchmarkRow(row, index, config, segmentCount, repetitions, mode, failures) {
+  const label = benchmarkLabel(row, index);
+  if (!isRecord(row)) {
+    failures.push(`${label}: row missing or malformed`);
+    return;
+  }
+  if (!PROVIDERS.includes(row.provider)) {
+    failures.push(`${label}: provider missing or unsupported`);
+  }
+  if (!Number.isInteger(row.batchSize) || row.batchSize < 1) {
+    failures.push(`${label}: batchSize must be a positive integer`);
+    return;
+  }
+  const expectedBatches = Math.ceil(segmentCount / row.batchSize);
+  const expectedBatchMeasurements = expectedBatches * repetitions;
+  const maxRetries = isNonNegativeInteger(config.maxRetries) ? config.maxRetries : 2;
+  const maxAttemptsPerRun = expectedBatches * (maxRetries + 1);
+  const maxAttemptMeasurements = maxAttemptsPerRun * repetitions;
+
+  expectValue(row.repetitions, repetitions, label, 'repetitions', failures);
+  expectValue(row.scenario, config.scenario, label, 'scenario', failures);
+  expectValue(row.segmentsPerRun, segmentCount, label, 'segmentsPerRun', failures);
+  expectValue(row.batchesPerRun, expectedBatches, label, 'batchesPerRun', failures);
+  if (!Number.isInteger(row.attemptsPerRun) || row.attemptsPerRun < 1 || row.attemptsPerRun > maxAttemptsPerRun) {
+    failures.push(`${label}: attemptsPerRun must be between 1 and ${maxAttemptsPerRun}`);
+  } else if (mode === 'completion') {
+    expectValue(row.attemptsPerRun, expectedBatches, label, 'attemptsPerRun', failures);
+  }
+
+  const errorCountValid = Number.isInteger(row.errorCount) && row.errorCount >= 0 && row.errorCount <= repetitions;
+  if (!errorCountValid) {
+    failures.push(`${label}: errorCount must be an integer between 0 and repetitions`);
+  }
+  const errorsValid = Array.isArray(row.errors) && row.errors.every((message) => typeof message === 'string');
+  if (!errorsValid) {
+    failures.push(`${label}: errors must be an array of strings`);
+  } else if (errorCountValid && row.errorCount === 0 && row.errors.length !== 0) {
+    failures.push(`${label}: errorCount is 0 but errors is not empty`);
+  } else if (errorCountValid && row.errorCount > 0 && row.errors.length === 0) {
+    failures.push(`${label}: errorCount is positive but errors is empty`);
+  }
+
+  const fullMeasurements = mode === 'completion' || (errorCountValid && row.errorCount === 0);
+  validateMeasurementSummary(row.batchLatencyMs, label, 'batchLatencyMs', failures, fullMeasurements
+    ? { expectedCount: expectedBatchMeasurements }
+    : { maxCount: expectedBatchMeasurements });
+  validateMeasurementSummary(row.attemptLatencyMs, label, 'attemptLatencyMs', failures, fullMeasurements
+    ? { expectedCount: expectedBatchMeasurements }
+    : { maxCount: maxAttemptMeasurements });
+  validateMeasurementSummary(row.wallMs, label, 'wallMs', failures, { expectedCount: repetitions });
+
+  if (row.provider === 'gtx') {
+    validateByteSummary(row.getUrlBytes, label, failures, fullMeasurements
+      ? { expectedCount: expectedBatchMeasurements }
+      : { maxCount: expectedBatchMeasurements });
+    if (isRecord(row.getUrlBytes)
+        && isNonNegativeInteger(row.getUrlBytes.count)
+        && row.getUrlBytes.count > 0
+        && isNonNegativeFiniteNumber(row.getUrlBytes.minBytes)
+        && row.getUrlBytes.minBytes <= 0) {
+      failures.push(`${label}: getUrlBytes.minBytes must be positive`);
+    }
+  } else if (!isRecord(row.getUrlBytes) || row.getUrlBytes.count !== 0) {
+    failures.push(`${label}: getUrlBytes must be an empty measurement summary for non-gtx providers`);
+  }
+
+  const requireCleanRows = mode === 'completion' || config.scenario === 'ok';
+  validateIntegrity(row.integrity, label, failures, requireCleanRows
+    ? { expectedTotal: segmentCount * repetitions, requireValid: true, requireDetection: true }
+    : {});
+  if (requireCleanRows && errorCountValid && row.errorCount !== 0) {
+    failures.push(`${label}: clean benchmark has provider errors`);
+  }
+  if (mode === 'smoke' && config.scenario === 'http-500') {
+    const errorsAreHttp500 = errorsValid
+      && row.errors.length > 0
+      && row.errors.every((message) => /\bHTTP 500\b/.test(message));
+    const integrityIsIncomplete = isRecord(row.integrity)
+      && row.integrity.valid === false
+      && isNonNegativeInteger(row.integrity.incomplete)
+      && row.integrity.incomplete > 0;
+    if (!errorCountValid || row.errorCount !== repetitions || !errorsAreHttp500 || !integrityIsIncomplete) {
+      failures.push(`${label}: http-500 smoke did not record the expected failure evidence`);
+    }
+  }
+}
+
+function validateFaultRow(row, index, segmentCount, failures) {
+  const label = isRecord(row) ? `fault ${displayValue(row.provider)} ${displayValue(row.scenario)}` : `integrityScenarios[${index}]`;
+  if (!isRecord(row)) {
+    failures.push(`${label}: row missing or malformed`);
+    return;
+  }
   const faultBatches = Math.ceil(segmentCount / 10);
-  for (const provider of PROVIDERS) {
-    for (const batchSize of BATCH_SIZES) {
-      if (results.benchmarks.filter(r => r.provider === provider && r.batchSize === batchSize).length !== 1) {
-        failures.push(`${provider} batch ${batchSize}: expected one benchmark`);
-      }
-    }
-    if (!includeFaultInjection) continue;
-    for (const scenario of INTEGRITY_SCENARIOS) {
-      if (results.integrityScenarios.filter(r => r.provider === provider && r.scenario === scenario).length !== 1) {
-        failures.push(`${provider} ${scenario}: expected one fault scenario`);
-      }
-    }
-    if (results.rateLimitScenarios.filter(r => r.provider === provider).length !== 1) {
-      failures.push(`${provider}: expected one rate-limit scenario`);
+  expectValue(row.batchSize, 10, label, 'batchSize', failures);
+  expectValue(row.batchCount, faultBatches, label, 'batchCount', failures);
+  expectValue(row.error, null, label, 'error', failures);
+  if (!isNonNegativeInteger(row.translationCount)) {
+    failures.push(`${label}: translationCount must be a non-negative integer`);
+  } else if (isRecord(row.integrity) && isNonNegativeInteger(row.integrity.returned) && row.translationCount !== row.integrity.returned) {
+    failures.push(`${label}: translationCount expected integrity.returned ${row.integrity.returned}, got ${row.translationCount}`);
+  }
+  validateIntegrity(row.integrity, label, failures, {
+    expectedTotal: segmentCount,
+    requireValid: false,
+    requireDetection: true,
+  });
+  const counter = row.scenario === 'reorder' ? 'wrongOrder' : row.scenario;
+  if (!INTEGRITY_SCENARIOS.includes(row.scenario) || !isRecord(row.integrity) || row.integrity[counter] !== faultBatches) {
+    failures.push(`${label}: expected one rejected fault per batch`);
+  }
+}
+
+function validateRateLimitRow(row, index, segmentCount, failures) {
+  const label = isRecord(row) ? `rate limit ${displayValue(row.provider)}` : `rateLimitScenarios[${index}]`;
+  if (!isRecord(row)) {
+    failures.push(`${label}: row missing or malformed`);
+    return;
+  }
+  const faultBatches = Math.ceil(segmentCount / 10);
+  expectValue(row.batchSize, 10, label, 'batchSize', failures);
+  expectValue(row.batchCount, faultBatches, label, 'batchCount', failures);
+  expectValue(row.completedBatchCount, faultBatches, label, 'completedBatchCount', failures);
+  expectValue(row.successfulRequestsBeforeFirst429, 3, label, 'successfulRequestsBeforeFirst429', failures);
+  expectValue(row.status429Count, 1, label, 'status429Count', failures);
+  expectValue(row.attemptCount, faultBatches + 1, label, 'attemptCount', failures);
+  expectValue(row.retryCount, 1, label, 'retryCount', failures);
+  expectValue(row.retryAfterMs, 1000, label, 'retryAfterMs', failures);
+  expectValue(row.backoffMs, row.retryAfterMs, label, 'backoffMs', failures);
+  expectValue(row.error, null, label, 'error', failures);
+  if (!Number.isFinite(row.wallMs) || row.wallMs < 900) {
+    failures.push(`${label}: wallMs must be finite and at least 900`);
+  }
+}
+
+export function evaluateSpikeResults(results, { mode = 'completion' } = {}) {
+  const failures = [];
+  if (!isRecord(results)) {
+    return { ok: false, failures: ['results: missing or malformed evidence'] };
+  }
+  if (mode !== 'completion' && mode !== 'smoke') {
+    return { ok: false, failures: [`results: unsupported evaluation mode ${displayValue(mode)}`] };
+  }
+  const config = results.benchmarkConfig;
+  const fixture = results.fixture;
+  if (!isRecord(config) || !isRecord(fixture)) {
+    return { ok: false, failures: ['results: benchmarkConfig or fixture missing or malformed'] };
+  }
+  if (!Number.isInteger(config.repetitions) || config.repetitions < 1) {
+    failures.push('benchmarkConfig.repetitions: must be a positive integer');
+  }
+  if (!Number.isInteger(fixture.segmentCount) || fixture.segmentCount < 1) {
+    failures.push('fixture.segmentCount: must be a positive integer');
+  }
+  if (failures.length > 0) {
+    return { ok: false, failures };
+  }
+  const repetitions = config.repetitions;
+  const segmentCount = fixture.segmentCount;
+  if (!Array.isArray(config.batchSizes)
+      || config.batchSizes.length !== BATCH_SIZES.length
+      || config.batchSizes.some((size, index) => size !== BATCH_SIZES[index])) {
+    failures.push(`benchmarkConfig.batchSizes: expected ${BATCH_SIZES.join(',')}`);
+  }
+  if (!isNonNegativeFiniteNumber(config.mockLatencyMs)) {
+    failures.push('benchmarkConfig.mockLatencyMs: must be a finite non-negative number');
+  }
+  if (config.maxRetries !== undefined && !isNonNegativeInteger(config.maxRetries)) {
+    failures.push('benchmarkConfig.maxRetries: must be a non-negative integer');
+  }
+  if (config.evaluationMode !== undefined) {
+    expectValue(config.evaluationMode, mode, 'benchmarkConfig', 'evaluationMode', failures);
+  }
+  if (mode === 'completion') {
+    expectValue(config.scenario, 'ok', 'benchmarkConfig', 'scenario', failures);
+    expectValue(config.includeFaultInjection, true, 'benchmarkConfig', 'includeFaultInjection', failures);
+    expectValue(results.offlineOnly, true, 'results', 'offlineOnly', failures);
+  }
+
+  const benchmarkKeys = PROVIDERS.flatMap((provider) => BATCH_SIZES.map((batchSize) => `${provider}:${batchSize}`));
+  const benchmarkRows = validateExactRows(
+    results.benchmarks,
+    benchmarkKeys,
+    (row) => `${displayValue(row.provider)}:${displayValue(row.batchSize)}`,
+    'benchmarks',
+    failures,
+  );
+  benchmarkRows.forEach((row, index) => validateBenchmarkRow(row, index, config, segmentCount, repetitions, mode, failures));
+
+  if (mode === 'completion') {
+    if (!Array.isArray(results.integrityScenarios) || !Array.isArray(results.rateLimitScenarios)) {
+      failures.push('completion evidence: fault scenario arrays missing or malformed');
+    } else {
+      const faultKeys = PROVIDERS.flatMap((provider) => INTEGRITY_SCENARIOS.map((scenario) => `${provider}:${scenario}`));
+      const faultRows = validateExactRows(
+        results.integrityScenarios,
+        faultKeys,
+        (row) => `${displayValue(row.provider)}:${displayValue(row.scenario)}`,
+        'integrityScenarios',
+        failures,
+      );
+      faultRows.forEach((row, index) => validateFaultRow(row, index, segmentCount, failures));
+
+      const rateRows = validateExactRows(
+        results.rateLimitScenarios,
+        PROVIDERS,
+        (row) => row.provider,
+        'rateLimitScenarios',
+        failures,
+      );
+      rateRows.forEach((row, index) => validateRateLimitRow(row, index, segmentCount, failures));
     }
   }
-  for (const row of results.benchmarks) {
-    if (row.errorCount > 0) {
-      failures.push(`${row.provider} batch ${row.batchSize}: ${row.errors.join(', ')}`);
-    }
-    if (row.integrity.valid !== true) {
-      failures.push(`${row.provider} batch ${row.batchSize}: clean benchmark integrity invalid`);
-    }
-    if (row.provider === 'gtx') {
-      const expected = Math.ceil(segmentCount / row.batchSize) * repetitions;
-      if (row.getUrlBytes?.count !== expected || !(row.getUrlBytes.minBytes > 0)) {
-        failures.push(`gtx batch ${row.batchSize}: expected ${expected} GET URL measurements`);
-      }
-    }
-  }
-  for (const row of results.integrityScenarios) {
-    const counter = row.scenario === 'reorder' ? 'wrongOrder' : row.scenario;
-    if (row.error) {
-      failures.push(`${row.provider} ${row.scenario}: ${row.error.userMessage}`);
-    } else if (row.integrity.valid !== false || row.batchCount !== faultBatches ||
-               row.integrity[counter] !== faultBatches) {
-      failures.push(`${row.provider} ${row.scenario}: expected one rejected fault per batch`);
-    }
-  }
-  for (const row of results.rateLimitScenarios) {
-    if (row.error) {
-      failures.push(`${row.provider} rate limit: ${row.error.userMessage}`);
-    }
-    if (row.batchCount !== faultBatches || row.completedBatchCount !== faultBatches ||
-        row.successfulRequestsBeforeFirst429 !== 3 || row.status429Count !== 1 ||
-        row.attemptCount !== faultBatches + 1 || row.retryCount !== 1 ||
-        row.retryAfterMs !== 1000 || row.backoffMs !== row.retryAfterMs ||
-        !Number.isFinite(row.wallMs) || row.wallMs < 900) {
-      failures.push(`${row.provider} rate limit: retry scenario did not complete as expected`);
-    }
-  }
+
   return { ok: failures.length === 0, failures };
 }
 
 export async function runSpike({ repetitions = 5, mockLatencyMs = 1, scenario = 'ok', includeFaultInjection = true } = {}) {
+  const evaluationMode = scenario === 'ok' && includeFaultInjection ? 'completion' : 'smoke';
   const fixtureUrl = new URL('./fixture.json', import.meta.url);
   const fixture = JSON.parse(await readFile(fixtureUrl, 'utf8'));
   const segments = fixture.segments;
@@ -713,12 +1048,13 @@ export async function runSpike({ repetitions = 5, mockLatencyMs = 1, scenario = 
         backoffBaseMs: 250,
         backoffCapMs: 2000,
         includeFaultInjection,
+        evaluationMode,
       },
       benchmarks,
       integrityScenarios,
       rateLimitScenarios,
     };
-    results.evaluation = evaluateSpikeResults(results);
+    results.evaluation = evaluateSpikeResults(results, { mode: evaluationMode });
     return results;
   } finally {
     await mock.close();

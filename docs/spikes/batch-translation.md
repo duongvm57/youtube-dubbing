@@ -1,6 +1,6 @@
 # Spike dịch theo batch
 
-Trạng thái: bộ chạy thử offline đã hoàn thành sau vòng sửa validation. Chưa có phép đo trên provider thật.
+Trạng thái: bộ chạy thử offline và gate strict đang trong diff chờ review; phạm vi hiện tại chỉ là mock localhost. Chưa có phép đo trên provider thật.
 
 ## Kết luận
 
@@ -9,7 +9,7 @@ Trạng thái: bộ chạy thử offline đã hoàn thành sau vòng sửa valid
 - Với response sạch từ mock, mọi tổ hợp provider và cỡ batch có 0 segment thiếu, trùng, sai thứ tự, sai kiểu và không rõ nguồn.
 - Output trống, thiếu `text`, sai kiểu `text`, thiếu một phần marker hoặc mất toàn bộ marker đều không còn được báo là hợp lệ. Khi marker không đủ để xác định thứ tự, `wrongOrder` và `unknown` giữ giá trị `null` trong tổng hợp thay vì bị đổi thành 0.
 - Hai bản dịch có cùng nội dung nhưng mang hai `id` khác nhau không bị tính là trùng id. Chỉ một `id` xuất hiện lần thứ hai mới tính là trùng id.
-- HTTP lỗi hoặc 429 sau khi hết retry làm integrity chuyển sang `incomplete` và `valid: false`. CLI ghi `results.json` rồi thoát với mã khác 0 thay vì báo thành công.
+- HTTP lỗi hoặc 429 sau khi hết retry làm integrity chuyển sang `incomplete` và `valid: false`. Completion gate từ chối artifact như vậy; negative smoke chỉ pass khi ghi đúng evidence lỗi giả.
 - Khi mock trả 429 sau 3 request thành công, cả hai provider đọc `Retry-After: 1`, chờ thật khoảng 1 giây, thử lại một lần và hoàn thành đủ 30 batch. Đây là kiểm tra cơ chế backoff, không phải tần suất 429 thật.
 - Các số p50 và p95 dưới đây chỉ đo vòng lặp HTTP local, payload, parser và độ trễ giả 1 ms của mock. Chúng không phải baseline của Google, OpenAI hay một provider OpenAI-compatible thật.
 
@@ -28,7 +28,13 @@ node spikes/batch-translation/harness.mjs spikes/batch-translation/results.json
 
 Kết quả thô nằm ở `spikes/batch-translation/results.json`.
 
-Ca kiểm tra CLI thất bại dùng các cờ sau và mong đợi mã thoát khác 0:
+## Cổng đánh giá offline
+
+`evaluateSpikeResults(results)` mặc định là gate hoàn thành offline. Gate này chỉ chấp nhận một ma trận đầy đủ và tự nhất quán: đúng một row cho mọi cặp provider × cỡ batch, đủ fault injection và rate-limit evidence, đúng `repetitions`, `segmentsPerRun`, `batchesPerRun`, đủ số measurement cho batch latency, attempt latency và wall time, không lỗi provider, và integrity sạch. Artifact thiếu trường, có row thừa, có `null`, số không hữu hạn, lỗi được khai báo trong `errors` nhưng `errorCount` bằng 0, fault hoặc rate-limit không dùng batch 10, hoặc integrity mâu thuẫn đều trả `ok: false` kèm chẩn đoán thay vì throw.
+
+Khi chạy qua CLI, `benchmarkConfig.evaluationMode` là `completion` cho lượt `scenario=ok` có fault injection. Lượt bỏ fault injection hoặc chạy negative scenario là `smoke`. Smoke vẫn kiểm cấu trúc ma trận và tính nhất quán của evidence, nhưng không yêu cầu fault injection. Với `scenario=ok`, smoke vẫn đòi benchmark sạch. Negative smoke không bị đánh trượt chỉ vì HTTP lỗi giả đã chích, nhưng với `scenario=http-500` mỗi row phải ghi đúng lỗi HTTP 500 và integrity incomplete; artifact đó vẫn không phải evidence hoàn thành và bị gate completion mặc định từ chối.
+
+Ca negative CLI smoke dùng các cờ sau và mong đợi mã thoát 0 khi harness ghi đúng evidence lỗi giả:
 
 ```sh
 node spikes/batch-translation/harness.mjs /tmp/batch-results.json --scenario=http-500 --repetitions=1 --skip-fault-injection

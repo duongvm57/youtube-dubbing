@@ -13,7 +13,15 @@ import {
 } from './harness.mjs';
 import { startMockServer } from './mock-server.mjs';
 
-test('evaluation rejects contradictory or incomplete offline evidence', async () => {
+test('evaluation rejects malformed evidence instead of throwing', () => {
+  for (const malformed of [null, undefined, 42, {}, { benchmarkConfig: null, fixture: null }]) {
+    const evaluation = evaluateSpikeResults(malformed);
+    assert.equal(evaluation.ok, false);
+    assert.ok(evaluation.failures.length > 0);
+  }
+});
+
+test('completion evaluation rejects contradictory or incomplete offline evidence', async () => {
   const evidence = JSON.parse(await readFile(new URL('./results.json', import.meta.url), 'utf8'));
   assert.deepEqual(evaluateSpikeResults(evidence), { ok: true, failures: [] });
   for (const [name, corrupt] of Object.entries({
@@ -27,15 +35,126 @@ test('evaluation rejects contradictory or incomplete offline evidence', async ()
     missingBenchmark: r => { r.benchmarks.pop(); },
     duplicateFault: r => { r.integrityScenarios[1] = r.integrityScenarios[0]; },
     missingProvider: r => { r.rateLimitScenarios.pop(); },
+    missingBatchLatency: r => { delete r.benchmarks[0].batchLatencyMs; },
+    missingWallLatency: r => { delete r.benchmarks[0].wallMs; },
+    missingP50: r => { delete r.benchmarks[0].batchLatencyMs.p50Ms; },
+    missingP95: r => { delete r.benchmarks[0].batchLatencyMs.p95Ms; },
+    wrongLatencyCount: r => { r.benchmarks[0].batchLatencyMs.count = 1; },
+    percentileBelowMin: r => { r.benchmarks[0].batchLatencyMs.p95Ms = 0; },
+    meanAboveMax: r => { r.benchmarks[0].wallMs.meanMs = 1e10; },
+    urlMaxBelowMin: r => { r.benchmarks[0].getUrlBytes.maxBytes = 1; },
+    wrongRepetitions: r => { r.benchmarks[0].repetitions += 1; },
+    wrongSegmentCount: r => { r.benchmarks[0].segmentsPerRun += 1; },
+    wrongBatchCount: r => { r.benchmarks[0].batchesPerRun += 1; },
+    objectSegmentCount: r => { r.benchmarks[0].segmentsPerRun = { toString: 0 }; },
+    objectProvider: r => { r.benchmarks[0].provider = { toString: 0 }; },
+    objectFaultProvider: r => { r.integrityScenarios[0].provider = { toString: 0 }; },
+    evaluationModeMismatch: r => { r.benchmarkConfig.evaluationMode = 'smoke'; },
+    wrongFaultTranslationCount: r => { r.integrityScenarios[0].translationCount = 999999; },
+    errorsWithoutCount: r => { r.benchmarks[0].errors = ['forced failure']; },
+    faultBatchSize: r => { r.integrityScenarios[0].batchSize = 1; },
+    rateBatchSize: r => { r.rateLimitScenarios[0].batchSize = 1; },
+    skippedFaultEvidence: r => {
+      r.benchmarkConfig.includeFaultInjection = false;
+      r.integrityScenarios = [];
+      r.rateLimitScenarios = [];
+    },
+    missingIntegrity: r => { delete r.benchmarks[0].integrity; },
+    contradictoryIntegrity: r => { r.benchmarks[0].integrity.missing = 1; },
+    nonFiniteLatency: r => { r.benchmarks[0].batchLatencyMs.p50Ms = Number.NaN; },
+    nullBenchmarkRow: r => { r.benchmarks[0] = null; },
+    nullRateRow: r => { r.rateLimitScenarios[0] = null; },
+    extraBenchmarkRow: r => { r.benchmarks.push(structuredClone(r.benchmarks[0])); },
+    extraFaultRow: r => { r.integrityScenarios.push(structuredClone(r.integrityScenarios[0])); },
   })) {
     const copy = structuredClone(evidence);
     corrupt(copy);
-    assert.equal(evaluateSpikeResults(copy).ok, false, name);
+    const evaluation = evaluateSpikeResults(copy);
+    assert.equal(evaluation.ok, false, name);
+    assert.ok(evaluation.failures.length > 0, name);
   }
-  evidence.benchmarkConfig.includeFaultInjection = false;
-  evidence.integrityScenarios = [];
-  evidence.rateLimitScenarios = [];
-  assert.equal(evaluateSpikeResults(evidence).ok, true);
+});
+
+function replaceAtPath(value, path, replacement) {
+  let target = value;
+  for (const key of path.slice(0, -1)) {
+    target = target[key];
+  }
+  target[path.at(-1)] = replacement;
+}
+
+function collectPropertyPaths(value, path = [], paths = []) {
+  if (value === null || typeof value !== 'object') {
+    return paths;
+  }
+  for (const key of Object.keys(value)) {
+    const childPath = [...path, key];
+    paths.push(childPath);
+    collectPropertyPaths(value[key], childPath, paths);
+  }
+  return paths;
+}
+
+function evaluationVariants(evidence) {
+  const smoke = structuredClone(evidence);
+  smoke.benchmarkConfig.includeFaultInjection = false;
+  smoke.benchmarkConfig.evaluationMode = 'smoke';
+  smoke.integrityScenarios = [];
+  smoke.rateLimitScenarios = [];
+
+  const negative = structuredClone(smoke);
+  negative.benchmarkConfig.scenario = 'http-500';
+  for (const row of negative.benchmarks) {
+    row.scenario = 'http-500';
+    row.errorCount = row.repetitions;
+    row.errors = [row.provider === 'gtx' ? 'Google dịch lỗi (HTTP 500)' : 'AI dịch lỗi (HTTP 500)'];
+    row.integrity.valid = false;
+    row.integrity.incomplete = 1;
+  }
+
+  return [
+    { name: 'full', mode: 'completion', value: evidence },
+    { name: 'smoke', mode: 'smoke', value: smoke },
+    { name: 'negative', mode: 'smoke', value: negative },
+  ];
+}
+
+test('evaluation validates malformed numeric and error groups before use', async () => {
+  const evidence = JSON.parse(await readFile(new URL('./results.json', import.meta.url), 'utf8'));
+  const objectValue = { toString: 0 };
+  const mutations = [
+    ['benchmarkConfig.maxRetries', r => { r.benchmarkConfig.maxRetries = objectValue; }],
+    ['getUrlBytes.count', r => { r.benchmarks[0].getUrlBytes.count = objectValue; }],
+    ['getUrlBytes.minBytes', r => { r.benchmarks[0].getUrlBytes.minBytes = objectValue; }],
+    ['errorCount', r => { r.benchmarks[0].errorCount = objectValue; }],
+    ['errors entry object', r => { r.benchmarks[0].errors[0] = objectValue; }],
+    ['errors entry null', r => { r.benchmarks[0].errors[0] = null; }],
+    ['integrity.incomplete', r => { r.benchmarks[0].integrity.incomplete = objectValue; }],
+  ];
+  for (const variant of evaluationVariants(evidence)) {
+    for (const [name, mutate] of mutations) {
+      const copy = structuredClone(variant.value);
+      mutate(copy);
+      const evaluation = evaluateSpikeResults(copy, { mode: variant.mode });
+      assert.equal(evaluation.ok, false, `${variant.name}/${name}`);
+      assert.ok(evaluation.failures.length > 0, `${variant.name}/${name}`);
+    }
+  }
+});
+
+test('evaluation scan of object-valued JSON fields never throws', async () => {
+  const evidence = JSON.parse(await readFile(new URL('./results.json', import.meta.url), 'utf8'));
+  for (const variant of evaluationVariants(evidence)) {
+    for (const propertyPath of collectPropertyPaths(variant.value)) {
+      const copy = structuredClone(variant.value);
+      replaceAtPath(copy, propertyPath, { toString: 0 });
+      assert.doesNotThrow(
+        () => evaluateSpikeResults(copy, { mode: variant.mode }),
+        undefined,
+        `${variant.name}/${propertyPath.join('.')}`,
+      );
+    }
+  }
 });
 
 async function loadFixture() {
@@ -371,7 +490,37 @@ test('exhausted 429 retries make integrity incomplete instead of valid', async (
   }
 });
 
-test('CLI exits nonzero when provider errors make the spike unsuccessful', async () => {
+test('smoke evaluation rejects dirty clean smoke and wrong negative errors', async () => {
+  const evidence = JSON.parse(await readFile(new URL('./results.json', import.meta.url), 'utf8'));
+  const smoke = structuredClone(evidence);
+  smoke.benchmarkConfig.includeFaultInjection = false;
+  smoke.benchmarkConfig.evaluationMode = 'smoke';
+  smoke.integrityScenarios = [];
+  smoke.rateLimitScenarios = [];
+  assert.equal(evaluateSpikeResults(smoke, { mode: 'smoke' }).ok, true);
+
+  const dirtySmoke = structuredClone(smoke);
+  dirtySmoke.benchmarks[0].errorCount = 1;
+  dirtySmoke.benchmarks[0].errors = ['AI dịch lỗi (HTTP 500)'];
+  assert.equal(evaluateSpikeResults(dirtySmoke, { mode: 'smoke' }).ok, false);
+
+  const wrongNegative = structuredClone(smoke);
+  wrongNegative.benchmarkConfig.scenario = 'http-500';
+  for (const row of wrongNegative.benchmarks) {
+    row.scenario = 'http-500';
+    row.errorCount = row.repetitions;
+    row.errors = [row.provider === 'gtx' ? 'Google dịch lỗi (HTTP 401)' : 'AI dịch lỗi (HTTP 401)'];
+    row.integrity.valid = false;
+    row.integrity.incomplete = 1;
+  }
+  assert.equal(evaluateSpikeResults(wrongNegative, { mode: 'smoke' }).ok, false);
+
+  const spoofedNegative = structuredClone(wrongNegative);
+  spoofedNegative.benchmarks[0].errors = ['AI dịch lỗi (HTTP 5000)'];
+  assert.equal(evaluateSpikeResults(spoofedNegative, { mode: 'smoke' }).ok, false);
+});
+
+test('negative CLI smoke records expected HTTP failure evidence without completion gate', async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'batch-translation-spike-'));
   try {
     const outputPath = path.join(directory, 'results.json');
@@ -382,10 +531,34 @@ test('CLI exits nonzero when provider errors make the spike unsuccessful', async
       '--repetitions=1',
       '--skip-fault-injection',
     ], { encoding: 'utf8' });
-    assert.notEqual(run.status, 0);
+    assert.equal(run.status, 0, run.stderr);
     const results = JSON.parse(await readFile(outputPath, 'utf8'));
-    assert.ok(results.benchmarks.some((row) => row.errorCount > 0));
-    assert.ok(results.benchmarks.some((row) => row.integrity.valid === false));
+    assert.equal(results.benchmarkConfig.evaluationMode, 'smoke');
+    assert.equal(results.evaluation.ok, true);
+    assert.ok(results.benchmarks.every((row) => row.errorCount === 1));
+    assert.ok(results.benchmarks.every((row) => row.integrity.valid === false));
+    assert.ok(results.benchmarks.every((row) => row.integrity.incomplete > 0));
+    assert.equal(evaluateSpikeResults(results).ok, false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('clean CLI smoke without fault injection is not completion evidence', async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'batch-translation-spike-'));
+  try {
+    const outputPath = path.join(directory, 'results.json');
+    const run = spawnSync(process.execPath, [
+      'spikes/batch-translation/harness.mjs',
+      outputPath,
+      '--repetitions=1',
+      '--skip-fault-injection',
+    ], { encoding: 'utf8' });
+    assert.equal(run.status, 0, run.stderr);
+    const results = JSON.parse(await readFile(outputPath, 'utf8'));
+    assert.equal(results.benchmarkConfig.evaluationMode, 'smoke');
+    assert.equal(results.evaluation.ok, true);
+    assert.equal(evaluateSpikeResults(results).ok, false);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
