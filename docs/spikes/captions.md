@@ -1,6 +1,23 @@
-# Spike phụ đề: chuẩn bị đo tay
+# Spike phụ đề trên Chrome và Edge
 
-Trạng thái hiện tại: checklist, mẫu đo và script tổng hợp đã sẵn sàng. Chưa có phép đo nào trên YouTube thật, nên chưa có kết luận go/no-go.
+Gate còn `INCONCLUSIVE` cho tới khi có đủ số đo trên YouTube thật.
+
+## Chạy cả ma trận trên máy có trình duyệt
+
+Dùng Linux desktop với Chrome Stable và Edge Stable, hoặc WSL2 ở chế độ mirrored với hai trình duyệt trên Windows. Cần Bash, Node.js 24, npm, Python 3.12 và uv hoặc python3-venv. Chạy từ gốc repo.
+
+```sh
+spikes/captions/run
+```
+
+Lệnh chuẩn bị yt-dlp trong môi trường riêng và Playwright theo lockfile của Verify. Phép đo dùng player YouTube và yt-dlp trên cùng máy, không phụ thuộc server Docker hoặc extension unpacked. Máy Linux không có desktop chỉ chạy được kiểm tra offline.
+
+1. Trình duyệt mở bằng profile riêng. Hoàn tất màn hình đồng ý nếu có. Chỉ đăng nhập YouTube trong phiên `signed_in` khi chương trình yêu cầu. Giữ phiên `signed_out` ở trạng thái đăng xuất.
+2. Chương trình kiểm tra danh sách mẫu trước khi đo và cố định 15 video trong `spikes/captions/local/matrix/videos.csv`. Không thay video giữa đợt. Giữ tab player ở phía trước, không tua, đổi track hoặc đổi video khi chương trình đang đo.
+3. Mỗi lần nhập thành công ghi hai hàng vào `measurements.csv`. Khi bị ngắt, chạy lại cùng lệnh. Chương trình giữ số đo đã nhập và có thể mở lại các video đầu chuỗi SPA để khôi phục điều hướng. Nếu gặp chặn truy cập, dừng đợt đo và ghi nhận nguyên nhân trước khi chạy tiếp.
+4. Xem báo cáo bằng `spikes/captions/run --report`. Khi trao đổi kết quả chỉ cần kết luận tổng thể, bảng ngưỡng và thông báo lỗi đã bỏ thông tin cá nhân. Giữ dữ liệu trong `local/`, không gửi profile, URL timedtext, cookie hoặc nội dung phụ đề.
+
+Nếu trình duyệt cập nhật giữa đợt, giữ thư mục cũ làm bằng chứng và chuyển cả thư mục `local/matrix` sang tên khác trong `local/` trước khi đo lại từ đầu. Không ghép hai phiên bản vào một bảng.
 
 ## Điều spike cần trả lời
 
@@ -44,7 +61,7 @@ Script áp dụng các quy tắc sau cho từng browser ở trạng thái `signe
 
 Metric bắt buộc của một hàng `read` gồm `first_cue_latency_ms`, `next_minute_cue_ready`, `seek_timestamp_error_ms`, `text_cue_count` và `segment_count`. p50/p95 trong report dùng nearest-rank trên các hàng `read` của từng browser × auth × source.
 
-## Checklist cho chủ dự án
+## Quy trình đối chiếu từng bước khi cần điều tra
 
 ### 1. Tạo bản làm việc local
 
@@ -161,6 +178,7 @@ Lệnh tự kiểm không dùng network và chỉ tạo dữ liệu tổng hợp
 
 ```sh
 python3 spikes/captions/captions_spike.py self-test
+node --test spikes/captions/matrix.test.mjs
 ```
 
 Kết quả hiện tại:
