@@ -1,0 +1,4 @@
+video_id	url	expected_audio_track	format_selector	allow_download	note
+# Chỉ đặt allow_download=yes khi video là của bạn hoặc giấy phép của video cho phép tải.
+# expected_audio_track dùng mã ngôn ngữ như en hoặc en-US; để trống nếu không cần kiểm tra đúng track.
+aqz-KE-bpKQ	https://www.youtube.com/watch?v=aqz-KE-bpKQ		bestaudio/best	yes	Big Buck Bunny, Blender Foundation, CC BY 3.0

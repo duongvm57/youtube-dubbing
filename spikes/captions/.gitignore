@@ -1,0 +1,8 @@
+videos.csv
+measurements.csv
+summary.md
+summary.json
+local/
+.captions.lock
+.measurements.csv.*.tmp
+.videos.csv.*.tmp

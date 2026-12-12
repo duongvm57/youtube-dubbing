@@ -1,0 +1,2709 @@
+{
+  "schema": 1,
+  "kind": "synthetic-transcript",
+  "language": "en",
+  "targetLanguage": "vi",
+  "durationS": 1199.55,
+  "segments": [
+    {
+      "id": "s0001",
+      "startS": 0.0,
+      "endS": 3.2,
+      "cueIds": [
+        "c0001"
+      ],
+      "sourceText": "#0001 The speaker introduces the main idea with a concrete example. Segment 1 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0002",
+      "startS": 3.5,
+      "endS": 6.9,
+      "cueIds": [
+        "c0002"
+      ],
+      "sourceText": "#0002 A short pause separates this point from the next part of the talk. Segment 2 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0003",
+      "startS": 7.2,
+      "endS": 10.8,
+      "cueIds": [
+        "c0003"
+      ],
+      "sourceText": "#0003 The demonstration compares two approaches and explains the tradeoff. Segment 3 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0004",
+      "startS": 11.1,
+      "endS": 14.75,
+      "cueIds": [
+        "c0004"
+      ],
+      "sourceText": "#0004 A listener question leads to a practical answer about everyday use. Segment 4 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0005",
+      "startS": 15.05,
+      "endS": 18.9,
+      "cueIds": [
+        "c0005"
+      ],
+      "sourceText": "#0005 The presenter highlights a common mistake and shows how to avoid it. Segment 5 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0006",
+      "startS": 19.2,
+      "endS": 23.25,
+      "cueIds": [
+        "c0006"
+      ],
+      "sourceText": "#0006 This section connects the previous example to a broader principle. Segment 6 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0007",
+      "startS": 23.55,
+      "endS": 27.65,
+      "cueIds": [
+        "c0007"
+      ],
+      "sourceText": "#0007 The story moves forward with a small but important detail. Segment 7 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0008",
+      "startS": 27.95,
+      "endS": 31.2,
+      "cueIds": [
+        "c0008"
+      ],
+      "sourceText": "#0008 A quick summary helps the audience remember the central claim. Segment 8 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0009",
+      "startS": 31.5,
+      "endS": 34.95,
+      "cueIds": [
+        "c0009"
+      ],
+      "sourceText": "#0009 The explanation becomes more technical without losing the main thread. Segment 9 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0010",
+      "startS": 35.25,
+      "endS": 38.75,
+      "cueIds": [
+        "c0010"
+      ],
+      "sourceText": "#0010 The final part of the example prepares the next transition. Segment 10 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0011",
+      "startS": 39.05,
+      "endS": 42.75,
+      "cueIds": [
+        "c0011"
+      ],
+      "sourceText": "#0011 The speaker introduces the main idea with a concrete example. Segment 11 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0012",
+      "startS": 43.05,
+      "endS": 46.95,
+      "cueIds": [
+        "c0012"
+      ],
+      "sourceText": "#0012 A short pause separates this point from the next part of the talk. Segment 12 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0013",
+      "startS": 47.25,
+      "endS": 51.2,
+      "cueIds": [
+        "c0013"
+      ],
+      "sourceText": "#0013 The demonstration compares two approaches and explains the tradeoff. Segment 13 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0014",
+      "startS": 51.5,
+      "endS": 55.65,
+      "cueIds": [
+        "c0014"
+      ],
+      "sourceText": "#0014 A listener question leads to a practical answer about everyday use. Segment 14 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0015",
+      "startS": 55.95,
+      "endS": 59.25,
+      "cueIds": [
+        "c0015"
+      ],
+      "sourceText": "#0015 The presenter highlights a common mistake and shows how to avoid it. Segment 15 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0016",
+      "startS": 59.55,
+      "endS": 62.9,
+      "cueIds": [
+        "c0016"
+      ],
+      "sourceText": "#0016 This section connects the previous example to a broader principle. Segment 16 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0017",
+      "startS": 63.2,
+      "endS": 66.75,
+      "cueIds": [
+        "c0017"
+      ],
+      "sourceText": "#0017 The story moves forward with a small but important detail. Segment 17 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0018",
+      "startS": 67.05,
+      "endS": 70.8,
+      "cueIds": [
+        "c0018"
+      ],
+      "sourceText": "#0018 A quick summary helps the audience remember the central claim. Segment 18 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0019",
+      "startS": 71.1,
+      "endS": 74.9,
+      "cueIds": [
+        "c0019"
+      ],
+      "sourceText": "#0019 The explanation becomes more technical without losing the main thread. Segment 19 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0020",
+      "startS": 75.2,
+      "endS": 79.2,
+      "cueIds": [
+        "c0020"
+      ],
+      "sourceText": "#0020 The final part of the example prepares the next transition. Segment 20 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0021",
+      "startS": 79.5,
+      "endS": 83.7,
+      "cueIds": [
+        "c0021"
+      ],
+      "sourceText": "#0021 The speaker introduces the main idea with a concrete example. Segment 21 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0022",
+      "startS": 84.0,
+      "endS": 87.2,
+      "cueIds": [
+        "c0022"
+      ],
+      "sourceText": "#0022 A short pause separates this point from the next part of the talk. Segment 22 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0023",
+      "startS": 87.5,
+      "endS": 90.9,
+      "cueIds": [
+        "c0023"
+      ],
+      "sourceText": "#0023 The demonstration compares two approaches and explains the tradeoff. Segment 23 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0024",
+      "startS": 91.2,
+      "endS": 94.8,
+      "cueIds": [
+        "c0024"
+      ],
+      "sourceText": "#0024 A listener question leads to a practical answer about everyday use. Segment 24 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0025",
+      "startS": 95.1,
+      "endS": 98.75,
+      "cueIds": [
+        "c0025"
+      ],
+      "sourceText": "#0025 The presenter highlights a common mistake and shows how to avoid it. Segment 25 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0026",
+      "startS": 99.05,
+      "endS": 102.9,
+      "cueIds": [
+        "c0026"
+      ],
+      "sourceText": "#0026 This section connects the previous example to a broader principle. Segment 26 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0027",
+      "startS": 103.2,
+      "endS": 107.25,
+      "cueIds": [
+        "c0027"
+      ],
+      "sourceText": "#0027 The story moves forward with a small but important detail. Segment 27 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0028",
+      "startS": 107.55,
+      "endS": 111.65,
+      "cueIds": [
+        "c0028"
+      ],
+      "sourceText": "#0028 A quick summary helps the audience remember the central claim. Segment 28 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0029",
+      "startS": 111.95,
+      "endS": 115.2,
+      "cueIds": [
+        "c0029"
+      ],
+      "sourceText": "#0029 The explanation becomes more technical without losing the main thread. Segment 29 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0030",
+      "startS": 115.5,
+      "endS": 118.95,
+      "cueIds": [
+        "c0030"
+      ],
+      "sourceText": "#0030 The final part of the example prepares the next transition. Segment 30 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0031",
+      "startS": 119.25,
+      "endS": 122.75,
+      "cueIds": [
+        "c0031"
+      ],
+      "sourceText": "#0031 The speaker introduces the main idea with a concrete example. Segment 31 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0032",
+      "startS": 123.05,
+      "endS": 126.75,
+      "cueIds": [
+        "c0032"
+      ],
+      "sourceText": "#0032 A short pause separates this point from the next part of the talk. Segment 32 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0033",
+      "startS": 127.05,
+      "endS": 130.95,
+      "cueIds": [
+        "c0033"
+      ],
+      "sourceText": "#0033 The demonstration compares two approaches and explains the tradeoff. Segment 33 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0034",
+      "startS": 131.25,
+      "endS": 135.2,
+      "cueIds": [
+        "c0034"
+      ],
+      "sourceText": "#0034 A listener question leads to a practical answer about everyday use. Segment 34 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0035",
+      "startS": 135.5,
+      "endS": 139.65,
+      "cueIds": [
+        "c0035"
+      ],
+      "sourceText": "#0035 The presenter highlights a common mistake and shows how to avoid it. Segment 35 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0036",
+      "startS": 139.95,
+      "endS": 143.25,
+      "cueIds": [
+        "c0036"
+      ],
+      "sourceText": "#0036 This section connects the previous example to a broader principle. Segment 36 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0037",
+      "startS": 143.55,
+      "endS": 146.9,
+      "cueIds": [
+        "c0037"
+      ],
+      "sourceText": "#0037 The story moves forward with a small but important detail. Segment 37 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0038",
+      "startS": 147.2,
+      "endS": 150.75,
+      "cueIds": [
+        "c0038"
+      ],
+      "sourceText": "#0038 A quick summary helps the audience remember the central claim. Segment 38 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0039",
+      "startS": 151.05,
+      "endS": 154.8,
+      "cueIds": [
+        "c0039"
+      ],
+      "sourceText": "#0039 The explanation becomes more technical without losing the main thread. Segment 39 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0040",
+      "startS": 155.1,
+      "endS": 158.9,
+      "cueIds": [
+        "c0040"
+      ],
+      "sourceText": "#0040 The final part of the example prepares the next transition. Segment 40 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0041",
+      "startS": 159.2,
+      "endS": 163.2,
+      "cueIds": [
+        "c0041"
+      ],
+      "sourceText": "#0041 The speaker introduces the main idea with a concrete example. Segment 41 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0042",
+      "startS": 163.5,
+      "endS": 167.7,
+      "cueIds": [
+        "c0042"
+      ],
+      "sourceText": "#0042 A short pause separates this point from the next part of the talk. Segment 42 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0043",
+      "startS": 168.0,
+      "endS": 171.2,
+      "cueIds": [
+        "c0043"
+      ],
+      "sourceText": "#0043 The demonstration compares two approaches and explains the tradeoff. Segment 43 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0044",
+      "startS": 171.5,
+      "endS": 174.9,
+      "cueIds": [
+        "c0044"
+      ],
+      "sourceText": "#0044 A listener question leads to a practical answer about everyday use. Segment 44 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0045",
+      "startS": 175.2,
+      "endS": 178.8,
+      "cueIds": [
+        "c0045"
+      ],
+      "sourceText": "#0045 The presenter highlights a common mistake and shows how to avoid it. Segment 45 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0046",
+      "startS": 179.1,
+      "endS": 182.75,
+      "cueIds": [
+        "c0046"
+      ],
+      "sourceText": "#0046 This section connects the previous example to a broader principle. Segment 46 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0047",
+      "startS": 183.05,
+      "endS": 186.9,
+      "cueIds": [
+        "c0047"
+      ],
+      "sourceText": "#0047 The story moves forward with a small but important detail. Segment 47 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0048",
+      "startS": 187.2,
+      "endS": 191.25,
+      "cueIds": [
+        "c0048"
+      ],
+      "sourceText": "#0048 A quick summary helps the audience remember the central claim. Segment 48 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0049",
+      "startS": 191.55,
+      "endS": 195.65,
+      "cueIds": [
+        "c0049"
+      ],
+      "sourceText": "#0049 The explanation becomes more technical without losing the main thread. Segment 49 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0050",
+      "startS": 195.95,
+      "endS": 199.2,
+      "cueIds": [
+        "c0050"
+      ],
+      "sourceText": "#0050 The final part of the example prepares the next transition. Segment 50 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0051",
+      "startS": 199.5,
+      "endS": 202.95,
+      "cueIds": [
+        "c0051"
+      ],
+      "sourceText": "#0051 The speaker introduces the main idea with a concrete example. Segment 51 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0052",
+      "startS": 203.25,
+      "endS": 206.75,
+      "cueIds": [
+        "c0052"
+      ],
+      "sourceText": "#0052 A short pause separates this point from the next part of the talk. Segment 52 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0053",
+      "startS": 207.05,
+      "endS": 210.75,
+      "cueIds": [
+        "c0053"
+      ],
+      "sourceText": "#0053 The demonstration compares two approaches and explains the tradeoff. Segment 53 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0054",
+      "startS": 211.05,
+      "endS": 214.95,
+      "cueIds": [
+        "c0054"
+      ],
+      "sourceText": "#0054 A listener question leads to a practical answer about everyday use. Segment 54 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0055",
+      "startS": 215.25,
+      "endS": 219.2,
+      "cueIds": [
+        "c0055"
+      ],
+      "sourceText": "#0055 The presenter highlights a common mistake and shows how to avoid it. Segment 55 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0056",
+      "startS": 219.5,
+      "endS": 223.65,
+      "cueIds": [
+        "c0056"
+      ],
+      "sourceText": "#0056 This section connects the previous example to a broader principle. Segment 56 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0057",
+      "startS": 223.95,
+      "endS": 227.25,
+      "cueIds": [
+        "c0057"
+      ],
+      "sourceText": "#0057 The story moves forward with a small but important detail. Segment 57 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0058",
+      "startS": 227.55,
+      "endS": 230.9,
+      "cueIds": [
+        "c0058"
+      ],
+      "sourceText": "#0058 A quick summary helps the audience remember the central claim. Segment 58 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0059",
+      "startS": 231.2,
+      "endS": 234.75,
+      "cueIds": [
+        "c0059"
+      ],
+      "sourceText": "#0059 The explanation becomes more technical without losing the main thread. Segment 59 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0060",
+      "startS": 235.05,
+      "endS": 238.8,
+      "cueIds": [
+        "c0060"
+      ],
+      "sourceText": "#0060 The final part of the example prepares the next transition. Segment 60 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0061",
+      "startS": 239.1,
+      "endS": 242.9,
+      "cueIds": [
+        "c0061"
+      ],
+      "sourceText": "#0061 The speaker introduces the main idea with a concrete example. Segment 61 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0062",
+      "startS": 243.2,
+      "endS": 247.2,
+      "cueIds": [
+        "c0062"
+      ],
+      "sourceText": "#0062 A short pause separates this point from the next part of the talk. Segment 62 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0063",
+      "startS": 247.5,
+      "endS": 251.7,
+      "cueIds": [
+        "c0063"
+      ],
+      "sourceText": "#0063 The demonstration compares two approaches and explains the tradeoff. Segment 63 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0064",
+      "startS": 252.0,
+      "endS": 255.2,
+      "cueIds": [
+        "c0064"
+      ],
+      "sourceText": "#0064 A listener question leads to a practical answer about everyday use. Segment 64 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0065",
+      "startS": 255.5,
+      "endS": 258.9,
+      "cueIds": [
+        "c0065"
+      ],
+      "sourceText": "#0065 The presenter highlights a common mistake and shows how to avoid it. Segment 65 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0066",
+      "startS": 259.2,
+      "endS": 262.8,
+      "cueIds": [
+        "c0066"
+      ],
+      "sourceText": "#0066 This section connects the previous example to a broader principle. Segment 66 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0067",
+      "startS": 263.1,
+      "endS": 266.75,
+      "cueIds": [
+        "c0067"
+      ],
+      "sourceText": "#0067 The story moves forward with a small but important detail. Segment 67 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0068",
+      "startS": 267.05,
+      "endS": 270.9,
+      "cueIds": [
+        "c0068"
+      ],
+      "sourceText": "#0068 A quick summary helps the audience remember the central claim. Segment 68 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0069",
+      "startS": 271.2,
+      "endS": 275.25,
+      "cueIds": [
+        "c0069"
+      ],
+      "sourceText": "#0069 The explanation becomes more technical without losing the main thread. Segment 69 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0070",
+      "startS": 275.55,
+      "endS": 279.65,
+      "cueIds": [
+        "c0070"
+      ],
+      "sourceText": "#0070 The final part of the example prepares the next transition. Segment 70 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0071",
+      "startS": 279.95,
+      "endS": 283.2,
+      "cueIds": [
+        "c0071"
+      ],
+      "sourceText": "#0071 The speaker introduces the main idea with a concrete example. Segment 71 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0072",
+      "startS": 283.5,
+      "endS": 286.95,
+      "cueIds": [
+        "c0072"
+      ],
+      "sourceText": "#0072 A short pause separates this point from the next part of the talk. Segment 72 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0073",
+      "startS": 287.25,
+      "endS": 290.75,
+      "cueIds": [
+        "c0073"
+      ],
+      "sourceText": "#0073 The demonstration compares two approaches and explains the tradeoff. Segment 73 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0074",
+      "startS": 291.05,
+      "endS": 294.75,
+      "cueIds": [
+        "c0074"
+      ],
+      "sourceText": "#0074 A listener question leads to a practical answer about everyday use. Segment 74 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0075",
+      "startS": 295.05,
+      "endS": 298.95,
+      "cueIds": [
+        "c0075"
+      ],
+      "sourceText": "#0075 The presenter highlights a common mistake and shows how to avoid it. Segment 75 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0076",
+      "startS": 299.25,
+      "endS": 303.2,
+      "cueIds": [
+        "c0076"
+      ],
+      "sourceText": "#0076 This section connects the previous example to a broader principle. Segment 76 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0077",
+      "startS": 303.5,
+      "endS": 307.65,
+      "cueIds": [
+        "c0077"
+      ],
+      "sourceText": "#0077 The story moves forward with a small but important detail. Segment 77 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0078",
+      "startS": 307.95,
+      "endS": 311.25,
+      "cueIds": [
+        "c0078"
+      ],
+      "sourceText": "#0078 A quick summary helps the audience remember the central claim. Segment 78 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0079",
+      "startS": 311.55,
+      "endS": 314.9,
+      "cueIds": [
+        "c0079"
+      ],
+      "sourceText": "#0079 The explanation becomes more technical without losing the main thread. Segment 79 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0080",
+      "startS": 315.2,
+      "endS": 318.75,
+      "cueIds": [
+        "c0080"
+      ],
+      "sourceText": "#0080 The final part of the example prepares the next transition. Segment 80 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0081",
+      "startS": 319.05,
+      "endS": 322.8,
+      "cueIds": [
+        "c0081"
+      ],
+      "sourceText": "#0081 The speaker introduces the main idea with a concrete example. Segment 81 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0082",
+      "startS": 323.1,
+      "endS": 326.9,
+      "cueIds": [
+        "c0082"
+      ],
+      "sourceText": "#0082 A short pause separates this point from the next part of the talk. Segment 82 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0083",
+      "startS": 327.2,
+      "endS": 331.2,
+      "cueIds": [
+        "c0083"
+      ],
+      "sourceText": "#0083 The demonstration compares two approaches and explains the tradeoff. Segment 83 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0084",
+      "startS": 331.5,
+      "endS": 335.7,
+      "cueIds": [
+        "c0084"
+      ],
+      "sourceText": "#0084 A listener question leads to a practical answer about everyday use. Segment 84 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0085",
+      "startS": 336.0,
+      "endS": 339.2,
+      "cueIds": [
+        "c0085"
+      ],
+      "sourceText": "#0085 The presenter highlights a common mistake and shows how to avoid it. Segment 85 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0086",
+      "startS": 339.5,
+      "endS": 342.9,
+      "cueIds": [
+        "c0086"
+      ],
+      "sourceText": "#0086 This section connects the previous example to a broader principle. Segment 86 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0087",
+      "startS": 343.2,
+      "endS": 346.8,
+      "cueIds": [
+        "c0087"
+      ],
+      "sourceText": "#0087 The story moves forward with a small but important detail. Segment 87 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0088",
+      "startS": 347.1,
+      "endS": 350.75,
+      "cueIds": [
+        "c0088"
+      ],
+      "sourceText": "#0088 A quick summary helps the audience remember the central claim. Segment 88 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0089",
+      "startS": 351.05,
+      "endS": 354.9,
+      "cueIds": [
+        "c0089"
+      ],
+      "sourceText": "#0089 The explanation becomes more technical without losing the main thread. Segment 89 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0090",
+      "startS": 355.2,
+      "endS": 359.25,
+      "cueIds": [
+        "c0090"
+      ],
+      "sourceText": "#0090 The final part of the example prepares the next transition. Segment 90 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0091",
+      "startS": 359.55,
+      "endS": 363.65,
+      "cueIds": [
+        "c0091"
+      ],
+      "sourceText": "#0091 The speaker introduces the main idea with a concrete example. Segment 91 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0092",
+      "startS": 363.95,
+      "endS": 367.2,
+      "cueIds": [
+        "c0092"
+      ],
+      "sourceText": "#0092 A short pause separates this point from the next part of the talk. Segment 92 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0093",
+      "startS": 367.5,
+      "endS": 370.95,
+      "cueIds": [
+        "c0093"
+      ],
+      "sourceText": "#0093 The demonstration compares two approaches and explains the tradeoff. Segment 93 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0094",
+      "startS": 371.25,
+      "endS": 374.75,
+      "cueIds": [
+        "c0094"
+      ],
+      "sourceText": "#0094 A listener question leads to a practical answer about everyday use. Segment 94 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0095",
+      "startS": 375.05,
+      "endS": 378.75,
+      "cueIds": [
+        "c0095"
+      ],
+      "sourceText": "#0095 The presenter highlights a common mistake and shows how to avoid it. Segment 95 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0096",
+      "startS": 379.05,
+      "endS": 382.95,
+      "cueIds": [
+        "c0096"
+      ],
+      "sourceText": "#0096 This section connects the previous example to a broader principle. Segment 96 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0097",
+      "startS": 383.25,
+      "endS": 387.2,
+      "cueIds": [
+        "c0097"
+      ],
+      "sourceText": "#0097 The story moves forward with a small but important detail. Segment 97 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0098",
+      "startS": 387.5,
+      "endS": 391.65,
+      "cueIds": [
+        "c0098"
+      ],
+      "sourceText": "#0098 A quick summary helps the audience remember the central claim. Segment 98 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0099",
+      "startS": 391.95,
+      "endS": 395.25,
+      "cueIds": [
+        "c0099"
+      ],
+      "sourceText": "#0099 The explanation becomes more technical without losing the main thread. Segment 99 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0100",
+      "startS": 395.55,
+      "endS": 398.9,
+      "cueIds": [
+        "c0100"
+      ],
+      "sourceText": "#0100 The final part of the example prepares the next transition. Segment 100 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0101",
+      "startS": 399.2,
+      "endS": 402.75,
+      "cueIds": [
+        "c0101"
+      ],
+      "sourceText": "#0101 The speaker introduces the main idea with a concrete example. Segment 101 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0102",
+      "startS": 403.05,
+      "endS": 406.8,
+      "cueIds": [
+        "c0102"
+      ],
+      "sourceText": "#0102 A short pause separates this point from the next part of the talk. Segment 102 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0103",
+      "startS": 407.1,
+      "endS": 410.9,
+      "cueIds": [
+        "c0103"
+      ],
+      "sourceText": "#0103 The demonstration compares two approaches and explains the tradeoff. Segment 103 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0104",
+      "startS": 411.2,
+      "endS": 415.2,
+      "cueIds": [
+        "c0104"
+      ],
+      "sourceText": "#0104 A listener question leads to a practical answer about everyday use. Segment 104 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0105",
+      "startS": 415.5,
+      "endS": 419.7,
+      "cueIds": [
+        "c0105"
+      ],
+      "sourceText": "#0105 The presenter highlights a common mistake and shows how to avoid it. Segment 105 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0106",
+      "startS": 420.0,
+      "endS": 423.2,
+      "cueIds": [
+        "c0106"
+      ],
+      "sourceText": "#0106 This section connects the previous example to a broader principle. Segment 106 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0107",
+      "startS": 423.5,
+      "endS": 426.9,
+      "cueIds": [
+        "c0107"
+      ],
+      "sourceText": "#0107 The story moves forward with a small but important detail. Segment 107 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0108",
+      "startS": 427.2,
+      "endS": 430.8,
+      "cueIds": [
+        "c0108"
+      ],
+      "sourceText": "#0108 A quick summary helps the audience remember the central claim. Segment 108 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0109",
+      "startS": 431.1,
+      "endS": 434.75,
+      "cueIds": [
+        "c0109"
+      ],
+      "sourceText": "#0109 The explanation becomes more technical without losing the main thread. Segment 109 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0110",
+      "startS": 435.05,
+      "endS": 438.9,
+      "cueIds": [
+        "c0110"
+      ],
+      "sourceText": "#0110 The final part of the example prepares the next transition. Segment 110 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0111",
+      "startS": 439.2,
+      "endS": 443.25,
+      "cueIds": [
+        "c0111"
+      ],
+      "sourceText": "#0111 The speaker introduces the main idea with a concrete example. Segment 111 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0112",
+      "startS": 443.55,
+      "endS": 447.65,
+      "cueIds": [
+        "c0112"
+      ],
+      "sourceText": "#0112 A short pause separates this point from the next part of the talk. Segment 112 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0113",
+      "startS": 447.95,
+      "endS": 451.2,
+      "cueIds": [
+        "c0113"
+      ],
+      "sourceText": "#0113 The demonstration compares two approaches and explains the tradeoff. Segment 113 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0114",
+      "startS": 451.5,
+      "endS": 454.95,
+      "cueIds": [
+        "c0114"
+      ],
+      "sourceText": "#0114 A listener question leads to a practical answer about everyday use. Segment 114 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0115",
+      "startS": 455.25,
+      "endS": 458.75,
+      "cueIds": [
+        "c0115"
+      ],
+      "sourceText": "#0115 The presenter highlights a common mistake and shows how to avoid it. Segment 115 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0116",
+      "startS": 459.05,
+      "endS": 462.75,
+      "cueIds": [
+        "c0116"
+      ],
+      "sourceText": "#0116 This section connects the previous example to a broader principle. Segment 116 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0117",
+      "startS": 463.05,
+      "endS": 466.95,
+      "cueIds": [
+        "c0117"
+      ],
+      "sourceText": "#0117 The story moves forward with a small but important detail. Segment 117 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0118",
+      "startS": 467.25,
+      "endS": 471.2,
+      "cueIds": [
+        "c0118"
+      ],
+      "sourceText": "#0118 A quick summary helps the audience remember the central claim. Segment 118 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0119",
+      "startS": 471.5,
+      "endS": 475.65,
+      "cueIds": [
+        "c0119"
+      ],
+      "sourceText": "#0119 The explanation becomes more technical without losing the main thread. Segment 119 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0120",
+      "startS": 475.95,
+      "endS": 479.25,
+      "cueIds": [
+        "c0120"
+      ],
+      "sourceText": "#0120 The final part of the example prepares the next transition. Segment 120 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0121",
+      "startS": 479.55,
+      "endS": 482.9,
+      "cueIds": [
+        "c0121"
+      ],
+      "sourceText": "#0121 The speaker introduces the main idea with a concrete example. Segment 121 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0122",
+      "startS": 483.2,
+      "endS": 486.75,
+      "cueIds": [
+        "c0122"
+      ],
+      "sourceText": "#0122 A short pause separates this point from the next part of the talk. Segment 122 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0123",
+      "startS": 487.05,
+      "endS": 490.8,
+      "cueIds": [
+        "c0123"
+      ],
+      "sourceText": "#0123 The demonstration compares two approaches and explains the tradeoff. Segment 123 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0124",
+      "startS": 491.1,
+      "endS": 494.9,
+      "cueIds": [
+        "c0124"
+      ],
+      "sourceText": "#0124 A listener question leads to a practical answer about everyday use. Segment 124 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0125",
+      "startS": 495.2,
+      "endS": 499.2,
+      "cueIds": [
+        "c0125"
+      ],
+      "sourceText": "#0125 The presenter highlights a common mistake and shows how to avoid it. Segment 125 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0126",
+      "startS": 499.5,
+      "endS": 503.7,
+      "cueIds": [
+        "c0126"
+      ],
+      "sourceText": "#0126 This section connects the previous example to a broader principle. Segment 126 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0127",
+      "startS": 504.0,
+      "endS": 507.2,
+      "cueIds": [
+        "c0127"
+      ],
+      "sourceText": "#0127 The story moves forward with a small but important detail. Segment 127 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0128",
+      "startS": 507.5,
+      "endS": 510.9,
+      "cueIds": [
+        "c0128"
+      ],
+      "sourceText": "#0128 A quick summary helps the audience remember the central claim. Segment 128 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0129",
+      "startS": 511.2,
+      "endS": 514.8,
+      "cueIds": [
+        "c0129"
+      ],
+      "sourceText": "#0129 The explanation becomes more technical without losing the main thread. Segment 129 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0130",
+      "startS": 515.1,
+      "endS": 518.75,
+      "cueIds": [
+        "c0130"
+      ],
+      "sourceText": "#0130 The final part of the example prepares the next transition. Segment 130 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0131",
+      "startS": 519.05,
+      "endS": 522.9,
+      "cueIds": [
+        "c0131"
+      ],
+      "sourceText": "#0131 The speaker introduces the main idea with a concrete example. Segment 131 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0132",
+      "startS": 523.2,
+      "endS": 527.25,
+      "cueIds": [
+        "c0132"
+      ],
+      "sourceText": "#0132 A short pause separates this point from the next part of the talk. Segment 132 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0133",
+      "startS": 527.55,
+      "endS": 531.65,
+      "cueIds": [
+        "c0133"
+      ],
+      "sourceText": "#0133 The demonstration compares two approaches and explains the tradeoff. Segment 133 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0134",
+      "startS": 531.95,
+      "endS": 535.2,
+      "cueIds": [
+        "c0134"
+      ],
+      "sourceText": "#0134 A listener question leads to a practical answer about everyday use. Segment 134 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0135",
+      "startS": 535.5,
+      "endS": 538.95,
+      "cueIds": [
+        "c0135"
+      ],
+      "sourceText": "#0135 The presenter highlights a common mistake and shows how to avoid it. Segment 135 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0136",
+      "startS": 539.25,
+      "endS": 542.75,
+      "cueIds": [
+        "c0136"
+      ],
+      "sourceText": "#0136 This section connects the previous example to a broader principle. Segment 136 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0137",
+      "startS": 543.05,
+      "endS": 546.75,
+      "cueIds": [
+        "c0137"
+      ],
+      "sourceText": "#0137 The story moves forward with a small but important detail. Segment 137 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0138",
+      "startS": 547.05,
+      "endS": 550.95,
+      "cueIds": [
+        "c0138"
+      ],
+      "sourceText": "#0138 A quick summary helps the audience remember the central claim. Segment 138 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0139",
+      "startS": 551.25,
+      "endS": 555.2,
+      "cueIds": [
+        "c0139"
+      ],
+      "sourceText": "#0139 The explanation becomes more technical without losing the main thread. Segment 139 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0140",
+      "startS": 555.5,
+      "endS": 559.65,
+      "cueIds": [
+        "c0140"
+      ],
+      "sourceText": "#0140 The final part of the example prepares the next transition. Segment 140 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0141",
+      "startS": 559.95,
+      "endS": 563.25,
+      "cueIds": [
+        "c0141"
+      ],
+      "sourceText": "#0141 The speaker introduces the main idea with a concrete example. Segment 141 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0142",
+      "startS": 563.55,
+      "endS": 566.9,
+      "cueIds": [
+        "c0142"
+      ],
+      "sourceText": "#0142 A short pause separates this point from the next part of the talk. Segment 142 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0143",
+      "startS": 567.2,
+      "endS": 570.75,
+      "cueIds": [
+        "c0143"
+      ],
+      "sourceText": "#0143 The demonstration compares two approaches and explains the tradeoff. Segment 143 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0144",
+      "startS": 571.05,
+      "endS": 574.8,
+      "cueIds": [
+        "c0144"
+      ],
+      "sourceText": "#0144 A listener question leads to a practical answer about everyday use. Segment 144 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0145",
+      "startS": 575.1,
+      "endS": 578.9,
+      "cueIds": [
+        "c0145"
+      ],
+      "sourceText": "#0145 The presenter highlights a common mistake and shows how to avoid it. Segment 145 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0146",
+      "startS": 579.2,
+      "endS": 583.2,
+      "cueIds": [
+        "c0146"
+      ],
+      "sourceText": "#0146 This section connects the previous example to a broader principle. Segment 146 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0147",
+      "startS": 583.5,
+      "endS": 587.7,
+      "cueIds": [
+        "c0147"
+      ],
+      "sourceText": "#0147 The story moves forward with a small but important detail. Segment 147 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0148",
+      "startS": 588.0,
+      "endS": 591.2,
+      "cueIds": [
+        "c0148"
+      ],
+      "sourceText": "#0148 A quick summary helps the audience remember the central claim. Segment 148 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0149",
+      "startS": 591.5,
+      "endS": 594.9,
+      "cueIds": [
+        "c0149"
+      ],
+      "sourceText": "#0149 The explanation becomes more technical without losing the main thread. Segment 149 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0150",
+      "startS": 595.2,
+      "endS": 598.8,
+      "cueIds": [
+        "c0150"
+      ],
+      "sourceText": "#0150 The final part of the example prepares the next transition. Segment 150 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0151",
+      "startS": 599.1,
+      "endS": 602.75,
+      "cueIds": [
+        "c0151"
+      ],
+      "sourceText": "#0151 The speaker introduces the main idea with a concrete example. Segment 151 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0152",
+      "startS": 603.05,
+      "endS": 606.9,
+      "cueIds": [
+        "c0152"
+      ],
+      "sourceText": "#0152 A short pause separates this point from the next part of the talk. Segment 152 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0153",
+      "startS": 607.2,
+      "endS": 611.25,
+      "cueIds": [
+        "c0153"
+      ],
+      "sourceText": "#0153 The demonstration compares two approaches and explains the tradeoff. Segment 153 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0154",
+      "startS": 611.55,
+      "endS": 615.65,
+      "cueIds": [
+        "c0154"
+      ],
+      "sourceText": "#0154 A listener question leads to a practical answer about everyday use. Segment 154 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0155",
+      "startS": 615.95,
+      "endS": 619.2,
+      "cueIds": [
+        "c0155"
+      ],
+      "sourceText": "#0155 The presenter highlights a common mistake and shows how to avoid it. Segment 155 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0156",
+      "startS": 619.5,
+      "endS": 622.95,
+      "cueIds": [
+        "c0156"
+      ],
+      "sourceText": "#0156 This section connects the previous example to a broader principle. Segment 156 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0157",
+      "startS": 623.25,
+      "endS": 626.75,
+      "cueIds": [
+        "c0157"
+      ],
+      "sourceText": "#0157 The story moves forward with a small but important detail. Segment 157 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0158",
+      "startS": 627.05,
+      "endS": 630.75,
+      "cueIds": [
+        "c0158"
+      ],
+      "sourceText": "#0158 A quick summary helps the audience remember the central claim. Segment 158 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0159",
+      "startS": 631.05,
+      "endS": 634.95,
+      "cueIds": [
+        "c0159"
+      ],
+      "sourceText": "#0159 The explanation becomes more technical without losing the main thread. Segment 159 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0160",
+      "startS": 635.25,
+      "endS": 639.2,
+      "cueIds": [
+        "c0160"
+      ],
+      "sourceText": "#0160 The final part of the example prepares the next transition. Segment 160 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0161",
+      "startS": 639.5,
+      "endS": 643.65,
+      "cueIds": [
+        "c0161"
+      ],
+      "sourceText": "#0161 The speaker introduces the main idea with a concrete example. Segment 161 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0162",
+      "startS": 643.95,
+      "endS": 647.25,
+      "cueIds": [
+        "c0162"
+      ],
+      "sourceText": "#0162 A short pause separates this point from the next part of the talk. Segment 162 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0163",
+      "startS": 647.55,
+      "endS": 650.9,
+      "cueIds": [
+        "c0163"
+      ],
+      "sourceText": "#0163 The demonstration compares two approaches and explains the tradeoff. Segment 163 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0164",
+      "startS": 651.2,
+      "endS": 654.75,
+      "cueIds": [
+        "c0164"
+      ],
+      "sourceText": "#0164 A listener question leads to a practical answer about everyday use. Segment 164 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0165",
+      "startS": 655.05,
+      "endS": 658.8,
+      "cueIds": [
+        "c0165"
+      ],
+      "sourceText": "#0165 The presenter highlights a common mistake and shows how to avoid it. Segment 165 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0166",
+      "startS": 659.1,
+      "endS": 662.9,
+      "cueIds": [
+        "c0166"
+      ],
+      "sourceText": "#0166 This section connects the previous example to a broader principle. Segment 166 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0167",
+      "startS": 663.2,
+      "endS": 667.2,
+      "cueIds": [
+        "c0167"
+      ],
+      "sourceText": "#0167 The story moves forward with a small but important detail. Segment 167 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0168",
+      "startS": 667.5,
+      "endS": 671.7,
+      "cueIds": [
+        "c0168"
+      ],
+      "sourceText": "#0168 A quick summary helps the audience remember the central claim. Segment 168 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0169",
+      "startS": 672.0,
+      "endS": 675.2,
+      "cueIds": [
+        "c0169"
+      ],
+      "sourceText": "#0169 The explanation becomes more technical without losing the main thread. Segment 169 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0170",
+      "startS": 675.5,
+      "endS": 678.9,
+      "cueIds": [
+        "c0170"
+      ],
+      "sourceText": "#0170 The final part of the example prepares the next transition. Segment 170 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0171",
+      "startS": 679.2,
+      "endS": 682.8,
+      "cueIds": [
+        "c0171"
+      ],
+      "sourceText": "#0171 The speaker introduces the main idea with a concrete example. Segment 171 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0172",
+      "startS": 683.1,
+      "endS": 686.75,
+      "cueIds": [
+        "c0172"
+      ],
+      "sourceText": "#0172 A short pause separates this point from the next part of the talk. Segment 172 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0173",
+      "startS": 687.05,
+      "endS": 690.9,
+      "cueIds": [
+        "c0173"
+      ],
+      "sourceText": "#0173 The demonstration compares two approaches and explains the tradeoff. Segment 173 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0174",
+      "startS": 691.2,
+      "endS": 695.25,
+      "cueIds": [
+        "c0174"
+      ],
+      "sourceText": "#0174 A listener question leads to a practical answer about everyday use. Segment 174 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0175",
+      "startS": 695.55,
+      "endS": 699.65,
+      "cueIds": [
+        "c0175"
+      ],
+      "sourceText": "#0175 The presenter highlights a common mistake and shows how to avoid it. Segment 175 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0176",
+      "startS": 699.95,
+      "endS": 703.2,
+      "cueIds": [
+        "c0176"
+      ],
+      "sourceText": "#0176 This section connects the previous example to a broader principle. Segment 176 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0177",
+      "startS": 703.5,
+      "endS": 706.95,
+      "cueIds": [
+        "c0177"
+      ],
+      "sourceText": "#0177 The story moves forward with a small but important detail. Segment 177 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0178",
+      "startS": 707.25,
+      "endS": 710.75,
+      "cueIds": [
+        "c0178"
+      ],
+      "sourceText": "#0178 A quick summary helps the audience remember the central claim. Segment 178 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0179",
+      "startS": 711.05,
+      "endS": 714.75,
+      "cueIds": [
+        "c0179"
+      ],
+      "sourceText": "#0179 The explanation becomes more technical without losing the main thread. Segment 179 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0180",
+      "startS": 715.05,
+      "endS": 718.95,
+      "cueIds": [
+        "c0180"
+      ],
+      "sourceText": "#0180 The final part of the example prepares the next transition. Segment 180 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0181",
+      "startS": 719.25,
+      "endS": 723.2,
+      "cueIds": [
+        "c0181"
+      ],
+      "sourceText": "#0181 The speaker introduces the main idea with a concrete example. Segment 181 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0182",
+      "startS": 723.5,
+      "endS": 727.65,
+      "cueIds": [
+        "c0182"
+      ],
+      "sourceText": "#0182 A short pause separates this point from the next part of the talk. Segment 182 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0183",
+      "startS": 727.95,
+      "endS": 731.25,
+      "cueIds": [
+        "c0183"
+      ],
+      "sourceText": "#0183 The demonstration compares two approaches and explains the tradeoff. Segment 183 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0184",
+      "startS": 731.55,
+      "endS": 734.9,
+      "cueIds": [
+        "c0184"
+      ],
+      "sourceText": "#0184 A listener question leads to a practical answer about everyday use. Segment 184 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0185",
+      "startS": 735.2,
+      "endS": 738.75,
+      "cueIds": [
+        "c0185"
+      ],
+      "sourceText": "#0185 The presenter highlights a common mistake and shows how to avoid it. Segment 185 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0186",
+      "startS": 739.05,
+      "endS": 742.8,
+      "cueIds": [
+        "c0186"
+      ],
+      "sourceText": "#0186 This section connects the previous example to a broader principle. Segment 186 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0187",
+      "startS": 743.1,
+      "endS": 746.9,
+      "cueIds": [
+        "c0187"
+      ],
+      "sourceText": "#0187 The story moves forward with a small but important detail. Segment 187 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0188",
+      "startS": 747.2,
+      "endS": 751.2,
+      "cueIds": [
+        "c0188"
+      ],
+      "sourceText": "#0188 A quick summary helps the audience remember the central claim. Segment 188 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0189",
+      "startS": 751.5,
+      "endS": 755.7,
+      "cueIds": [
+        "c0189"
+      ],
+      "sourceText": "#0189 The explanation becomes more technical without losing the main thread. Segment 189 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0190",
+      "startS": 756.0,
+      "endS": 759.2,
+      "cueIds": [
+        "c0190"
+      ],
+      "sourceText": "#0190 The final part of the example prepares the next transition. Segment 190 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0191",
+      "startS": 759.5,
+      "endS": 762.9,
+      "cueIds": [
+        "c0191"
+      ],
+      "sourceText": "#0191 The speaker introduces the main idea with a concrete example. Segment 191 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0192",
+      "startS": 763.2,
+      "endS": 766.8,
+      "cueIds": [
+        "c0192"
+      ],
+      "sourceText": "#0192 A short pause separates this point from the next part of the talk. Segment 192 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0193",
+      "startS": 767.1,
+      "endS": 770.75,
+      "cueIds": [
+        "c0193"
+      ],
+      "sourceText": "#0193 The demonstration compares two approaches and explains the tradeoff. Segment 193 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0194",
+      "startS": 771.05,
+      "endS": 774.9,
+      "cueIds": [
+        "c0194"
+      ],
+      "sourceText": "#0194 A listener question leads to a practical answer about everyday use. Segment 194 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0195",
+      "startS": 775.2,
+      "endS": 779.25,
+      "cueIds": [
+        "c0195"
+      ],
+      "sourceText": "#0195 The presenter highlights a common mistake and shows how to avoid it. Segment 195 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0196",
+      "startS": 779.55,
+      "endS": 783.65,
+      "cueIds": [
+        "c0196"
+      ],
+      "sourceText": "#0196 This section connects the previous example to a broader principle. Segment 196 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0197",
+      "startS": 783.95,
+      "endS": 787.2,
+      "cueIds": [
+        "c0197"
+      ],
+      "sourceText": "#0197 The story moves forward with a small but important detail. Segment 197 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0198",
+      "startS": 787.5,
+      "endS": 790.95,
+      "cueIds": [
+        "c0198"
+      ],
+      "sourceText": "#0198 A quick summary helps the audience remember the central claim. Segment 198 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0199",
+      "startS": 791.25,
+      "endS": 794.75,
+      "cueIds": [
+        "c0199"
+      ],
+      "sourceText": "#0199 The explanation becomes more technical without losing the main thread. Segment 199 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0200",
+      "startS": 795.05,
+      "endS": 798.75,
+      "cueIds": [
+        "c0200"
+      ],
+      "sourceText": "#0200 The final part of the example prepares the next transition. Segment 200 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0201",
+      "startS": 799.05,
+      "endS": 802.95,
+      "cueIds": [
+        "c0201"
+      ],
+      "sourceText": "#0201 The speaker introduces the main idea with a concrete example. Segment 201 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0202",
+      "startS": 803.25,
+      "endS": 807.2,
+      "cueIds": [
+        "c0202"
+      ],
+      "sourceText": "#0202 A short pause separates this point from the next part of the talk. Segment 202 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0203",
+      "startS": 807.5,
+      "endS": 811.65,
+      "cueIds": [
+        "c0203"
+      ],
+      "sourceText": "#0203 The demonstration compares two approaches and explains the tradeoff. Segment 203 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0204",
+      "startS": 811.95,
+      "endS": 815.25,
+      "cueIds": [
+        "c0204"
+      ],
+      "sourceText": "#0204 A listener question leads to a practical answer about everyday use. Segment 204 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0205",
+      "startS": 815.55,
+      "endS": 818.9,
+      "cueIds": [
+        "c0205"
+      ],
+      "sourceText": "#0205 The presenter highlights a common mistake and shows how to avoid it. Segment 205 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0206",
+      "startS": 819.2,
+      "endS": 822.75,
+      "cueIds": [
+        "c0206"
+      ],
+      "sourceText": "#0206 This section connects the previous example to a broader principle. Segment 206 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0207",
+      "startS": 823.05,
+      "endS": 826.8,
+      "cueIds": [
+        "c0207"
+      ],
+      "sourceText": "#0207 The story moves forward with a small but important detail. Segment 207 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0208",
+      "startS": 827.1,
+      "endS": 830.9,
+      "cueIds": [
+        "c0208"
+      ],
+      "sourceText": "#0208 A quick summary helps the audience remember the central claim. Segment 208 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0209",
+      "startS": 831.2,
+      "endS": 835.2,
+      "cueIds": [
+        "c0209"
+      ],
+      "sourceText": "#0209 The explanation becomes more technical without losing the main thread. Segment 209 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0210",
+      "startS": 835.5,
+      "endS": 839.7,
+      "cueIds": [
+        "c0210"
+      ],
+      "sourceText": "#0210 The final part of the example prepares the next transition. Segment 210 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0211",
+      "startS": 840.0,
+      "endS": 843.2,
+      "cueIds": [
+        "c0211"
+      ],
+      "sourceText": "#0211 The speaker introduces the main idea with a concrete example. Segment 211 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0212",
+      "startS": 843.5,
+      "endS": 846.9,
+      "cueIds": [
+        "c0212"
+      ],
+      "sourceText": "#0212 A short pause separates this point from the next part of the talk. Segment 212 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0213",
+      "startS": 847.2,
+      "endS": 850.8,
+      "cueIds": [
+        "c0213"
+      ],
+      "sourceText": "#0213 The demonstration compares two approaches and explains the tradeoff. Segment 213 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0214",
+      "startS": 851.1,
+      "endS": 854.75,
+      "cueIds": [
+        "c0214"
+      ],
+      "sourceText": "#0214 A listener question leads to a practical answer about everyday use. Segment 214 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0215",
+      "startS": 855.05,
+      "endS": 858.9,
+      "cueIds": [
+        "c0215"
+      ],
+      "sourceText": "#0215 The presenter highlights a common mistake and shows how to avoid it. Segment 215 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0216",
+      "startS": 859.2,
+      "endS": 863.25,
+      "cueIds": [
+        "c0216"
+      ],
+      "sourceText": "#0216 This section connects the previous example to a broader principle. Segment 216 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0217",
+      "startS": 863.55,
+      "endS": 867.65,
+      "cueIds": [
+        "c0217"
+      ],
+      "sourceText": "#0217 The story moves forward with a small but important detail. Segment 217 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0218",
+      "startS": 867.95,
+      "endS": 871.2,
+      "cueIds": [
+        "c0218"
+      ],
+      "sourceText": "#0218 A quick summary helps the audience remember the central claim. Segment 218 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0219",
+      "startS": 871.5,
+      "endS": 874.95,
+      "cueIds": [
+        "c0219"
+      ],
+      "sourceText": "#0219 The explanation becomes more technical without losing the main thread. Segment 219 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0220",
+      "startS": 875.25,
+      "endS": 878.75,
+      "cueIds": [
+        "c0220"
+      ],
+      "sourceText": "#0220 The final part of the example prepares the next transition. Segment 220 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0221",
+      "startS": 879.05,
+      "endS": 882.75,
+      "cueIds": [
+        "c0221"
+      ],
+      "sourceText": "#0221 The speaker introduces the main idea with a concrete example. Segment 221 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0222",
+      "startS": 883.05,
+      "endS": 886.95,
+      "cueIds": [
+        "c0222"
+      ],
+      "sourceText": "#0222 A short pause separates this point from the next part of the talk. Segment 222 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0223",
+      "startS": 887.25,
+      "endS": 891.2,
+      "cueIds": [
+        "c0223"
+      ],
+      "sourceText": "#0223 The demonstration compares two approaches and explains the tradeoff. Segment 223 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0224",
+      "startS": 891.5,
+      "endS": 895.65,
+      "cueIds": [
+        "c0224"
+      ],
+      "sourceText": "#0224 A listener question leads to a practical answer about everyday use. Segment 224 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0225",
+      "startS": 895.95,
+      "endS": 899.25,
+      "cueIds": [
+        "c0225"
+      ],
+      "sourceText": "#0225 The presenter highlights a common mistake and shows how to avoid it. Segment 225 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0226",
+      "startS": 899.55,
+      "endS": 902.9,
+      "cueIds": [
+        "c0226"
+      ],
+      "sourceText": "#0226 This section connects the previous example to a broader principle. Segment 226 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0227",
+      "startS": 903.2,
+      "endS": 906.75,
+      "cueIds": [
+        "c0227"
+      ],
+      "sourceText": "#0227 The story moves forward with a small but important detail. Segment 227 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0228",
+      "startS": 907.05,
+      "endS": 910.8,
+      "cueIds": [
+        "c0228"
+      ],
+      "sourceText": "#0228 A quick summary helps the audience remember the central claim. Segment 228 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0229",
+      "startS": 911.1,
+      "endS": 914.9,
+      "cueIds": [
+        "c0229"
+      ],
+      "sourceText": "#0229 The explanation becomes more technical without losing the main thread. Segment 229 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0230",
+      "startS": 915.2,
+      "endS": 919.2,
+      "cueIds": [
+        "c0230"
+      ],
+      "sourceText": "#0230 The final part of the example prepares the next transition. Segment 230 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0231",
+      "startS": 919.5,
+      "endS": 923.7,
+      "cueIds": [
+        "c0231"
+      ],
+      "sourceText": "#0231 The speaker introduces the main idea with a concrete example. Segment 231 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0232",
+      "startS": 924.0,
+      "endS": 927.2,
+      "cueIds": [
+        "c0232"
+      ],
+      "sourceText": "#0232 A short pause separates this point from the next part of the talk. Segment 232 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0233",
+      "startS": 927.5,
+      "endS": 930.9,
+      "cueIds": [
+        "c0233"
+      ],
+      "sourceText": "#0233 The demonstration compares two approaches and explains the tradeoff. Segment 233 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0234",
+      "startS": 931.2,
+      "endS": 934.8,
+      "cueIds": [
+        "c0234"
+      ],
+      "sourceText": "#0234 A listener question leads to a practical answer about everyday use. Segment 234 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0235",
+      "startS": 935.1,
+      "endS": 938.75,
+      "cueIds": [
+        "c0235"
+      ],
+      "sourceText": "#0235 The presenter highlights a common mistake and shows how to avoid it. Segment 235 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0236",
+      "startS": 939.05,
+      "endS": 942.9,
+      "cueIds": [
+        "c0236"
+      ],
+      "sourceText": "#0236 This section connects the previous example to a broader principle. Segment 236 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0237",
+      "startS": 943.2,
+      "endS": 947.25,
+      "cueIds": [
+        "c0237"
+      ],
+      "sourceText": "#0237 The story moves forward with a small but important detail. Segment 237 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0238",
+      "startS": 947.55,
+      "endS": 951.65,
+      "cueIds": [
+        "c0238"
+      ],
+      "sourceText": "#0238 A quick summary helps the audience remember the central claim. Segment 238 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0239",
+      "startS": 951.95,
+      "endS": 955.2,
+      "cueIds": [
+        "c0239"
+      ],
+      "sourceText": "#0239 The explanation becomes more technical without losing the main thread. Segment 239 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0240",
+      "startS": 955.5,
+      "endS": 958.95,
+      "cueIds": [
+        "c0240"
+      ],
+      "sourceText": "#0240 The final part of the example prepares the next transition. Segment 240 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0241",
+      "startS": 959.25,
+      "endS": 962.75,
+      "cueIds": [
+        "c0241"
+      ],
+      "sourceText": "#0241 The speaker introduces the main idea with a concrete example. Segment 241 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0242",
+      "startS": 963.05,
+      "endS": 966.75,
+      "cueIds": [
+        "c0242"
+      ],
+      "sourceText": "#0242 A short pause separates this point from the next part of the talk. Segment 242 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0243",
+      "startS": 967.05,
+      "endS": 970.95,
+      "cueIds": [
+        "c0243"
+      ],
+      "sourceText": "#0243 The demonstration compares two approaches and explains the tradeoff. Segment 243 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0244",
+      "startS": 971.25,
+      "endS": 975.2,
+      "cueIds": [
+        "c0244"
+      ],
+      "sourceText": "#0244 A listener question leads to a practical answer about everyday use. Segment 244 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0245",
+      "startS": 975.5,
+      "endS": 979.65,
+      "cueIds": [
+        "c0245"
+      ],
+      "sourceText": "#0245 The presenter highlights a common mistake and shows how to avoid it. Segment 245 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0246",
+      "startS": 979.95,
+      "endS": 983.25,
+      "cueIds": [
+        "c0246"
+      ],
+      "sourceText": "#0246 This section connects the previous example to a broader principle. Segment 246 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0247",
+      "startS": 983.55,
+      "endS": 986.9,
+      "cueIds": [
+        "c0247"
+      ],
+      "sourceText": "#0247 The story moves forward with a small but important detail. Segment 247 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0248",
+      "startS": 987.2,
+      "endS": 990.75,
+      "cueIds": [
+        "c0248"
+      ],
+      "sourceText": "#0248 A quick summary helps the audience remember the central claim. Segment 248 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0249",
+      "startS": 991.05,
+      "endS": 994.8,
+      "cueIds": [
+        "c0249"
+      ],
+      "sourceText": "#0249 The explanation becomes more technical without losing the main thread. Segment 249 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0250",
+      "startS": 995.1,
+      "endS": 998.9,
+      "cueIds": [
+        "c0250"
+      ],
+      "sourceText": "#0250 The final part of the example prepares the next transition. Segment 250 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0251",
+      "startS": 999.2,
+      "endS": 1003.2,
+      "cueIds": [
+        "c0251"
+      ],
+      "sourceText": "#0251 The speaker introduces the main idea with a concrete example. Segment 251 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0252",
+      "startS": 1003.5,
+      "endS": 1007.7,
+      "cueIds": [
+        "c0252"
+      ],
+      "sourceText": "#0252 A short pause separates this point from the next part of the talk. Segment 252 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0253",
+      "startS": 1008.0,
+      "endS": 1011.2,
+      "cueIds": [
+        "c0253"
+      ],
+      "sourceText": "#0253 The demonstration compares two approaches and explains the tradeoff. Segment 253 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0254",
+      "startS": 1011.5,
+      "endS": 1014.9,
+      "cueIds": [
+        "c0254"
+      ],
+      "sourceText": "#0254 A listener question leads to a practical answer about everyday use. Segment 254 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0255",
+      "startS": 1015.2,
+      "endS": 1018.8,
+      "cueIds": [
+        "c0255"
+      ],
+      "sourceText": "#0255 The presenter highlights a common mistake and shows how to avoid it. Segment 255 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0256",
+      "startS": 1019.1,
+      "endS": 1022.75,
+      "cueIds": [
+        "c0256"
+      ],
+      "sourceText": "#0256 This section connects the previous example to a broader principle. Segment 256 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0257",
+      "startS": 1023.05,
+      "endS": 1026.9,
+      "cueIds": [
+        "c0257"
+      ],
+      "sourceText": "#0257 The story moves forward with a small but important detail. Segment 257 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0258",
+      "startS": 1027.2,
+      "endS": 1031.25,
+      "cueIds": [
+        "c0258"
+      ],
+      "sourceText": "#0258 A quick summary helps the audience remember the central claim. Segment 258 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0259",
+      "startS": 1031.55,
+      "endS": 1035.65,
+      "cueIds": [
+        "c0259"
+      ],
+      "sourceText": "#0259 The explanation becomes more technical without losing the main thread. Segment 259 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0260",
+      "startS": 1035.95,
+      "endS": 1039.2,
+      "cueIds": [
+        "c0260"
+      ],
+      "sourceText": "#0260 The final part of the example prepares the next transition. Segment 260 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0261",
+      "startS": 1039.5,
+      "endS": 1042.95,
+      "cueIds": [
+        "c0261"
+      ],
+      "sourceText": "#0261 The speaker introduces the main idea with a concrete example. Segment 261 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0262",
+      "startS": 1043.25,
+      "endS": 1046.75,
+      "cueIds": [
+        "c0262"
+      ],
+      "sourceText": "#0262 A short pause separates this point from the next part of the talk. Segment 262 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0263",
+      "startS": 1047.05,
+      "endS": 1050.75,
+      "cueIds": [
+        "c0263"
+      ],
+      "sourceText": "#0263 The demonstration compares two approaches and explains the tradeoff. Segment 263 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0264",
+      "startS": 1051.05,
+      "endS": 1054.95,
+      "cueIds": [
+        "c0264"
+      ],
+      "sourceText": "#0264 A listener question leads to a practical answer about everyday use. Segment 264 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0265",
+      "startS": 1055.25,
+      "endS": 1059.2,
+      "cueIds": [
+        "c0265"
+      ],
+      "sourceText": "#0265 The presenter highlights a common mistake and shows how to avoid it. Segment 265 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0266",
+      "startS": 1059.5,
+      "endS": 1063.65,
+      "cueIds": [
+        "c0266"
+      ],
+      "sourceText": "#0266 This section connects the previous example to a broader principle. Segment 266 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0267",
+      "startS": 1063.95,
+      "endS": 1067.25,
+      "cueIds": [
+        "c0267"
+      ],
+      "sourceText": "#0267 The story moves forward with a small but important detail. Segment 267 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0268",
+      "startS": 1067.55,
+      "endS": 1070.9,
+      "cueIds": [
+        "c0268"
+      ],
+      "sourceText": "#0268 A quick summary helps the audience remember the central claim. Segment 268 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0269",
+      "startS": 1071.2,
+      "endS": 1074.75,
+      "cueIds": [
+        "c0269"
+      ],
+      "sourceText": "#0269 The explanation becomes more technical without losing the main thread. Segment 269 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0270",
+      "startS": 1075.05,
+      "endS": 1078.8,
+      "cueIds": [
+        "c0270"
+      ],
+      "sourceText": "#0270 The final part of the example prepares the next transition. Segment 270 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0271",
+      "startS": 1079.1,
+      "endS": 1082.9,
+      "cueIds": [
+        "c0271"
+      ],
+      "sourceText": "#0271 The speaker introduces the main idea with a concrete example. Segment 271 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0272",
+      "startS": 1083.2,
+      "endS": 1087.2,
+      "cueIds": [
+        "c0272"
+      ],
+      "sourceText": "#0272 A short pause separates this point from the next part of the talk. Segment 272 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0273",
+      "startS": 1087.5,
+      "endS": 1091.7,
+      "cueIds": [
+        "c0273"
+      ],
+      "sourceText": "#0273 The demonstration compares two approaches and explains the tradeoff. Segment 273 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0274",
+      "startS": 1092.0,
+      "endS": 1095.2,
+      "cueIds": [
+        "c0274"
+      ],
+      "sourceText": "#0274 A listener question leads to a practical answer about everyday use. Segment 274 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0275",
+      "startS": 1095.5,
+      "endS": 1098.9,
+      "cueIds": [
+        "c0275"
+      ],
+      "sourceText": "#0275 The presenter highlights a common mistake and shows how to avoid it. Segment 275 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0276",
+      "startS": 1099.2,
+      "endS": 1102.8,
+      "cueIds": [
+        "c0276"
+      ],
+      "sourceText": "#0276 This section connects the previous example to a broader principle. Segment 276 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0277",
+      "startS": 1103.1,
+      "endS": 1106.75,
+      "cueIds": [
+        "c0277"
+      ],
+      "sourceText": "#0277 The story moves forward with a small but important detail. Segment 277 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0278",
+      "startS": 1107.05,
+      "endS": 1110.9,
+      "cueIds": [
+        "c0278"
+      ],
+      "sourceText": "#0278 A quick summary helps the audience remember the central claim. Segment 278 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0279",
+      "startS": 1111.2,
+      "endS": 1115.25,
+      "cueIds": [
+        "c0279"
+      ],
+      "sourceText": "#0279 The explanation becomes more technical without losing the main thread. Segment 279 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0280",
+      "startS": 1115.55,
+      "endS": 1119.65,
+      "cueIds": [
+        "c0280"
+      ],
+      "sourceText": "#0280 The final part of the example prepares the next transition. Segment 280 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0281",
+      "startS": 1119.95,
+      "endS": 1123.2,
+      "cueIds": [
+        "c0281"
+      ],
+      "sourceText": "#0281 The speaker introduces the main idea with a concrete example. Segment 281 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0282",
+      "startS": 1123.5,
+      "endS": 1126.95,
+      "cueIds": [
+        "c0282"
+      ],
+      "sourceText": "#0282 A short pause separates this point from the next part of the talk. Segment 282 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0283",
+      "startS": 1127.25,
+      "endS": 1130.75,
+      "cueIds": [
+        "c0283"
+      ],
+      "sourceText": "#0283 The demonstration compares two approaches and explains the tradeoff. Segment 283 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0284",
+      "startS": 1131.05,
+      "endS": 1134.75,
+      "cueIds": [
+        "c0284"
+      ],
+      "sourceText": "#0284 A listener question leads to a practical answer about everyday use. Segment 284 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0285",
+      "startS": 1135.05,
+      "endS": 1138.95,
+      "cueIds": [
+        "c0285"
+      ],
+      "sourceText": "#0285 The presenter highlights a common mistake and shows how to avoid it. Segment 285 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0286",
+      "startS": 1139.25,
+      "endS": 1143.2,
+      "cueIds": [
+        "c0286"
+      ],
+      "sourceText": "#0286 This section connects the previous example to a broader principle. Segment 286 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0287",
+      "startS": 1143.5,
+      "endS": 1147.65,
+      "cueIds": [
+        "c0287"
+      ],
+      "sourceText": "#0287 The story moves forward with a small but important detail. Segment 287 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0288",
+      "startS": 1147.95,
+      "endS": 1151.25,
+      "cueIds": [
+        "c0288"
+      ],
+      "sourceText": "#0288 A quick summary helps the audience remember the central claim. Segment 288 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0289",
+      "startS": 1151.55,
+      "endS": 1154.9,
+      "cueIds": [
+        "c0289"
+      ],
+      "sourceText": "#0289 The explanation becomes more technical without losing the main thread. Segment 289 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0290",
+      "startS": 1155.2,
+      "endS": 1158.75,
+      "cueIds": [
+        "c0290"
+      ],
+      "sourceText": "#0290 The final part of the example prepares the next transition. Segment 290 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0291",
+      "startS": 1159.05,
+      "endS": 1162.8,
+      "cueIds": [
+        "c0291"
+      ],
+      "sourceText": "#0291 The speaker introduces the main idea with a concrete example. Segment 291 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0292",
+      "startS": 1163.1,
+      "endS": 1166.9,
+      "cueIds": [
+        "c0292"
+      ],
+      "sourceText": "#0292 A short pause separates this point from the next part of the talk. Segment 292 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0293",
+      "startS": 1167.2,
+      "endS": 1171.2,
+      "cueIds": [
+        "c0293"
+      ],
+      "sourceText": "#0293 The demonstration compares two approaches and explains the tradeoff. Segment 293 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0294",
+      "startS": 1171.5,
+      "endS": 1175.7,
+      "cueIds": [
+        "c0294"
+      ],
+      "sourceText": "#0294 A listener question leads to a practical answer about everyday use. Segment 294 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0295",
+      "startS": 1176.0,
+      "endS": 1179.2,
+      "cueIds": [
+        "c0295"
+      ],
+      "sourceText": "#0295 The presenter highlights a common mistake and shows how to avoid it. Segment 295 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0296",
+      "startS": 1179.5,
+      "endS": 1182.9,
+      "cueIds": [
+        "c0296"
+      ],
+      "sourceText": "#0296 This section connects the previous example to a broader principle. Segment 296 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0297",
+      "startS": 1183.2,
+      "endS": 1186.8,
+      "cueIds": [
+        "c0297"
+      ],
+      "sourceText": "#0297 The story moves forward with a small but important detail. Segment 297 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0298",
+      "startS": 1187.1,
+      "endS": 1190.75,
+      "cueIds": [
+        "c0298"
+      ],
+      "sourceText": "#0298 A quick summary helps the audience remember the central claim. Segment 298 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0299",
+      "startS": 1191.05,
+      "endS": 1194.9,
+      "cueIds": [
+        "c0299"
+      ],
+      "sourceText": "#0299 The explanation becomes more technical without losing the main thread. Segment 299 keeps the synthetic transcript close to a twenty minute talk."
+    },
+    {
+      "id": "s0300",
+      "startS": 1195.2,
+      "endS": 1199.25,
+      "cueIds": [
+        "c0300"
+      ],
+      "sourceText": "#0300 The final part of the example prepares the next transition. Segment 300 keeps the synthetic transcript close to a twenty minute talk."
+    }
+  ]
+}

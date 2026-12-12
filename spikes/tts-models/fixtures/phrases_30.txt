@@ -1,0 +1,30 @@
+Chào mừng bạn quay lại với video hôm nay.
+Trong phần này, chúng ta sẽ xem xét ba lỗi rất thường gặp khi cài đặt.
+Nếu bạn chưa từng dùng công cụ này, đừng lo vì mọi bước đều có thể làm lại.
+Điều đầu tiên cần nhớ là dữ liệu phải được sao lưu trước khi thay đổi.
+Khi máy bắt đầu chậm lại, hãy kiểm tra xem chương trình nào đang dùng nhiều CPU.
+Một chi tiết nhỏ nhưng quan trọng là cột mốc thời gian không khớp với hình ảnh.
+Chúng ta có thể tạm dừng ở đây và so sánh kết quả của hai cấu hình.
+Trên thực tế, con số trung bình không kể được toàn bộ câu chuyện.
+Bạn cần nhìn cả phân vị cao để biết trường hợp xấu nhất xảy ra thế nào.
+Đây là lúc nhiều người vội kết luận mà chưa kiểm tra lỗi trong dữ liệu.
+Nếu một tiến trình kết thúc quá nhanh, rất có thể nó chưa làm phần việc thật.
+Hãy để ý rằng âm thanh đến trước không có nghĩa là toàn bộ clip đã sẵn sàng.
+Sau khi tua video, mọi câu thuộc lượt phát cũ đều phải bị loại bỏ.
+Trình phát chỉ được tiếp tục khi câu kế tiếp đã có đủ dữ liệu âm thanh.
+Đoạn này có nhiều câu ngắn liên tiếp, nên hàng đợi rất dễ bị quá tải.
+Khi tách nhạc chạy cùng lúc, tổng số luồng phải được giới hạn cẩn thận.
+Một chính sách ưu tiên tuyệt đối sẽ giữ giọng đọc không bị chậm thêm.
+Ngược lại, chính sách song song có thể hoàn thành nhạc nền sớm hơn.
+Không có lựa chọn nào đúng cho mọi máy nếu chúng ta chưa đo trên máy đích.
+Bây giờ tôi sẽ chuyển sang một ví dụ dài hơn để thử khả năng giữ nhịp của hệ thống.
+Câu này có nhiều dữ kiện liên tiếp, vì vậy tốc độ đọc tự nhiên sẽ chậm lại đôi chút.
+Trong một buổi trình bày thật, người nói thường thay đổi nhịp mà không báo trước.
+Nếu kết quả chỉ tốt trên một máy, chúng ta không được suy rộng sang hai máy còn lại.
+Mỗi lần đo cần ghi lại hệ điều hành, dung lượng RAM và mức tải trước khi chạy.
+Bảng kết quả cũng phải nói rõ có bao nhiêu lần thất bại và vì sao thất bại.
+Khi khoảng dao động lớn hơn khác biệt giữa hai phương án, chưa thể chọn phương án thắng.
+Đây là lý do các lượt đo phải luân phiên thay vì chạy hết một bên rồi mới chạy bên kia.
+Nếu video phải dừng dù chỉ một lần trên đoạn thoại dày, trải nghiệm đã khác hẳn.
+Cuối cùng, quyết định vẫn cần kết hợp số đo với nhận xét nghe thử của con người.
+Bản ghi đầy đủ sẽ cho phép mọi người chạy lại và kiểm chứng kết luận sau này.

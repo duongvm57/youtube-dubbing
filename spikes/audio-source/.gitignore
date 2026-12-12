@@ -1,0 +1,7 @@
+.tools/
+results/
+media/
+__pycache__/
+*.py[cod]
+videos.local.tsv
+offsets.local.tsv

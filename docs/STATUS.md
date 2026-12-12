@@ -2,15 +2,9 @@
 
 ## Đang làm
 
-Cả sáu spike đã qua review độc lập phần offline trên các nhánh riêng, chưa tích hợp vào `local-dev`. [Spike phụ đề](plan.md#spike-phụ-đề) vẫn `INCONCLUSIVE`: chưa có ma trận Chrome/Edge thật. Không dùng kết quả fixture để mở các PR tính năng.
+Cả sáu spike đã qua review độc lập phần offline và được tích hợp trên `chore/project-scaffold`. Các tên nhánh trong bảng ghi nguồn của từng spike. Chỉ cần checkout `chore/project-scaffold` để chạy cả sáu bộ công cụ.
 
-Xem thay đổi thực tế từ workspace chính, không cần đổi nhánh:
-
-```sh
-git worktree list
-git log --branches='spike/*' --not local-dev --date=short --format='%h %ad %s' -15
-git diff --stat local-dev...spike/tts-models
-```
+[Spike phụ đề](plan.md#spike-phụ-đề) vẫn `INCONCLUSIVE` vì chưa có ma trận Chrome/Edge thật. Không dùng kết quả fixture để mở các PR tính năng.
 
 | Nhánh | Đã kiểm | Việc còn lại |
 |---|---|---|
@@ -31,7 +25,7 @@ git diff --stat local-dev...spike/tts-models
 
 ## Việc tiếp theo
 
-Trên nhánh `spike/captions` tại `1973ad7`, làm theo mục “Checklist cho chủ dự án” trong `docs/spikes/captions.md`. Chọn trước 14 video có track và 1 video không có track. Đo đủ 120 hàng trên Chrome và Edge, cả đăng nhập và không đăng nhập, với hai nguồn page và server. Gửi lại kết luận và số đếm theo trình duyệt, không commit dữ liệu thật.
+Trên nhánh `chore/project-scaffold`, làm theo mục “Checklist cho chủ dự án” trong `docs/spikes/captions.md`. Chọn trước 14 video có track và 1 video không có track. Đo đủ 120 hàng trên Chrome và Edge, cả đăng nhập và không đăng nhập, với hai nguồn page và server. Gửi lại kết luận và số đếm theo trình duyệt, không commit dữ liệu thật.
 
 Mỗi trình duyệt khi đăng nhập phải đọc được ít nhất 12/14 video và nhận đúng ca không có track. Thiếu đối chiếu khi chưa đăng nhập thì bổ sung dữ liệu. Nếu không đạt ngưỡng, dừng mọi PR tính năng.
 
