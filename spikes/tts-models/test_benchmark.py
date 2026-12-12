@@ -15,6 +15,15 @@ import benchmark
 
 
 class StatisticsTest(unittest.TestCase):
+    def test_template_requests_only_applicable_local_model_settings(self):
+        directory = Path(__file__).parent
+        template = json.loads((directory / "matrix.template.json").read_text(encoding="utf-8"))
+        for machine in template["machines"]:
+            errors = benchmark.validate_config(template, directory, machine)
+            self.assertTrue(any("mdx-net-onnx.adapterConfig.modelPath" in e for e in errors))
+            self.assertEqual(any("demucs-mlx.adapterConfig.modelDir" in e for e in errors),
+                             machine["id"] == "mac-m1-pro")
+
     def test_separation_requires_valid_first_segment_and_output(self):
         sent = dict(requestId="a", startedAt=1, requestOffsetS=0)
         first = dict(type="first_segment", requestId="a", segmentIndex=0, _receivedAt=2)

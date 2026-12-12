@@ -252,6 +252,13 @@ def validate_config(config: dict[str, Any], config_dir: Path, machine: dict[str,
             if has_todo_placeholder(entry.get("licenseEvidence")):
                 errors.append(f"{collection}.{entry_id}.licenseEvidence còn placeholder hoặc trống")
             adapter_config = entry.get("adapterConfig", {})
+            if not isinstance(adapter_config, dict):
+                errors.append(f"{collection}.{entry_id}.adapterConfig phải là object")
+                continue
+            if entry.get("machines") is None or machine_id in entry["machines"]:
+                for key, value in adapter_config.items():
+                    if value is None or value == "":
+                        errors.append(f"{collection}.{entry_id}.adapterConfig.{key} trống")
             reserved = {"type", "kind", "modelId", "artifact", "threads", "voiceId"} & set(adapter_config)
             if reserved:
                 errors.append(f"{collection}.{entry_id}.adapterConfig không được override các key protocol: {sorted(reserved)}")

@@ -1,6 +1,6 @@
 # Spike model TTS và tách nền
 
-Trạng thái: **chưa đo model thật**. Hiện mới có harness lặp lại được ở [`spikes/tts-models/`](../../spikes/tts-models/README.md), fixture text/audio tổng hợp và analyzer offline. Chưa tải artifact, chưa chạy model, chưa chọn model và chưa có baseline nào. `fixtures/phrases_30.txt` là placeholder kiểm chứng harness, chưa phải 30 câu thật theo Plan.
+Trạng thái: **chưa đo model thật**. [Runner và adapter](../../spikes/tts-models/README.md) đã có đường chạy cho năm cấu hình VieNeu và ba backend tách nền. Đã kiểm giao thức bằng fixture, dùng Demucs với mạng giả và ONNX Runtime với graph tổng hợp. Chưa chạy MLX trên Mac, chưa tải trọng số, chưa chọn model và chưa có baseline. `fixtures/phrases_30.txt` là placeholder kiểm chứng harness, chưa phải 30 câu thật theo Plan.
 
 ## Kiểm chứng harness offline
 

@@ -36,6 +36,12 @@ Chỉ nhận graph một input và một output float32 `[1,4,bins,steps]`, th�
 
 Test dùng graph nhân gain stereo tổng hợp qua CPUExecutionProvider, không cần trọng số. Thêm `--with onnx --with onnxruntime` vào lệnh test Demucs để chạy cả hai adapter.
 
+## Demucs MLX trên Apple Silicon
+
+`adapterCommand`: `["python", "mlx_adapter.py"]` với `demucs-mlx==1.6.1` trên macOS arm64. Đặt `adapterConfig.modelDir` trỏ đến cache v1 đã kiểm chứng và `adapterConfig.modelName` là tên model registry. Adapter gọi trực tiếp loader safetensors, không gọi đường tự tải hoặc chuyển đổi. Dùng `threads: 1` cho một job và batch size 1; đây **không phải** giới hạn số lõi GPU. Không đặt override `separationThreads` khác 1 cho MLX.
+
+`mx.eval` đồng bộ trước khi báo hoàn thành từng đoạn. CPU và peak RSS chỉ mô tả tiến trình, không đo riêng bộ nhớ hay mức sử dụng GPU. Test Linux chỉ xác minh từ chối sai nền tảng, cộng stem và kiểm shape, chưa chạy MLX. Cần kiểm trên Mac thật trước khi dùng số liệu.
+
 ## Mục tiêu đo
 
 Với mỗi máy đích trong Plan là Oracle ARM, Mac M1 Pro và Windows Ryzen 7 7840HS, báo cáo cuối cùng phải có:

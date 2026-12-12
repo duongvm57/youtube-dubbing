@@ -42,45 +42,45 @@
       "artifact": "TODO exact artifact, revision và hash",
       "license": null,
       "licenseEvidence": "TODO URL hoặc file license của đúng artifact",
-      "adapterCommand": null,
+      "adapterCommand": ["python", "vieneu_adapter.py"],
       "threads": null,
-      "adapterConfig": {}
+      "adapterConfig": {"modelDir": null}
     },
     {
       "id": "vieneu-v3-turbo-int8",
       "artifact": "TODO exact artifact, revision và hash",
       "license": null,
       "licenseEvidence": "TODO URL hoặc file license của đúng artifact",
-      "adapterCommand": null,
+      "adapterCommand": ["python", "vieneu_adapter.py"],
       "threads": null,
-      "adapterConfig": {}
+      "adapterConfig": {"modelDir": null}
     },
     {
       "id": "vieneu-v3-nano",
       "artifact": "TODO exact artifact, revision và hash",
       "license": null,
       "licenseEvidence": "TODO URL hoặc file license của đúng artifact",
-      "adapterCommand": null,
+      "adapterCommand": ["python", "vieneu_adapter.py"],
       "threads": null,
-      "adapterConfig": {}
+      "adapterConfig": {"modelDir": null}
     },
     {
       "id": "vieneu-0p3b",
       "artifact": "TODO exact artifact, revision và hash; Plan ghi bản GGUF q4 là cc-by-nc-4.0",
       "license": null,
       "licenseEvidence": "TODO URL hoặc file license của đúng artifact",
-      "adapterCommand": null,
+      "adapterCommand": ["python", "vieneu_adapter.py"],
       "threads": null,
-      "adapterConfig": {}
+      "adapterConfig": {"modelDir": null}
     },
     {
       "id": "vieneu-0p5b",
       "artifact": "TODO exact artifact, revision và hash",
       "license": null,
       "licenseEvidence": "TODO URL hoặc file license của đúng artifact",
-      "adapterCommand": null,
+      "adapterCommand": ["python", "vieneu_adapter.py"],
       "threads": null,
-      "adapterConfig": {}
+      "adapterConfig": {"modelDir": null}
     }
   ],
   "separators": [
@@ -89,40 +89,48 @@
       "artifact": "TODO exact package/model revision và hash",
       "license": null,
       "licenseEvidence": "TODO URL hoặc file license của đúng artifact",
-      "adapterCommand": null,
+      "adapterCommand": ["python", "demucs_adapter.py"],
       "threads": null,
       "machines": [
         "oracle-arm",
         "mac-m1-pro",
         "windows-ryzen"
       ],
-      "adapterConfig": {}
+      "adapterConfig": {"modelDir": null, "modelName": null}
     },
     {
       "id": "mdx-net-onnx",
       "artifact": "TODO exact ONNX artifact, revision và hash",
       "license": null,
       "licenseEvidence": "TODO URL hoặc file license của đúng artifact",
-      "adapterCommand": null,
+      "adapterCommand": ["python", "mdx_adapter.py"],
       "threads": null,
       "machines": [
         "oracle-arm",
         "mac-m1-pro",
         "windows-ryzen"
       ],
-      "adapterConfig": {}
+      "adapterConfig": {
+        "modelPath": null,
+        "stem": null,
+        "sampleRate": null,
+        "nFft": null,
+        "hop": null,
+        "bins": null,
+        "steps": null
+      }
     },
     {
       "id": "demucs-mlx",
       "artifact": "TODO exact package/model revision và hash",
       "license": null,
       "licenseEvidence": "TODO URL hoặc file license của đúng artifact",
-      "adapterCommand": null,
-      "threads": null,
+      "adapterCommand": ["python", "mlx_adapter.py"],
+      "threads": 1,
       "machines": [
         "mac-m1-pro"
       ],
-      "adapterConfig": {}
+      "adapterConfig": {"modelDir": null, "modelName": null}
     }
   ],
   "policies": [
