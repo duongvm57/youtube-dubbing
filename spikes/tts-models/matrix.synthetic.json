@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "runId": "synthetic-offline",
+  "notes": "Chỉ kiểm chứng harness bằng adapter tổng hợp. Không phải baseline và không được dùng để chọn model.",
+  "machines": [
+    {
+      "id": "synthetic-machine",
+      "os": "offline-fixture",
+      "cpu": "synthetic",
+      "ramBytes": 1073741824
+    }
+  ],
+  "inputs": {
+    "phrasesPath": "fixtures/phrases_30.txt",
+    "speechSchedulePath": "fixtures/dense_speech_schedule.json",
+    "audioFixturePath": "fixtures/synthetic-source.wav"
+  },
+  "ttsVoiceId": "synthetic-voice",
+  "repetitions": 5,
+  "warmup": true,
+  "includeBrowserBaseline": true,
+  "browserLoadForCombined": true,
+  "timeouts": {
+    "ttsCaseS": 20,
+    "separationCaseS": 20
+  },
+  "ttsModels": [
+    {
+      "id": "synthetic-tts-fast",
+      "artifact": "synthetic-no-model",
+      "license": "not-applicable-synthetic",
+      "licenseEvidence": "fixture trong repo",
+      "adapterCommand": [
+        "python3",
+        "synthetic_adapter.py"
+      ],
+      "threads": 1,
+      "adapterConfig": {
+        "loadS": 0.002,
+        "ttfaS": 0.008,
+        "rtf": 0.004
+      }
+    },
+    {
+      "id": "synthetic-tts-slow",
+      "artifact": "synthetic-no-model",
+      "license": "not-applicable-synthetic",
+      "licenseEvidence": "fixture trong repo",
+      "adapterCommand": [
+        "python3",
+        "synthetic_adapter.py"
+      ],
+      "threads": 1,
+      "adapterConfig": {
+        "loadS": 0.003,
+        "ttfaS": 0.014,
+        "rtf": 0.007
+      }
+    }
+  ],
+  "separators": [
+    {
+      "id": "synthetic-separator",
+      "artifact": "synthetic-no-model",
+      "license": "not-applicable-synthetic",
+      "licenseEvidence": "fixture trong repo",
+      "adapterCommand": [
+        "python3",
+        "synthetic_adapter.py"
+      ],
+      "threads": 1,
+      "adapterConfig": {
+        "loadS": 0.002,
+        "separationRtf": 0.0003,
+        "outputDurationS": 600
+      }
+    }
+  ],
+  "policies": [
+    {
+      "id": "tts-absolute",
+      "type": "tts_absolute"
+    },
+    {
+      "id": "parallel-limited",
+      "type": "parallel_limited",
+      "ttsThreads": 1,
+      "separationThreads": 1
+    }
+  ]
+}

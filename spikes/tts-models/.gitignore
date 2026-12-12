@@ -1,0 +1,6 @@
+results/
+matrix.*.local.json
+local/
+fixtures/source-10min.wav
+__pycache__/
+*.py[cod]

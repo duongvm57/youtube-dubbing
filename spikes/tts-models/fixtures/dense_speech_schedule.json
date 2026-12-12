@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "kind": "dense-speech-fixture",
+  "description": "Mốc dueS tổng hợp cho đoạn thoại dày; chỉ dùng để mô phỏng, không phải transcript thật.",
+  "entries": [
+    {
+      "phraseIndex": 0,
+      "dueS": 2.0
+    },
+    {
+      "phraseIndex": 1,
+      "dueS": 3.75
+    },
+    {
+      "phraseIndex": 2,
+      "dueS": 5.37
+    },
+    {
+      "phraseIndex": 3,
+      "dueS": 7.25
+    },
+    {
+      "phraseIndex": 4,
+      "dueS": 8.95
+    },
+    {
+      "phraseIndex": 5,
+      "dueS": 10.9
+    },
+    {
+      "phraseIndex": 6,
+      "dueS": 12.58
+    },
+    {
+      "phraseIndex": 7,
+      "dueS": 14.38
+    },
+    {
+      "phraseIndex": 8,
+      "dueS": 16.1
+    },
+    {
+      "phraseIndex": 9,
+      "dueS": 18.0
+    },
+    {
+      "phraseIndex": 10,
+      "dueS": 19.65
+    },
+    {
+      "phraseIndex": 11,
+      "dueS": 21.47
+    },
+    {
+      "phraseIndex": 12,
+      "dueS": 23.23
+    },
+    {
+      "phraseIndex": 13,
+      "dueS": 24.92
+    },
+    {
+      "phraseIndex": 14,
+      "dueS": 26.85
+    },
+    {
+      "phraseIndex": 15,
+      "dueS": 28.56
+    },
+    {
+      "phraseIndex": 16,
+      "dueS": 30.4
+    },
+    {
+      "phraseIndex": 17,
+      "dueS": 32.06
+    },
+    {
+      "phraseIndex": 18,
+      "dueS": 33.85
+    },
+    {
+      "phraseIndex": 19,
+      "dueS": 35.72
+    },
+    {
+      "phraseIndex": 20,
+      "dueS": 37.46
+    },
+    {
+      "phraseIndex": 21,
+      "dueS": 39.37
+    },
+    {
+      "phraseIndex": 22,
+      "dueS": 41.0
+    },
+    {
+      "phraseIndex": 23,
+      "dueS": 42.78
+    },
+    {
+      "phraseIndex": 24,
+      "dueS": 44.64
+    },
+    {
+      "phraseIndex": 25,
+      "dueS": 46.37
+    },
+    {
+      "phraseIndex": 26,
+      "dueS": 48.26
+    },
+    {
+      "phraseIndex": 27,
+      "dueS": 49.93
+    },
+    {
+      "phraseIndex": 28,
+      "dueS": 51.74
+    },
+    {
+      "phraseIndex": 29,
+      "dueS": 53.51
+    }
+  ]
+}

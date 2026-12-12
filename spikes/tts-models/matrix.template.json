@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "runId": "template-copy-and-edit",
+  "notes": "Bản mẫu. Sao chép thành matrix của từng máy, điền artifact revision, license evidence, adapterCommand, OS và RAM trước khi chạy. Harness không tải artifact và không chọn model.",
+  "machines": [
+    {
+      "id": "oracle-arm",
+      "os": "TODO Linux distribution và kernel khi đo",
+      "cpu": "Oracle Cloud Free Tier ARM, 4 core",
+      "ramBytes": null
+    },
+    {
+      "id": "mac-m1-pro",
+      "os": "TODO macOS version khi đo",
+      "cpu": "Apple M1 Pro",
+      "ramBytes": null
+    },
+    {
+      "id": "windows-ryzen",
+      "os": "TODO Windows version khi đo",
+      "cpu": "AMD Ryzen 7 7840HS",
+      "ramBytes": null
+    }
+  ],
+  "inputs": {
+    "phrasesPath": "fixtures/phrases_30.txt",
+    "speechSchedulePath": "fixtures/dense_speech_schedule.json",
+    "audioFixturePath": "fixtures/source-10min.wav"
+  },
+  "ttsVoiceId": null,
+  "repetitions": 5,
+  "warmup": true,
+  "includeBrowserBaseline": true,
+  "browserLoadForCombined": true,
+  "timeouts": {
+    "ttsCaseS": 300,
+    "separationCaseS": 7200
+  },
+  "ttsModels": [
+    {
+      "id": "vieneu-v3-turbo-fp32",
+      "artifact": "TODO exact artifact, revision và hash",
+      "license": null,
+      "licenseEvidence": "TODO URL hoặc file license của đúng artifact",
+      "adapterCommand": null,
+      "threads": null,
+      "adapterConfig": {}
+    },
+    {
+      "id": "vieneu-v3-turbo-int8",
+      "artifact": "TODO exact artifact, revision và hash",
+      "license": null,
+      "licenseEvidence": "TODO URL hoặc file license của đúng artifact",
+      "adapterCommand": null,
+      "threads": null,
+      "adapterConfig": {}
+    },
+    {
+      "id": "vieneu-v3-nano",
+      "artifact": "TODO exact artifact, revision và hash",
+      "license": null,
+      "licenseEvidence": "TODO URL hoặc file license của đúng artifact",
+      "adapterCommand": null,
+      "threads": null,
+      "adapterConfig": {}
+    },
+    {
+      "id": "vieneu-0p3b",
+      "artifact": "TODO exact artifact, revision và hash; Plan ghi bản GGUF q4 là cc-by-nc-4.0",
+      "license": null,
+      "licenseEvidence": "TODO URL hoặc file license của đúng artifact",
+      "adapterCommand": null,
+      "threads": null,
+      "adapterConfig": {}
+    },
+    {
+      "id": "vieneu-0p5b",
+      "artifact": "TODO exact artifact, revision và hash",
+      "license": null,
+      "licenseEvidence": "TODO URL hoặc file license của đúng artifact",
+      "adapterCommand": null,
+      "threads": null,
+      "adapterConfig": {}
+    }
+  ],
+  "separators": [
+    {
+      "id": "demucs-cpu",
+      "artifact": "TODO exact package/model revision và hash",
+      "license": null,
+      "licenseEvidence": "TODO URL hoặc file license của đúng artifact",
+      "adapterCommand": null,
+      "threads": null,
+      "machines": [
+        "oracle-arm",
+        "mac-m1-pro",
+        "windows-ryzen"
+      ],
+      "adapterConfig": {}
+    },
+    {
+      "id": "mdx-net-onnx",
+      "artifact": "TODO exact ONNX artifact, revision và hash",
+      "license": null,
+      "licenseEvidence": "TODO URL hoặc file license của đúng artifact",
+      "adapterCommand": null,
+      "threads": null,
+      "machines": [
+        "oracle-arm",
+        "mac-m1-pro",
+        "windows-ryzen"
+      ],
+      "adapterConfig": {}
+    },
+    {
+      "id": "demucs-mlx",
+      "artifact": "TODO exact package/model revision và hash",
+      "license": null,
+      "licenseEvidence": "TODO URL hoặc file license của đúng artifact",
+      "adapterCommand": null,
+      "threads": null,
+      "machines": [
+        "mac-m1-pro"
+      ],
+      "adapterConfig": {}
+    }
+  ],
+  "policies": [
+    {
+      "id": "tts-absolute",
+      "type": "tts_absolute"
+    },
+    {
+      "id": "parallel-limited",
+      "type": "parallel_limited",
+      "ttsThreads": null,
+      "separationThreads": null
+    }
+  ]
+}
