@@ -13,6 +13,23 @@ import {
 } from './harness.mjs';
 import { startMockServer } from './mock-server.mjs';
 
+function evidenceWithRepetitions(evidence, repetitions) {
+  const copy = structuredClone(evidence);
+  copy.benchmarkConfig.repetitions = repetitions;
+  for (const row of copy.benchmarks) {
+    const measurementCount = row.batchesPerRun * repetitions;
+    row.repetitions = repetitions;
+    row.batchLatencyMs.count = measurementCount;
+    row.attemptLatencyMs.count = measurementCount;
+    row.wallMs.count = repetitions;
+    row.getUrlBytes.count = row.provider === 'gtx' ? measurementCount : 0;
+    row.integrity.expected = row.segmentsPerRun * repetitions;
+    row.integrity.returned = row.segmentsPerRun * repetitions;
+    row.integrity.usable = row.segmentsPerRun * repetitions;
+  }
+  return copy;
+}
+
 test('evaluation rejects malformed evidence instead of throwing', () => {
   for (const malformed of [null, undefined, 42, {}, { benchmarkConfig: null, fixture: null }]) {
     const evaluation = evaluateSpikeResults(malformed);
@@ -44,6 +61,10 @@ test('completion evaluation rejects contradictory or incomplete offline evidence
     meanAboveMax: r => { r.benchmarks[0].wallMs.meanMs = 1e10; },
     urlMaxBelowMin: r => { r.benchmarks[0].getUrlBytes.maxBytes = 1; },
     wrongRepetitions: r => { r.benchmarks[0].repetitions += 1; },
+    missingMaxRetries: r => { delete r.benchmarkConfig.maxRetries; },
+    insufficientMaxRetries: r => { r.benchmarkConfig.maxRetries = 0; },
+    nonzeroStatus429: r => { r.benchmarks[0].status429Count = 1; },
+    nonzeroBackoff: r => { r.benchmarks[0].backoffMsTotal = 250; },
     wrongSegmentCount: r => { r.benchmarks[0].segmentsPerRun += 1; },
     wrongBatchCount: r => { r.benchmarks[0].batchesPerRun += 1; },
     objectSegmentCount: r => { r.benchmarks[0].segmentsPerRun = { toString: 0 }; },
@@ -118,6 +139,90 @@ function evaluationVariants(evidence) {
     { name: 'negative', mode: 'smoke', value: negative },
   ];
 }
+
+test('completion requires at least five repetitions while shorter evidence stays smoke', async () => {
+  const evidence = JSON.parse(await readFile(new URL('./results.json', import.meta.url), 'utf8'));
+  for (const repetitions of [1, 4]) {
+    const unlabeled = evidenceWithRepetitions(evidence, repetitions);
+    assert.equal(evaluateSpikeResults(unlabeled, { mode: 'smoke' }).ok, true, `${repetitions} smoke repetitions`);
+
+    const completionEvaluation = evaluateSpikeResults(unlabeled);
+    assert.equal(completionEvaluation.ok, false, `${repetitions} repetition completion`);
+    assert.ok(completionEvaluation.failures.some((failure) => failure.includes('repetitions')));
+  }
+  for (const repetitions of [5, 6]) {
+    const completion = evidenceWithRepetitions(evidence, repetitions);
+    assert.deepEqual(evaluateSpikeResults(completion), { ok: true, failures: [] }, `${repetitions} completion repetitions`);
+  }
+});
+
+test('short smoke still validates requested fault and rate-limit evidence', async () => {
+  const evidence = JSON.parse(await readFile(new URL('./results.json', import.meta.url), 'utf8'));
+  const smoke = evidenceWithRepetitions(evidence, 1);
+  for (const [name, mutate] of [
+    ['accepted fault', r => { r.integrityScenarios[0].integrity.valid = true; }],
+    ['missing retry', r => { r.rateLimitScenarios[0].retryCount = 0; }],
+  ]) {
+    const copy = structuredClone(smoke);
+    mutate(copy);
+    const evaluation = evaluateSpikeResults(copy, { mode: 'smoke' });
+    assert.equal(evaluation.ok, false, name);
+    assert.ok(evaluation.failures.length > 0, name);
+  }
+});
+
+test('completion requires declared maxRetries to cover observed retries', async () => {
+  const evidence = JSON.parse(await readFile(new URL('./results.json', import.meta.url), 'utf8'));
+  for (const [name, mutate] of [
+    ['missing', r => { delete r.benchmarkConfig.maxRetries; }],
+    ['insufficient', r => { r.benchmarkConfig.maxRetries = 0; }],
+  ]) {
+    const copy = structuredClone(evidence);
+    mutate(copy);
+    const evaluation = evaluateSpikeResults(copy);
+    assert.equal(evaluation.ok, false, name);
+    assert.ok(evaluation.failures.some((failure) => failure.includes('maxRetries')), name);
+  }
+
+  const sufficient = structuredClone(evidence);
+  sufficient.benchmarkConfig.maxRetries = 1;
+  assert.deepEqual(evaluateSpikeResults(sufficient), { ok: true, failures: [] });
+});
+
+test('clean completion and smoke reject contradictory retry counters', async () => {
+  const evidence = JSON.parse(await readFile(new URL('./results.json', import.meta.url), 'utf8'));
+  const smoke = structuredClone(evidence);
+  smoke.benchmarkConfig.includeFaultInjection = false;
+  smoke.benchmarkConfig.evaluationMode = 'smoke';
+  smoke.integrityScenarios = [];
+  smoke.rateLimitScenarios = [];
+  for (const variant of [
+    { name: 'completion', mode: 'completion', value: evidence },
+    { name: 'smoke', mode: 'smoke', value: smoke },
+  ]) {
+    for (const [name, mutate] of [
+      ['status429Count', r => { r.benchmarks[0].status429Count = 1; }],
+      ['backoffMsTotal', r => { r.benchmarks[0].backoffMsTotal = 250; }],
+    ]) {
+      const copy = structuredClone(variant.value);
+      mutate(copy);
+      const evaluation = evaluateSpikeResults(copy, { mode: variant.mode });
+      assert.equal(evaluation.ok, false, `${variant.name}/${name}`);
+      assert.ok(evaluation.failures.length > 0, `${variant.name}/${name}`);
+    }
+  }
+});
+
+test('evaluation accepts missing evaluationMode and reports malformed label', async () => {
+  const storedEvidence = JSON.parse(await readFile(new URL('./results.json', import.meta.url), 'utf8'));
+  assert.deepEqual(evaluateSpikeResults(storedEvidence), { ok: true, failures: [] });
+
+  const malformed = structuredClone(storedEvidence);
+  malformed.benchmarkConfig.evaluationMode = { toString: 0 };
+  const malformedEvaluation = evaluateSpikeResults(malformed);
+  assert.equal(malformedEvaluation.ok, false);
+  assert.ok(malformedEvaluation.failures.some((failure) => failure.includes('evaluationMode')));
+});
 
 test('evaluation validates malformed numeric and error groups before use', async () => {
   const evidence = JSON.parse(await readFile(new URL('./results.json', import.meta.url), 'utf8'));
@@ -518,6 +623,28 @@ test('smoke evaluation rejects dirty clean smoke and wrong negative errors', asy
   const spoofedNegative = structuredClone(wrongNegative);
   spoofedNegative.benchmarks[0].errors = ['AI dịch lỗi (HTTP 5000)'];
   assert.equal(evaluateSpikeResults(spoofedNegative, { mode: 'smoke' }).ok, false);
+});
+
+test('CLI labels a one-repetition fault-injected run as smoke', async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'batch-translation-spike-'));
+  try {
+    const outputPath = path.join(directory, 'results.json');
+    const run = spawnSync(process.execPath, [
+      'spikes/batch-translation/harness.mjs',
+      outputPath,
+      '--repetitions=1',
+    ], { encoding: 'utf8' });
+    assert.equal(run.status, 0, run.stderr);
+    const results = JSON.parse(await readFile(outputPath, 'utf8'));
+    assert.equal(results.benchmarkConfig.evaluationMode, 'smoke');
+    assert.equal(results.evaluation.ok, true);
+    assert.equal(results.integrityScenarios.length, 6);
+    assert.equal(results.rateLimitScenarios.length, 2);
+    assert.equal(evaluateSpikeResults(results, { mode: 'smoke' }).ok, true);
+    assert.equal(evaluateSpikeResults(results).ok, false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });
 
 test('negative CLI smoke records expected HTTP failure evidence without completion gate', async () => {

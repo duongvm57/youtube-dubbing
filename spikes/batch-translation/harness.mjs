@@ -9,6 +9,7 @@ import { startMockServer } from './mock-server.mjs';
 const PROVIDERS = ['gtx', 'openai'];
 const BATCH_SIZES = [1, 10, 50, 100];
 const INTEGRITY_SCENARIOS = ['missing', 'duplicate', 'reorder'];
+const MIN_COMPLETION_REPETITIONS = 5;
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -861,6 +862,21 @@ function validateBenchmarkRow(row, index, config, segmentCount, repetitions, mod
   }
 
   const requireCleanRows = mode === 'completion' || config.scenario === 'ok';
+  const status429Valid = isNonNegativeInteger(row.status429Count);
+  if (!status429Valid) {
+    failures.push(`${label}: status429Count must be a non-negative integer`);
+  } else if (requireCleanRows && row.status429Count !== 0) {
+    failures.push(`${label}: clean benchmark has status429Count ${row.status429Count}`);
+  }
+  const backoffValid = isNonNegativeFiniteNumber(row.backoffMsTotal);
+  if (!backoffValid) {
+    failures.push(`${label}: backoffMsTotal must be a finite non-negative number`);
+  } else if (requireCleanRows && row.backoffMsTotal !== 0) {
+    failures.push(`${label}: clean benchmark has backoffMsTotal ${row.backoffMsTotal}`);
+  }
+  if (status429Valid && backoffValid && row.backoffMsTotal > 0 && row.status429Count === 0) {
+    failures.push(`${label}: backoffMsTotal contradicts status429Count`);
+  }
   validateIntegrity(row.integrity, label, failures, requireCleanRows
     ? { expectedTotal: segmentCount * repetitions, requireValid: true, requireDetection: true }
     : {});
@@ -961,11 +977,17 @@ export function evaluateSpikeResults(results, { mode = 'completion' } = {}) {
   if (!isNonNegativeFiniteNumber(config.mockLatencyMs)) {
     failures.push('benchmarkConfig.mockLatencyMs: must be a finite non-negative number');
   }
-  if (config.maxRetries !== undefined && !isNonNegativeInteger(config.maxRetries)) {
+  if (!isNonNegativeInteger(config.maxRetries)) {
     failures.push('benchmarkConfig.maxRetries: must be a non-negative integer');
+  }
+  if (typeof config.includeFaultInjection !== 'boolean') {
+    failures.push('benchmarkConfig.includeFaultInjection: must be boolean');
   }
   if (config.evaluationMode !== undefined) {
     expectValue(config.evaluationMode, mode, 'benchmarkConfig', 'evaluationMode', failures);
+  }
+  if (mode === 'completion' && repetitions < MIN_COMPLETION_REPETITIONS) {
+    failures.push(`benchmarkConfig.repetitions: completion requires at least ${MIN_COMPLETION_REPETITIONS}, got ${repetitions}`);
   }
   if (mode === 'completion') {
     expectValue(config.scenario, 'ok', 'benchmarkConfig', 'scenario', failures);
@@ -983,9 +1005,9 @@ export function evaluateSpikeResults(results, { mode = 'completion' } = {}) {
   );
   benchmarkRows.forEach((row, index) => validateBenchmarkRow(row, index, config, segmentCount, repetitions, mode, failures));
 
-  if (mode === 'completion') {
+  if (mode === 'completion' || config.includeFaultInjection === true) {
     if (!Array.isArray(results.integrityScenarios) || !Array.isArray(results.rateLimitScenarios)) {
-      failures.push('completion evidence: fault scenario arrays missing or malformed');
+      failures.push('fault evidence: scenario arrays missing or malformed');
     } else {
       const faultKeys = PROVIDERS.flatMap((provider) => INTEGRITY_SCENARIOS.map((scenario) => `${provider}:${scenario}`));
       const faultRows = validateExactRows(
@@ -1005,6 +1027,13 @@ export function evaluateSpikeResults(results, { mode = 'completion' } = {}) {
         failures,
       );
       rateRows.forEach((row, index) => validateRateLimitRow(row, index, segmentCount, failures));
+      if (isNonNegativeInteger(config.maxRetries)) {
+        for (const row of rateRows) {
+          if (isRecord(row) && isNonNegativeInteger(row.retryCount) && row.retryCount > config.maxRetries) {
+            failures.push(`rate limit ${displayValue(row.provider)}: retryCount ${row.retryCount} exceeds benchmarkConfig.maxRetries ${config.maxRetries}`);
+          }
+        }
+      }
     }
   }
 
@@ -1012,7 +1041,7 @@ export function evaluateSpikeResults(results, { mode = 'completion' } = {}) {
 }
 
 export async function runSpike({ repetitions = 5, mockLatencyMs = 1, scenario = 'ok', includeFaultInjection = true } = {}) {
-  const evaluationMode = scenario === 'ok' && includeFaultInjection ? 'completion' : 'smoke';
+  const evaluationMode = scenario === 'ok' && includeFaultInjection && repetitions >= MIN_COMPLETION_REPETITIONS ? 'completion' : 'smoke';
   const fixtureUrl = new URL('./fixture.json', import.meta.url);
   const fixture = JSON.parse(await readFile(fixtureUrl, 'utf8'));
   const segments = fixture.segments;
