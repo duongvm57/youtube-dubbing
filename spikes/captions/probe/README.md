@@ -20,8 +20,15 @@ Kết quả kỳ vọng là dòng `offline probe: 17/17 case pass`. Fixture dùn
 Script tìm Chromium trong `CHROMIUM_BIN`, cache Playwright hoặc các đường cài phổ biến. Fixture chính là `extension/test/fixtures/captions/standard-10min.json3` đã có sẵn; harness không sửa fixture và không nhân bản converter production. Có thể xuất thử một payload synthetic đúng schema để kiểm import:
 
 ```sh
-node spikes/captions/probe/offline-test.mjs --emit-json /tmp/probe-case.json standard195
+demo=$(mktemp -d)
+python3 spikes/captions/captions_spike.py init "$demo"
+case_id=$(awk -F, 'NR == 2 {print $1}' "$demo/videos.csv")
+node spikes/captions/probe/offline-test.mjs --emit-json "$demo/page.json" "$case_id"
+python3 spikes/captions/captions_spike.py import-case "$demo" "$demo/page.json"
+python3 spikes/captions/captions_spike.py summarize "$demo"
 ```
+
+Kết quả phải là `INCONCLUSIVE`: chỉ một nguồn của một video có số đo tổng hợp. Không nhập file demo vào bộ dữ liệu thật.
 
 ## Chạy tay trên trang player
 

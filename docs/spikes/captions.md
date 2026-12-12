@@ -69,14 +69,14 @@ Thư mục `spikes/captions/local/` đã bị ignore. Điền `videos.csv` trong
 
 Với nguồn `page`:
 
-1. Mở video trong browser thật bằng harness đo của spike. Harness cần đọc track trong player response và response timedtext của player.
+1. Mở video trong browser thật và chạy [probe trong trang](../../spikes/captions/probe/README.md) với `caseId` tương ứng trong `videos.csv`. Probe đọc player response và quan sát timedtext của player. Import JSON theo mục 6.
 2. Bật track phù hợp. Với video có nhiều ngôn ngữ, ghi ngôn ngữ đã chọn vào `notes`.
 3. Gán `read` chỉ khi payload có cue có chữ. Gán `no_track` chỉ khi player response xác nhận không có track phù hợp. Gán `track_error` khi track tồn tại nhưng payload 0 byte, bị 403, bị 429, hoặc lỗi khác.
 4. Thử `tlang=vi` trên các case nhiều ngôn ngữ hoặc có track nguồn khác tiếng Việt. Ghi kết quả vào `notes` dưới dạng `tlang_vi=read`, `tlang_vi=no_track`, hoặc `tlang_vi=track_error:<lý-do>`.
 
 Với nguồn `server`:
 
-1. Chạy đường yt-dlp của harness spike trên cùng video và cùng lựa chọn ngôn ngữ.
+1. Đo cùng video và cùng lựa chọn ngôn ngữ bằng yt-dlp. Runner phụ đề phía server chưa có; để trống hàng này cho đến khi đo được.
 2. Dùng cùng nhãn `read`, `no_track`, `track_error`. Không suy ra `no_track` từ lỗi mạng, lỗi bot-check, 403 hoặc 429.
 3. Giữ response thật ngoài repo. Chỉ nhập nhãn, số đo và ghi chú ngắn vào CSV.
 
@@ -179,5 +179,5 @@ Một bản template trống cũng đã được chạy thử qua `init` và `su
 ## Phần chưa làm trong đợt chuẩn bị này
 
 - Chưa chọn video thật và chưa đo tay trên Chrome/Edge.
-- Chưa xây harness capture timedtext, đo timestamp, prototype gộp cue ASR, hoặc runner yt-dlp cho phiên đo. Checklist giả định lead cung cấp harness đó khi bắt đầu đo.
+- Probe timedtext, đo timestamp và gộp cue ASR mới kiểm offline trên Chromium. Chưa có runner yt-dlp cho phụ đề.
 - Chưa thay fixture phụ đề của khung dự án bằng response trình duyệt thật. Việc này cần quyết định riêng vì repo hiện public và dữ liệu thật không được commit trong đợt này.
