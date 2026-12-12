@@ -115,7 +115,7 @@ class TtsEventValidationTest(unittest.TestCase):
                 self.assertIsNone(record["rtf"])
 
     def test_tts_audio_duration_must_be_finite_positive_number(self) -> None:
-        for value in (0, -1, float("nan"), float("inf"), "2", True):
+        for value in (0, -1, float("nan"), float("inf"), "2", True, 10**1000):
             events = self.valid_events()
             events[-1]["audioDurationS"] = value
             with self.subTest(audioDurationS=value):
@@ -221,6 +221,16 @@ class AudioFixtureValidationTest(unittest.TestCase):
             errors = self.validate(config)
             self.assertTrue(any("PCM16" in error for error in errors))
             self.assertTrue(any("duration" in error for error in errors))
+
+    def test_audio_fixture_rejects_partial_frame_inside_data_chunk(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "partial.wav"
+            for channels in (1, 2):
+                with self.subTest(channels=channels), wave.open(str(path), "wb") as out:
+                    out.setparams((channels, 2, 16000, 0, "NONE", ""))
+                    out.writeframes(bytes(8000 * channels * 2 + 1))
+                spec = dict(durationS=0.5, sampleRate=16000, channels=channels)
+                self.assertTrue(benchmark.audio_fixture_errors(path, spec))
 
     def test_audio_fixture_rejects_truncated_pcm_data(self) -> None:
         spec = {"durationS": 1.0, "sampleRate": 44_100, "channels": 2}
@@ -398,6 +408,44 @@ class StatisticsTest(unittest.TestCase):
 
 
 class SyntheticEndToEndTest(unittest.TestCase):
+    def test_combined_inherits_separator_label_without_filename_hint(self) -> None:
+        root = Path(__file__).parent
+        config = benchmark.read_json(root / "matrix.synthetic.json")
+        config["warmup"] = False
+        case = next(c for c in benchmark.build_cases(config, "synthetic-machine") if c["caseType"] == "combined")
+        adapter = """
+import json, sys
+for line in sys.stdin:
+    msg = json.loads(line)
+    def emit(kind, **fields):
+        print(json.dumps(dict(type=kind, requestId=msg.get('requestId'),
+                              synthetic=kind == sys.argv[1], **fields)), flush=True)
+    if msg['type'] == 'configure':
+        emit('ready')
+    elif msg['type'] == 'tts':
+        emit('start')
+        emit('first_audio')
+        emit('done', audioDurationS=1, audioBytes=32000)
+    elif msg['type'] == 'separate':
+        emit('first_segment', segmentIndex=0)
+        emit('done', outputDurationS=1, segmentCount=1)
+    elif msg['type'] == 'shutdown':
+        break
+"""
+        case["tts"]["adapterCommand"] = [sys.executable, "-c", adapter, "none"]
+        for label in ("none", "ready", "first_segment", "done"):
+            with self.subTest(label=label):
+                case["separator"]["adapterCommand"] = [sys.executable, "-c", adapter, label]
+                output = io.StringIO()
+                benchmark.run_case(case, config, root, {"id": "synthetic-machine"}, ["test"], [],
+                                   root / "fixtures/synthetic-source.wav", 1, output)
+                rows = [json.loads(line) for line in output.getvalue().splitlines()]
+                self.assertEqual(rows[-1]["errorCount"], 0)
+                self.assertEqual(rows[-1]["synthetic"], label != "none")
+                if label == "done":
+                    rows[-1]["synthetic"] = False
+                self.assertEqual(benchmark.summarize_tts(rows, [])[0]["synthetic"], label != "none")
+
     def test_synthetic_matrix_runs_and_analyzes_offline(self) -> None:
         root = Path(__file__).parent
         config = root / "matrix.synthetic.json"

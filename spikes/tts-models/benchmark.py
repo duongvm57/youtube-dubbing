@@ -183,7 +183,7 @@ def has_todo_placeholder(value: Any) -> bool:
 
 
 def finite_number(value: Any) -> bool:
-    return type(value) in (int, float) and math.isfinite(value)
+    return type(value) in (int, float) and abs(value) <= sys.float_info.max
 
 
 def positive_integer(value: Any) -> bool:
@@ -224,7 +224,8 @@ def audio_fixture_errors(path: Path, spec: Any) -> list[str]:
             final_frame = b""
             if actual_frames:
                 source.setpos(actual_frames - 1)
-                final_frame = source.readframes(1)
+                # getnframes rounds down. Read past the last frame to detect partial PCM.
+                final_frame = source.readframes(2)
     except (EOFError, OSError, wave.Error) as exc:
         return errors + [f"inputs.audioFixturePath không phải WAV đọc được: {exc}"]
     if actual_width != 2 or compression != "NONE":
@@ -234,7 +235,9 @@ def audio_fixture_errors(path: Path, spec: Any) -> list[str]:
     if actual_rate != sample_rate:
         errors.append(f"inputs.audioFixturePath sampleRate là {actual_rate}, cần {sample_rate}")
     frame_size = actual_channels * actual_width
-    if actual_frames < 1 or len(final_frame) != frame_size:
+    if len(final_frame) > frame_size:
+        errors.append("inputs.audioFixturePath chứa dữ liệu PCM dư không đủ một frame")
+    elif actual_frames < 1 or len(final_frame) != frame_size:
         errors.append("inputs.audioFixturePath bị cắt hoặc không đọc đủ frame cuối")
     tolerance_s = 0.5 / float(sample_rate)
     if abs(actual_duration - float(duration)) > tolerance_s:
@@ -614,7 +617,7 @@ def send_tts_batch(
                 "cpuS": cpu_s,
                 "rtf": rtf,
                 "error": error,
-                "synthetic": bool(done.get("synthetic")) if done else False,
+                "synthetic": any(e.get("synthetic") for e in (start_event, first, done) if e),
             }
         )
     diagnostics = {"errors": errors, "peakRssBytes": max(peaks) if peaks else None}
@@ -669,8 +672,7 @@ def collect_separation(
         error = str(done.get("error", "adapter error"))
     elif done and first_segment is None:
         error = "missing first_segment"
-    elif done and (type(output_duration) not in (int, float) or not math.isfinite(output_duration)
-                   or output_duration <= 0):
+    elif done and (not finite_number(output_duration) or output_duration <= 0):
         error = "invalid outputDurationS"
     elif done and (type(count) is not int or count != math.ceil(output_duration / 30)):
         error = "invalid segmentCount"
@@ -691,7 +693,7 @@ def collect_separation(
         "segmentCount": count if not error else None,
         "cpuS": done.get("cpuS") if done else None,
         "error": error,
-        "synthetic": bool(done.get("synthetic")) if done else False,
+        "synthetic": any(e.get("synthetic") for e in (first_segment, done) if e),
     }
     diagnostics = {"errors": errors, "peakRssBytes": done.get("peakRssBytes") if done else None}
     return record, diagnostics
@@ -759,6 +761,8 @@ def run_case(
     separation_record_written = False
     tts_load = None
     separation_load = None
+    records = []
+    separation_record = None
     tts_peak = None
     separation_peak = None
     try:
@@ -791,12 +795,12 @@ def run_case(
 
         elif case["caseType"] == "separation_only":
             sent = send_separation(clients[0], audio_path, f"sep-{repetition}", case_start)
-            record, diagnostics = collect_separation(
+            separation_record, diagnostics = collect_separation(
                 clients[0], sent, base, case_start, case_timeout(config, "separationCaseS", DEFAULT_SEPARATION_TIMEOUT_S)
             )
             case_errors.extend(diagnostics["errors"])
             separation_peak = diagnostics["peakRssBytes"]
-            write_jsonl_line(output, record)
+            write_jsonl_line(output, separation_record)
             separation_record_written = True
 
         elif case["caseType"] == "combined":
@@ -904,7 +908,8 @@ def run_case(
             "errors": case_errors,
             "errorCount": len(case_errors),
             "caseDurationS": time.monotonic() - case_start,
-            "synthetic": bool((tts_load or separation_load or {}).get("synthetic"))
+            "synthetic": any(r.get("synthetic") for r in (tts_load, separation_load, separation_record) if r)
+            or any(r.get("synthetic") for r in records)
             or uses_synthetic_adapter(case.get("tts", {}))
             or uses_synthetic_adapter(case.get("separator", {})),
         },
@@ -1082,6 +1087,7 @@ def group_key(record: dict[str, Any]) -> tuple[Any, ...]:
 
 
 def summarize_tts(records: list[dict[str, Any]], schedule: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    synthetic_groups = {group_key(record) for record in records if record.get("synthetic")}
     groups: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
     case_records: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
     for record in records:
@@ -1112,7 +1118,7 @@ def summarize_tts(records: list[dict[str, Any]], schedule: list[dict[str, Any]])
                 "separatorId": separator,
                 "policyId": policy,
                 "browserLoad": browser_load,
-                "synthetic": any(item.get("synthetic") for item in items + cases),
+                "synthetic": key in synthetic_groups,
                 "itemCount": len(items),
                 "errorCount": sum(1 for item in items if item.get("error")),
                 "diagnosticErrorCount": sum(int(case.get("errorCount") or 0) for case in cases),
