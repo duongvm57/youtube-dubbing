@@ -16,13 +16,16 @@ Trước khi đo, người chạy cần điền câu khẳng định sẽ ship, 
 
 ## Ma trận artifact và license
 
+Ngày 2026-12-12, đã đọc metadata `cardData.license`, `sha` và `siblings[].lfs.sha256` từ Hugging Face, không tải trọng số. Link dưới đây ghim revision của model card. Mỗi dòng chỉ nêu **một file đại diện**, không phải checksum toàn bộ model. Trước khi đo phải so hash của các file thực dùng với metadata của cùng revision, kể cả codec, tokenizer và voice. Không dùng license của SDK để suy ra license của trọng số.
+
 | model | artifact/revision/hash | license | license evidence | ghi chú |
 |---|---|---|---|---|
-| VieNeu v3 Turbo fp32 | — | — | — | — |
-| VieNeu v3 Turbo int8 | — | — | — | — |
-| VieNeu v3 Nano | — | — | — | — |
-| VieNeu 0.3B | — | — | — | Plan ghi bản GGUF q4 là `cc-by-nc-4.0`; cần evidence của artifact cụ thể |
-| VieNeu 0.5B | — | — | — | — |
+| VieNeu v3 Turbo fp32 | `onnx/vieneu_prefill.onnx` | Apache-2.0 | [Turbo](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/blob/b5daee790bf7f94da74232259b4d8388dd2b80a7/README.md) | `27f8b064f6b57b5448e95d095f1959588c005d614678045c2b97ecccf3b7a0f7` |
+| VieNeu v3 Turbo int8 | `onnx_int8/vieneu_prefill.onnx` | Apache-2.0 | [Turbo](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/blob/b5daee790bf7f94da74232259b4d8388dd2b80a7/README.md) | `c6a80dabf67c820de798f8deb7d4e0f37d81b5d76e33fbe20ab5a67f2d371f4e` |
+| VieNeu v3 Nano | `vector_estimator.onnx` | Apache-2.0 | [Nano](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/blob/58743fbdfbc6675cfdbe7b6f6d75489660cb16d9/README.md) | `c6c1d4398ca35d3ad1bd3f0459413d1b975d09e7f2f3a2b4493a7b92bbf6ce93` |
+| VieNeu 0.3B | `model.safetensors` | Apache-2.0 | [0.3B](https://huggingface.co/pnnbao-ump/VieNeu-TTS-0.3B/blob/406edb9e4ef94fd4ef00709df354b8f3173f61e0/README.md) | `cb366c8e3fa8bee3af2333232b57c2a71ba221e01c60bec9c8f959884215927d` |
+| VieNeu 0.3B GGUF 4-bit | `VieNeu-TTS-0_3B-Q4_0.gguf` | CC-BY-NC-4.0 | [GGUF riêng](https://huggingface.co/pnnbao-ump/VieNeu-TTS-0.3B-q4-gguf/blob/48821655ae8e7c390bd6f91e0e63127b6f9ecd16/README.md) | `d9c588db01565a9607fef7dcc3cce517f2e6c2d3e74e4ac8357d9e70de8ed897` |
+| VieNeu 0.5B | `model.safetensors` | Apache-2.0 | [0.5B](https://huggingface.co/pnnbao-ump/VieNeu-TTS/blob/6a05f88367fb3b59261160f6787f4a45fcff2c24/README.md) | `d142ffccf7983a04616a08456cd9f61632c86e76df1ef029461847b1129e2d45` |
 | Demucs CPU | — | — | — | — |
 | MDX-Net ONNX | — | — | — | — |
 | demucs-mlx | — | — | — | chỉ chạy trên Mac M1 Pro |

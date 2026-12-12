@@ -23,7 +23,7 @@ Runner xếp cả 30 request vào hàng đợi adapter ngay tại `t=0` của ca
 Không sửa trực tiếp `matrix.template.json` thành kết quả đã đo. Sao chép nó cho từng máy, ví dụ `matrix.oracle-arm.local.json`, rồi điền:
 
 1. `os` và `ramBytes` thực tế của máy.
-2. `artifact`, revision, hash, `license` và `licenseEvidence` của đúng artifact. Plan chỉ ghi sẵn một ràng buộc: bản GGUF q4 của 0.3B là `cc-by-nc-4.0`, các artifact còn lại là `apache-2.0`; runner vẫn yêu cầu evidence của artifact cụ thể.
+2. `artifact`, revision, hash, `license` và `licenseEvidence` của đúng artifact. Đối chiếu [metadata VieNeu theo revision](../../docs/spikes/tts-models.md#ma-trận-artifact-và-license). Bản 0.3B GGUF 4-bit ở repository riêng có license khác bản `model.safetensors`. Không áp license VieNeu cho model tách nền.
 3. `adapterCommand` trỏ tới adapter do người chạy cài. Harness không tự tải model, không suy đoán backend và không chọn artifact.
 4. `threads` hoặc `threadsByMachine` theo cấu hình đã tinh chỉnh. Nếu một bên chưa tinh chỉnh được, kết luận so sánh phải ghi “chưa kết luận được” theo benchmark-checklist.
 5. `ttsVoiceId` thành một giọng mẫu cố định dùng chung cho mọi model TTS. Không đổi giọng giữa các bên vì như vậy phép so sánh đo cả khác giọng, không chỉ khác model.
