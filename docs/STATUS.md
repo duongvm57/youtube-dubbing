@@ -18,7 +18,7 @@ git diff --stat local-dev...spike/tts-models
 | `spike/audio-source` | Oracle gặp bot-check ở metadata video đầu; test offline | Review lại nhận diện track và offset. Không tự thử lại khi bị chặn |
 | `spike/batch-translation` | `98bdab5`: review chưa đạt, thiếu p95 hoặc bỏ kiểm tra lỗi vẫn được công nhận | Sửa và kiểm lại bộ đánh giá trước khi đo provider thật |
 | `spike/playback-sync` | `db759a7`: review độc lập đạt phần offline. Không phát câu cũ hay tự phát lại sau pause. Giữ `pausedBy` và `epoch` | Không chốt dừng clip tại biên. AudioWorklet mất marker cuối khi cố ý trễ 100 ms. Đây không phải phép đo loa |
-| `spike/server-access` | Chromium loopback, job 62 giây qua restart 3/3 | Review; chưa xác nhận LNA, optional permission, phím thật hoặc bốn đích khác |
+| `spike/server-access` | `00d4459`: review loopback đạt. Worker mới đọc đúng job 3/3 lần, nhưng lần đọc đầu đã là `complete` | Kiểm worker mới đọc `running` trước khi job kết thúc. Chưa xác nhận LNA, quyền tùy chọn đã cấp, phím thật hoặc bốn nhóm đích khác |
 | `spike/tts-models` | `1becf22`: review chưa đạt. Runner nhận TTFA âm và thời lượng không hợp lệ. WAV mặc định mono 16 kHz không khớp adapter stereo 44,1 kHz | Kiểm thứ tự sự kiện và định dạng WAV trước khi đo. Chưa kiểm MLX trên Mac, license tách nền hoặc trọng số thật |
 
 ## Đã xong
