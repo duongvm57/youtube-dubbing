@@ -19,7 +19,7 @@ git diff --stat local-dev...spike/tts-models
 | `spike/batch-translation` | `d1ef606`: 33 test đạt trên cả dữ liệu lịch sử và bản tạo lại. `completion` yêu cầu ít nhất 5 lượt. Kịch bản HTTP 500 từ chối số liệu 429 | Chờ review bản sửa. Chưa có số đo provider thật |
 | `spike/playback-sync` | `db759a7`: review độc lập đạt phần offline. Không phát câu cũ hay tự phát lại sau pause. Giữ `pausedBy` và `epoch` | Không chốt dừng clip tại biên. AudioWorklet mất marker cuối khi cố ý trễ 100 ms. Đây không phải phép đo loa |
 | `spike/server-access` | `55700da`: review offline đạt. Trên Chromium Linux loopback, worker mới đọc đúng job từ `running` tới `complete` trong 3 lượt gốc và 6 lượt chạy lại. Harness truyền `jobId`, chưa kiểm khôi phục từ storage | Đo trên Chrome và Edge thật, gồm LNA, quyền tùy chọn, phím thật và bốn nhóm đích còn lại |
-| `spike/tts-models` | `4025d3d`: 39 test offline đạt. Runner từ chối PCM dư một phần frame và thời lượng gây tràn số. Analyzer loại cả mẫu có bộ tách nền `synthetic` khi chọn ngưỡng TTFA | Chờ review bản sửa. Chưa kiểm MLX trên Mac, license tách nền hoặc trọng số thật |
+| `spike/tts-models` | `4025d3d`: review offline đạt, 39 test qua trên bản giải nén. Analyzer loại cả mẫu có bộ tách nền `synthetic` khi chọn ngưỡng TTFA | Xác minh artifact và giấy phép từng model trước khi đo trên ba máy đích, gồm MLX trên Mac. Chưa chọn model, chính sách CPU hay ngưỡng TTFA |
 
 ## Đã xong
 
