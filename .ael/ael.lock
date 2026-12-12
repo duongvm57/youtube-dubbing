@@ -3,15 +3,31 @@
     "invariant.origin_gate_on_every_request": {
       "verifier_files": {
         "server/tests/test_origin_cors.py": {
-          "content_hash": "4a07447bfc831e6eb995e309257de8a597195e1849e2257c68da9437ad0adb66"
+          "content_hash": "c57e750d19654ef4a978cc33963ed089773f38791ccfed09e9e7d7107d9c1617"
+        }
+      }
+    },
+    "component.content_script": {
+      "signatures": {
+        "extension::src::content::player-button::mountPlayerButton": {
+          "file": "extension/src/content/player-button.ts",
+          "signature_hash": "f2a3c4e7aba326fca2dcbe52be38d3fb0d7312217f6e9fd7537e6bcd91e5f5d5"
+        }
+      }
+    },
+    "component.extension_ui": {
+      "signatures": {
+        "extension::src::ui::popup::startPopup": {
+          "file": "extension/src/ui/popup.ts",
+          "signature_hash": "fb387aaa646874e12d65dcd43ca377ce0972c1d50d1083d0d4a2bdf5afa0c397"
         }
       }
     },
     "component.server": {
       "signatures": {
-        "server::src::dubflow_server::app::origin_cors_and_request_log": {
+        "server::src::dubflow_server::app::OriginCorsAccessMiddleware::__call__": {
           "file": "server/src/dubflow_server/app.py",
-          "signature_hash": "0028d72c81a693d3ab31c030ed7a31fb9ba93ccc1121a16340e065806ed7e8de"
+          "signature_hash": "6bc9b39b14d8fa167bd74931c8354b13b0df9f0848a53cf7ac946581c67c75f8"
         }
       }
     },

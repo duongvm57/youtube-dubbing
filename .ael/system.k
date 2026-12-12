@@ -120,6 +120,7 @@ ael.Component("extension_ui") {
     statement = "Popup và trang cài đặt chọn chế độ, giọng, provider, kiểu phụ đề, URL server và token, và hiện tình trạng server."
     consumes = [ref.interface("server_api_v1")]
     uses = [
+        ael.Use(ref.component("service_worker")) { purpose = "Popup dùng lại hàm fetchServerHealth, không khởi động service worker trong trang." }
         ael.Use(ref.component("server")) { via = [ref.interface("server_api_v1")], purpose = "Kiểm health và ghép cặp từ trang mang Origin của extension, được CORS của server cho phép." }
     ]
 }
@@ -247,6 +248,11 @@ impl.Bind(ref.component("caption_model").operation("json3_to_cues")) {
 }
 impl.Bind(ref.component("content_script")) {
     owns = [impl.glob("extension/src/content/**")]
+    code = [impl.symbol("mountPlayerButton")]
+}
+impl.Bind(ref.component("extension_ui")) {
+    owns = [impl.glob("extension/src/ui/**")]
+    code = [impl.symbol("startPopup")]
 }
 impl.Bind(ref.component("main_world")) {
     owns = [impl.glob("extension/src/main-world/**")]
@@ -257,7 +263,7 @@ impl.Bind(ref.component("service_worker")) {
 }
 impl.Bind(ref.component("server")) {
     owns = [impl.glob("server/**")]
-    code = [impl.symbol("origin_cors_and_request_log")]
+    code = [impl.symbol("OriginCorsAccessMiddleware::__call__")]
 }
 impl.Bind(ref.invariant("origin_gate_on_every_request")) {
     verified_by = [impl.file("server/tests/test_origin_cors.py")]
