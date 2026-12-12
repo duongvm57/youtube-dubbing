@@ -1,6 +1,6 @@
-# Trạng thái dự án (cập nhật 2026-12-11)
+# Trạng thái dự án (cập nhật 2026-12-12)
 
-Dự án làm ở local từ 2026-12-11. Chưa có code.
+Dự án làm ở local từ 2026-12-11. Chưa có code sản phẩm. Đã có spec kiến trúc ael.
 
 ## Tài liệu
 
@@ -9,6 +9,7 @@ Dự án làm ở local từ 2026-12-11. Chưa có code.
 | [`plan.md`](plan.md) | Kế hoạch đã duyệt: kiến trúc, API, mô hình dữ liệu, PR theo thứ tự merge, câu hỏi cho chủ dự án |
 | [`decisions.md`](decisions.md) | Quyết định của chủ dự án |
 | [`tasks/project-scaffold.md`](tasks/project-scaffold.md) | Việc tiếp theo: PR khung dự án |
+| [`../.ael/system.k`](../.ael/system.k) | Spec kiến trúc ael: component, boundary và quyết định lõi. Hook pre-commit chạy `ael check` |
 | [`design/`](design/) | Thiết kế UI: popup, player, phụ đề, cài đặt |
 | [`archive/`](archive/README.md) | Ý tưởng gốc, bằng chứng, review và lịch sử của kế hoạch. Không cần đọc để làm PR. |
 
@@ -16,6 +17,7 @@ Dự án làm ở local từ 2026-12-11. Chưa có code.
 
 - Kế hoạch đã duyệt.
 - Thiết kế UI, PR #2, đã merge vào `main`.
+- Spec ael tối thiểu (2026-12-12): extension và server, content script và main-world bị cấm gọi server, một hàm json3 duy nhất, manifest không host permission, epoch. `extension/` và `server/` chưa có bind `owns`; PR khung dự án thêm bind khi có file. Pilot ael kết thúc khi spec bao phủ xong PR khung dự án.
 
 ## Việc tiếp theo
 
