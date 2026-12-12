@@ -1,0 +1,724 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-12-12T03:33:07.663Z",
+  "offlineOnly": true,
+  "measurementScope": "local mock HTTP only; not a provider baseline",
+  "environment": {
+    "node": "v24.24.0",
+    "platform": "linux",
+    "arch": "arm64",
+    "cpus": 4,
+    "loadavg": [
+      0.69,
+      0.6,
+      0.52
+    ]
+  },
+  "fixture": {
+    "segmentCount": 300,
+    "durationS": 1199.55,
+    "synthetic": true,
+    "positionMarkers": true
+  },
+  "benchmarkConfig": {
+    "repetitions": 5,
+    "batchSizes": [
+      1,
+      10,
+      50,
+      100
+    ],
+    "scenario": "ok",
+    "mockLatencyMs": 1,
+    "maxRetries": 2,
+    "backoffBaseMs": 250,
+    "backoffCapMs": 2000,
+    "includeFaultInjection": true
+  },
+  "benchmarks": [
+    {
+      "provider": "gtx",
+      "batchSize": 1,
+      "repetitions": 5,
+      "scenario": "ok",
+      "segmentsPerRun": 300,
+      "batchesPerRun": 300,
+      "attemptsPerRun": 300,
+      "batchLatencyMs": {
+        "count": 1500,
+        "minMs": 0.506,
+        "p50Ms": 1.686,
+        "p95Ms": 2.147,
+        "maxMs": 28.697,
+        "meanMs": 1.784
+      },
+      "attemptLatencyMs": {
+        "count": 1500,
+        "minMs": 0.423,
+        "p50Ms": 1.581,
+        "p95Ms": 1.959,
+        "maxMs": 25.889,
+        "meanMs": 1.664
+      },
+      "wallMs": {
+        "count": 5,
+        "minMs": 491.999,
+        "p50Ms": 508.784,
+        "p95Ms": 628.001,
+        "maxMs": 648.001,
+        "meanMs": 538.357
+      },
+      "getUrlBytes": {
+        "count": 1500,
+        "minBytes": 210,
+        "p50Bytes": 220,
+        "p95Bytes": 224,
+        "maxBytes": 224,
+        "meanBytes": 218.14
+      },
+      "backoffMsTotal": 0,
+      "status429Count": 0,
+      "errorCount": 0,
+      "errors": [],
+      "integrity": {
+        "expected": 1500,
+        "returned": 1500,
+        "usable": 1500,
+        "missing": 0,
+        "duplicate": 0,
+        "wrongOrder": 0,
+        "unknown": 0,
+        "invalid": 0,
+        "extra": 0,
+        "incomplete": 0,
+        "valid": true,
+        "detection": [
+          "position-marker"
+        ]
+      },
+      "translatedChars": 42642,
+      "outputSha256": "9ec3c8c1d79dd032771f3e72fc973b6655daad2355f9dc82cbc876d28241cc69"
+    },
+    {
+      "provider": "gtx",
+      "batchSize": 10,
+      "repetitions": 5,
+      "scenario": "ok",
+      "segmentsPerRun": 300,
+      "batchesPerRun": 30,
+      "attemptsPerRun": 30,
+      "batchLatencyMs": {
+        "count": 150,
+        "minMs": 0.62,
+        "p50Ms": 1.83,
+        "p95Ms": 1.895,
+        "maxMs": 4.384,
+        "meanMs": 1.812
+      },
+      "attemptLatencyMs": {
+        "count": 150,
+        "minMs": 0.472,
+        "p50Ms": 1.608,
+        "p95Ms": 1.67,
+        "maxMs": 4.214,
+        "meanMs": 1.61
+      },
+      "wallMs": {
+        "count": 5,
+        "minMs": 50.481,
+        "p50Ms": 55.766,
+        "p95Ms": 57.542,
+        "maxMs": 57.821,
+        "meanMs": 54.964
+      },
+      "getUrlBytes": {
+        "count": 150,
+        "minBytes": 1545,
+        "p50Bytes": 1564,
+        "p95Bytes": 1564,
+        "maxBytes": 1564,
+        "meanBytes": 1560.4
+      },
+      "backoffMsTotal": 0,
+      "status429Count": 0,
+      "errorCount": 0,
+      "errors": [],
+      "integrity": {
+        "expected": 1500,
+        "returned": 1500,
+        "usable": 1500,
+        "missing": 0,
+        "duplicate": 0,
+        "wrongOrder": 0,
+        "unknown": 0,
+        "invalid": 0,
+        "extra": 0,
+        "incomplete": 0,
+        "valid": true,
+        "detection": [
+          "position-marker"
+        ]
+      },
+      "translatedChars": 42642,
+      "outputSha256": "9ec3c8c1d79dd032771f3e72fc973b6655daad2355f9dc82cbc876d28241cc69"
+    },
+    {
+      "provider": "gtx",
+      "batchSize": 50,
+      "repetitions": 5,
+      "scenario": "ok",
+      "segmentsPerRun": 300,
+      "batchesPerRun": 6,
+      "attemptsPerRun": 6,
+      "batchLatencyMs": {
+        "count": 30,
+        "minMs": 2.119,
+        "p50Ms": 2.174,
+        "p95Ms": 2.633,
+        "maxMs": 5.453,
+        "meanMs": 2.339
+      },
+      "attemptLatencyMs": {
+        "count": 30,
+        "minMs": 1.683,
+        "p50Ms": 1.725,
+        "p95Ms": 1.979,
+        "maxMs": 4.951,
+        "meanMs": 1.857
+      },
+      "wallMs": {
+        "count": 5,
+        "minMs": 13.212,
+        "p50Ms": 13.293,
+        "p95Ms": 17.541,
+        "maxMs": 18.547,
+        "meanMs": 14.366
+      },
+      "getUrlBytes": {
+        "count": 30,
+        "minBytes": 7485,
+        "p50Bytes": 7544,
+        "p95Bytes": 7544,
+        "maxBytes": 7544,
+        "meanBytes": 7526
+      },
+      "backoffMsTotal": 0,
+      "status429Count": 0,
+      "errorCount": 0,
+      "errors": [],
+      "integrity": {
+        "expected": 1500,
+        "returned": 1500,
+        "usable": 1500,
+        "missing": 0,
+        "duplicate": 0,
+        "wrongOrder": 0,
+        "unknown": 0,
+        "invalid": 0,
+        "extra": 0,
+        "incomplete": 0,
+        "valid": true,
+        "detection": [
+          "position-marker"
+        ]
+      },
+      "translatedChars": 42642,
+      "outputSha256": "9ec3c8c1d79dd032771f3e72fc973b6655daad2355f9dc82cbc876d28241cc69"
+    },
+    {
+      "provider": "gtx",
+      "batchSize": 100,
+      "repetitions": 5,
+      "scenario": "ok",
+      "segmentsPerRun": 300,
+      "batchesPerRun": 3,
+      "attemptsPerRun": 3,
+      "batchLatencyMs": {
+        "count": 15,
+        "minMs": 2.651,
+        "p50Ms": 2.714,
+        "p95Ms": 3.737,
+        "maxMs": 4.214,
+        "meanMs": 2.961
+      },
+      "attemptLatencyMs": {
+        "count": 15,
+        "minMs": 1.89,
+        "p50Ms": 1.915,
+        "p95Ms": 2.952,
+        "maxMs": 3.37,
+        "meanMs": 2.165
+      },
+      "wallMs": {
+        "count": 5,
+        "minMs": 8.306,
+        "p50Ms": 9.229,
+        "p95Ms": 10.384,
+        "maxMs": 10.627,
+        "meanMs": 9.187
+      },
+      "getUrlBytes": {
+        "count": 15,
+        "minBytes": 14911,
+        "p50Bytes": 15019,
+        "p95Bytes": 15019,
+        "maxBytes": 15019,
+        "meanBytes": 14983
+      },
+      "backoffMsTotal": 0,
+      "status429Count": 0,
+      "errorCount": 0,
+      "errors": [],
+      "integrity": {
+        "expected": 1500,
+        "returned": 1500,
+        "usable": 1500,
+        "missing": 0,
+        "duplicate": 0,
+        "wrongOrder": 0,
+        "unknown": 0,
+        "invalid": 0,
+        "extra": 0,
+        "incomplete": 0,
+        "valid": true,
+        "detection": [
+          "position-marker"
+        ]
+      },
+      "translatedChars": 42642,
+      "outputSha256": "9ec3c8c1d79dd032771f3e72fc973b6655daad2355f9dc82cbc876d28241cc69"
+    },
+    {
+      "provider": "openai",
+      "batchSize": 1,
+      "repetitions": 5,
+      "scenario": "ok",
+      "segmentsPerRun": 300,
+      "batchesPerRun": 300,
+      "attemptsPerRun": 300,
+      "batchLatencyMs": {
+        "count": 1500,
+        "minMs": 0.658,
+        "p50Ms": 1.811,
+        "p95Ms": 1.968,
+        "maxMs": 11.029,
+        "meanMs": 1.823
+      },
+      "attemptLatencyMs": {
+        "count": 1500,
+        "minMs": 0.589,
+        "p50Ms": 1.725,
+        "p95Ms": 1.869,
+        "maxMs": 10.914,
+        "meanMs": 1.737
+      },
+      "wallMs": {
+        "count": 5,
+        "minMs": 535.867,
+        "p50Ms": 541.191,
+        "p95Ms": 567.015,
+        "maxMs": 569.446,
+        "meanMs": 548.577
+      },
+      "getUrlBytes": {
+        "count": 0,
+        "minBytes": null,
+        "p50Bytes": null,
+        "p95Bytes": null,
+        "maxBytes": null,
+        "meanBytes": null
+      },
+      "backoffMsTotal": 0,
+      "status429Count": 0,
+      "errorCount": 0,
+      "errors": [],
+      "integrity": {
+        "expected": 1500,
+        "returned": 1500,
+        "usable": 1500,
+        "missing": 0,
+        "duplicate": 0,
+        "wrongOrder": 0,
+        "unknown": 0,
+        "invalid": 0,
+        "extra": 0,
+        "incomplete": 0,
+        "valid": true,
+        "detection": [
+          "id"
+        ]
+      },
+      "translatedChars": 44442,
+      "outputSha256": "f45cd1cf8b04c082392c4ccd2cafcf1471bde22db2deb59bd5045a23d99a972b"
+    },
+    {
+      "provider": "openai",
+      "batchSize": 10,
+      "repetitions": 5,
+      "scenario": "ok",
+      "segmentsPerRun": 300,
+      "batchesPerRun": 30,
+      "attemptsPerRun": 30,
+      "batchLatencyMs": {
+        "count": 150,
+        "minMs": 0.798,
+        "p50Ms": 1.92,
+        "p95Ms": 2.409,
+        "maxMs": 3.946,
+        "meanMs": 1.974
+      },
+      "attemptLatencyMs": {
+        "count": 150,
+        "minMs": 0.689,
+        "p50Ms": 1.798,
+        "p95Ms": 2.205,
+        "maxMs": 3.822,
+        "meanMs": 1.847
+      },
+      "wallMs": {
+        "count": 5,
+        "minMs": 55.672,
+        "p50Ms": 59.711,
+        "p95Ms": 63.159,
+        "maxMs": 63.934,
+        "meanMs": 59.576
+      },
+      "getUrlBytes": {
+        "count": 0,
+        "minBytes": null,
+        "p50Bytes": null,
+        "p95Bytes": null,
+        "maxBytes": null,
+        "meanBytes": null
+      },
+      "backoffMsTotal": 0,
+      "status429Count": 0,
+      "errorCount": 0,
+      "errors": [],
+      "integrity": {
+        "expected": 1500,
+        "returned": 1500,
+        "usable": 1500,
+        "missing": 0,
+        "duplicate": 0,
+        "wrongOrder": 0,
+        "unknown": 0,
+        "invalid": 0,
+        "extra": 0,
+        "incomplete": 0,
+        "valid": true,
+        "detection": [
+          "id"
+        ]
+      },
+      "translatedChars": 44442,
+      "outputSha256": "f45cd1cf8b04c082392c4ccd2cafcf1471bde22db2deb59bd5045a23d99a972b"
+    },
+    {
+      "provider": "openai",
+      "batchSize": 50,
+      "repetitions": 5,
+      "scenario": "ok",
+      "segmentsPerRun": 300,
+      "batchesPerRun": 6,
+      "attemptsPerRun": 6,
+      "batchLatencyMs": {
+        "count": 30,
+        "minMs": 0.868,
+        "p50Ms": 2.073,
+        "p95Ms": 2.468,
+        "maxMs": 11.867,
+        "meanMs": 2.328
+      },
+      "attemptLatencyMs": {
+        "count": 30,
+        "minMs": 0.711,
+        "p50Ms": 1.87,
+        "p95Ms": 2.253,
+        "maxMs": 11.629,
+        "meanMs": 2.136
+      },
+      "wallMs": {
+        "count": 5,
+        "minMs": 10.835,
+        "p50Ms": 12.811,
+        "p95Ms": 20.158,
+        "maxMs": 21.979,
+        "meanMs": 14.126
+      },
+      "getUrlBytes": {
+        "count": 0,
+        "minBytes": null,
+        "p50Bytes": null,
+        "p95Bytes": null,
+        "maxBytes": null,
+        "meanBytes": null
+      },
+      "backoffMsTotal": 0,
+      "status429Count": 0,
+      "errorCount": 0,
+      "errors": [],
+      "integrity": {
+        "expected": 1500,
+        "returned": 1500,
+        "usable": 1500,
+        "missing": 0,
+        "duplicate": 0,
+        "wrongOrder": 0,
+        "unknown": 0,
+        "invalid": 0,
+        "extra": 0,
+        "incomplete": 0,
+        "valid": true,
+        "detection": [
+          "id"
+        ]
+      },
+      "translatedChars": 44442,
+      "outputSha256": "f45cd1cf8b04c082392c4ccd2cafcf1471bde22db2deb59bd5045a23d99a972b"
+    },
+    {
+      "provider": "openai",
+      "batchSize": 100,
+      "repetitions": 5,
+      "scenario": "ok",
+      "segmentsPerRun": 300,
+      "batchesPerRun": 3,
+      "attemptsPerRun": 3,
+      "batchLatencyMs": {
+        "count": 15,
+        "minMs": 2.114,
+        "p50Ms": 2.167,
+        "p95Ms": 2.252,
+        "maxMs": 2.258,
+        "meanMs": 2.176
+      },
+      "attemptLatencyMs": {
+        "count": 15,
+        "minMs": 1.88,
+        "p50Ms": 1.92,
+        "p95Ms": 1.991,
+        "maxMs": 1.995,
+        "meanMs": 1.925
+      },
+      "wallMs": {
+        "count": 5,
+        "minMs": 6.622,
+        "p50Ms": 6.657,
+        "p95Ms": 6.717,
+        "maxMs": 6.727,
+        "meanMs": 6.663
+      },
+      "getUrlBytes": {
+        "count": 0,
+        "minBytes": null,
+        "p50Bytes": null,
+        "p95Bytes": null,
+        "maxBytes": null,
+        "meanBytes": null
+      },
+      "backoffMsTotal": 0,
+      "status429Count": 0,
+      "errorCount": 0,
+      "errors": [],
+      "integrity": {
+        "expected": 1500,
+        "returned": 1500,
+        "usable": 1500,
+        "missing": 0,
+        "duplicate": 0,
+        "wrongOrder": 0,
+        "unknown": 0,
+        "invalid": 0,
+        "extra": 0,
+        "incomplete": 0,
+        "valid": true,
+        "detection": [
+          "id"
+        ]
+      },
+      "translatedChars": 44442,
+      "outputSha256": "f45cd1cf8b04c082392c4ccd2cafcf1471bde22db2deb59bd5045a23d99a972b"
+    }
+  ],
+  "integrityScenarios": [
+    {
+      "provider": "gtx",
+      "scenario": "missing",
+      "batchSize": 10,
+      "batchCount": 30,
+      "integrity": {
+        "expected": 300,
+        "returned": 270,
+        "usable": 270,
+        "missing": 30,
+        "duplicate": 0,
+        "wrongOrder": 0,
+        "unknown": 0,
+        "invalid": 0,
+        "extra": 0,
+        "incomplete": 0,
+        "valid": false,
+        "detection": [
+          "position-marker"
+        ]
+      },
+      "translationCount": 270,
+      "error": null
+    },
+    {
+      "provider": "gtx",
+      "scenario": "duplicate",
+      "batchSize": 10,
+      "batchCount": 30,
+      "integrity": {
+        "expected": 300,
+        "returned": 330,
+        "usable": 300,
+        "missing": 0,
+        "duplicate": 30,
+        "wrongOrder": 0,
+        "unknown": 0,
+        "invalid": 0,
+        "extra": 0,
+        "incomplete": 0,
+        "valid": false,
+        "detection": [
+          "position-marker"
+        ]
+      },
+      "translationCount": 330,
+      "error": null
+    },
+    {
+      "provider": "gtx",
+      "scenario": "reorder",
+      "batchSize": 10,
+      "batchCount": 30,
+      "integrity": {
+        "expected": 300,
+        "returned": 300,
+        "usable": 300,
+        "missing": 0,
+        "duplicate": 0,
+        "wrongOrder": 30,
+        "unknown": 0,
+        "invalid": 0,
+        "extra": 0,
+        "incomplete": 0,
+        "valid": false,
+        "detection": [
+          "position-marker"
+        ]
+      },
+      "translationCount": 300,
+      "error": null
+    },
+    {
+      "provider": "openai",
+      "scenario": "missing",
+      "batchSize": 10,
+      "batchCount": 30,
+      "integrity": {
+        "expected": 300,
+        "returned": 270,
+        "usable": 270,
+        "missing": 30,
+        "duplicate": 0,
+        "wrongOrder": 0,
+        "unknown": 0,
+        "invalid": 0,
+        "extra": 0,
+        "incomplete": 0,
+        "valid": false,
+        "detection": [
+          "id"
+        ]
+      },
+      "translationCount": 270,
+      "error": null
+    },
+    {
+      "provider": "openai",
+      "scenario": "duplicate",
+      "batchSize": 10,
+      "batchCount": 30,
+      "integrity": {
+        "expected": 300,
+        "returned": 330,
+        "usable": 300,
+        "missing": 0,
+        "duplicate": 30,
+        "wrongOrder": 0,
+        "unknown": 0,
+        "invalid": 0,
+        "extra": 0,
+        "incomplete": 0,
+        "valid": false,
+        "detection": [
+          "id"
+        ]
+      },
+      "translationCount": 330,
+      "error": null
+    },
+    {
+      "provider": "openai",
+      "scenario": "reorder",
+      "batchSize": 10,
+      "batchCount": 30,
+      "integrity": {
+        "expected": 300,
+        "returned": 300,
+        "usable": 300,
+        "missing": 0,
+        "duplicate": 0,
+        "wrongOrder": 30,
+        "unknown": 0,
+        "invalid": 0,
+        "extra": 0,
+        "incomplete": 0,
+        "valid": false,
+        "detection": [
+          "id"
+        ]
+      },
+      "translationCount": 300,
+      "error": null
+    }
+  ],
+  "rateLimitScenarios": [
+    {
+      "provider": "gtx",
+      "batchSize": 10,
+      "batchCount": 30,
+      "completedBatchCount": 30,
+      "attemptCount": 31,
+      "retryCount": 1,
+      "status429Count": 1,
+      "successfulRequestsBeforeFirst429": 3,
+      "backoffMs": 1000,
+      "retryAfterMs": 1000,
+      "wallMs": 1056.191,
+      "error": null
+    },
+    {
+      "provider": "openai",
+      "batchSize": 10,
+      "batchCount": 30,
+      "completedBatchCount": 30,
+      "attemptCount": 31,
+      "retryCount": 1,
+      "status429Count": 1,
+      "successfulRequestsBeforeFirst429": 3,
+      "backoffMs": 1000,
+      "retryAfterMs": 1000,
+      "wallMs": 1058.438,
+      "error": null
+    }
+  ],
+  "evaluation": {
+    "ok": true,
+    "failures": []
+  }
+}
