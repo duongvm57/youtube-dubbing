@@ -1,4 +1,4 @@
-import { chromium } from "../../.agents/skills/verify/node_modules/playwright/index.mjs";
+const PLAYWRIGHT_MODULE = "../../.agents/skills/verify/node_modules/playwright/index.mjs";
 
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 const YOUTUBE_HOME = "https://www.youtube.com/";
@@ -262,7 +262,10 @@ export async function openSession(endpoint, browser, auth, options = {}) {
   const timeouts = { ...DEFAULT_TIMEOUTS, ...(options.timeouts || {}) };
   const log = typeof options.log === "function" ? options.log : (message) => console.log(message);
   const connectOverCdp = options.connectOverCDP ||
-    ((url, connectOptions) => chromium.connectOverCDP(url, connectOptions));
+    (async (url, connectOptions) => {
+      const { chromium } = await import(PLAYWRIGHT_MODULE);
+      return chromium.connectOverCDP(url, connectOptions);
+    });
 
   let cdpBrowser;
   try {
