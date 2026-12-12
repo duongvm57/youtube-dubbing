@@ -13,7 +13,7 @@ Tab YouTube
  ├─ service worker: gọi server tại ServerEndpoint.url, gọi dịch (gtx / kiểu OpenAI),
  │     cache bản dịch (IndexedDB), chrome.commands, settings
  └─ popup + trang cài đặt: chế độ, giọng, provider, key, âm lượng, kiểu phụ đề,
-       URL server (mặc định local) + token
+       URL server (hosted khi phát hành, local khi phát triển) + token
             │ HTTP(S) tới URL người dùng chọn: Bearer + Origin nếu có + Host theo danh sách
             │ server trả CORS cho chrome-extension://*, extension không cần host permission
 Server (Python, FastAPI/uvicorn). Một bản build, chạy ở ba chỗ:
@@ -61,7 +61,7 @@ PR khung dự án khai báo các type này trước mọi logic.
   - `private`: RFC 1918, `100.64.0.0/10`, link-local `169.254.0.0/16`, IPv6 ULA `fc00::/7` (gồm dải Tailscale `fd7a:115c:a1e0::/48`), link-local `fe80::/10`, tên một nhãn không có dấu chấm (tên MagicDNS ngắn như `lap-330`, tên máy trong LAN), và tên có hậu tố `.ts.net`, `.local`, `.home.arpa`, `.lan`, `.internal`. Một tên một nhãn có thể được search domain giải ra IP công cộng. Kế hoạch vẫn coi nó là `private` và chấp nhận rủi ro này.
   - `public`: mọi đích khác. `public` bắt buộc dùng `https://`.
   - UI (nhắc HTTP dạng rõ, nội dung thông báo lỗi) và phần chẩn đoán chỉ đọc `kind`, không tự phân tích lại URL.
-  - Cài đặt lưu `serverUrl: string | null`. `null` nghĩa là dùng hằng `DEFAULT_SERVER_URL` (v1: `http://127.0.0.1:8765`; port này do agent chọn, đổi được, không cần hỏi). Bản phát hành đổi hằng thì người chưa tự đặt URL theo URL mới, còn người tự đặt giữ URL của mình.
+  - Cài đặt lưu `serverUrl: string | null`. `null` dùng `DEFAULT_SERVER_URL` của bản build. Khi hosted server sẵn sàng, bản phát hành dùng URL HTTPS của nó. Bản dev dùng `http://127.0.0.1:8765`. Chọn local thì lưu URL cụ thể để không tự đổi sang hosted sau update. Không chuyển token giữa hai origin.
 - `Principal{id, role: owner | user}` ở server: kết quả duy nhất của bước giải credential. v1 chỉ có token, và token cho `role: owner`. Endpoint chỉ đọc `Principal`, không bao giờ đọc thẳng loại credential.
 - `PlaybackState{mode: off|subsOnly|dub, epoch, pausedBy: none|user|waitingForDub|ad, userRate, appliedRate}`.
   - Tua, đổi video hay đổi cài đặt đều tăng `epoch`. Clip mang epoch cũ bị bỏ.
@@ -131,14 +131,15 @@ Spike gọi server chọn một trong ba đường. Mặc định đề xuất l
 
 - **Nguồn audio nằm ở server**, lấy bằng yt-dlp. Extension không tự lấy được audio từ player response, vì format audio đi qua SABR và không có URL.
   - yt-dlp ghim phiên bản và có lệnh cập nhật riêng.
-  - Tải audio bằng yt-dlp trái điều khoản YouTube. Chủ dự án cần chấp nhận việc này (câu hỏi "yt-dlp").
+  - Tải audio bằng yt-dlp trái điều khoản YouTube. Chủ dự án đã chấp nhận cho mục đích cá nhân, xem [Product Decisions](decisions.md).
   - Server ở máy thuê có thể bị YouTube chặn IP datacenter. v1 không giải rủi ro này. Thiết kế không chặn hướng giải sau này: cache theo `videoId` dùng chung cho mọi người dùng, và nguồn audio là một interface bên trong server, đổi được mà không đổi API.
-- **Phụ đề có hai nguồn**: trong trang trước, server yt-dlp dự phòng. Spike phụ đề quyết định làm hay không, theo ngưỡng ở câu hỏi "Ngưỡng của spike phụ đề". Chromium tự động không lấy được phụ đề YouTube thật, nên lệnh verify tự động dùng trang fixture. YouTube thật kiểm bằng profile có giao diện trên máy người dùng.
+- **Phụ đề có hai nguồn**: trong trang trước, server yt-dlp dự phòng. [Spike phụ đề](#spike-phụ-đề) quyết định có tiếp tục hay không. Verify dùng fixture; YouTube thật kiểm bằng profile có giao diện trên máy người dùng.
 - **TTS và tách nền có thể tranh CPU.** Chính sách mặc định đề xuất: server ưu tiên TTS, chỉ tách nền khi hàng đợi TTS rỗng. Spike model đo hai chính sách rồi chọn. Không giả định Mac nhanh hơn về TTS. Mac vẫn cài native.
 - **Model TTS**: ứng viên là v3 Turbo, v3 Nano, 0.3B và 0.5B. Giấy phép ghi theo từng artifact: bản GGUF q4 của 0.3B là cc-by-nc-4.0, các bản còn lại là apache-2.0.
 - **Câu cũ bị chặn bằng `epoch` ở client.** Huỷ việc ở server chỉ để tiết kiệm CPU.
-- **Khớp nhịp** theo công thức bản mẫu: khi A > V, `cVideo = 2V/(V+A)` và `cAudio = 2A/(V+A)`, clamp video 0,75–1,25 và giọng 0,9–1,5, rồi nhân với tốc độ người xem. Giới hạn tuyệt đối chờ câu hỏi "Giới hạn khớp nhịp".
-- **Phím tắt**: Alt+D là phím vào thanh địa chỉ trên Chrome và Edge. Trên Chromium 160 Linux, Alt+D bị bỏ khi đăng ký. Windows, Mac và Edge chưa thử. Chủ dự án chọn phím (câu hỏi "Phím tắt").
+- **Khớp nhịp**: lead chọn giữ giới hạn tương đối của bản mẫu để tôn trọng tốc độ người xem. Khi A > V, `cVideo = 2V/(V+A)` và `cAudio = 2A/(V+A)`, clamp video 0,75–1,25 và giọng 0,9–1,5, rồi nhân với tốc độ người xem. Không áp thêm trần tuyệt đối.
+- **Phím tắt**: lead chọn `Ctrl+Shift+Y` (`Command+Shift+Y` trên macOS) để tránh `Alt+D` của thanh địa chỉ. Spike gọi server kiểm tra đăng ký thực tế. Tooltip hiển thị shortcut do `chrome.commands.getAll()` trả về, không ghi cứng phím.
+- **Trình duyệt**: lead chọn Chrome và Edge Stable hiện tại và một bản Stable liền trước làm phạm vi hỗ trợ ban đầu. Ghi phiên bản cụ thể khi chạy spike, không coi target esbuild là bằng chứng tương thích.
 - **Server chưa chạy hoặc đang nạp model**: "Chỉ phụ đề" chạy không cần server, vì dịch chạy trong extension. Chế độ lồng tiếng báo "server chưa chạy" hoặc "đang nạp model". Server local thì kèm lệnh khởi động. Server ở máy khác thì kèm URL đang dùng và lý do: không kết nối được, sai token, hoặc HTTP bị từ chối. Agent chọn cách này, đảo lại được.
 - **Quảng cáo**: dừng giọng và nền khi player có `.ad-showing`.
 - **Chuyển video SPA và Shorts** cần xử lý riêng. Shorts có PR riêng.
@@ -147,8 +148,7 @@ Spike gọi server chọn một trong ba đường. Mặc định đề xuất l
 - **WSL**: Chrome trên Windows gọi server trong WSL2 qua localhost forwarding. Docker trên Windows cần `-p 127.0.0.1:port:port`. Spike cài kiểm.
 - **Gỡ cài đặt**: server đặt `HF_HOME` trỏ vào thư mục dự án.
 - **Verify** dùng Chromium của Playwright. Edge kiểm tay.
-- **Bỏ âm nền là lật dòng 11 của `decisions.md`.** Nếu spike nguồn audio khuyến nghị bỏ, báo cáo phải kèm bằng chứng (tỉ lệ lỗi yt-dlp từ IP nhà, hoặc thời gian tách đo ở spike model). Chủ dự án phải đồng ý sửa `decisions.md` trước khi PR tách nền và PR phát nhạc nền bị gỡ khỏi kế hoạch.
-- **Server chọn được lật một phần dòng 4 của `decisions.md`** ("server local trên máy mỗi người dùng"). Kế hoạch theo ý mới. `decisions.md` cần sửa cho khớp (câu hỏi "Sửa decisions.md dòng 4").
+- **Âm nền**: nếu CPU không theo kịp thì chuẩn bị trước, không tự bỏ tính năng. Nếu không lấy được nguồn audio, báo bằng chứng để chủ dự án quyết định.
 - **Để sau, thiết kế không được chặn:**
   - Ai được dùng server host và hạn mức: thêm role và hạn mức tại `Principal`. Hàng đợi TTS đã khoá theo `(principal.id, sid)` từ v1.
   - Đăng nhập tài khoản: chỉ thêm một loại credential. `/v1/health` đã trả `authModes` để extension biết lúc nào hiện nút đăng nhập.
@@ -180,9 +180,9 @@ Spike gọi server chọn một trong ba đường. Mặc định đề xuất l
 | 12 | Phụ đề qua server | `feat(server): nguồn phụ đề dự phòng qua yt-dlp` | API lõi server, Spike nguồn audio, Spike phụ đề |
 | 13 | Lấy phụ đề | `feat(extension): lấy phụ đề và gộp câu` | Khung dự án, Spike phụ đề, Ghép cặp server, Phụ đề qua server |
 | 14 | Provider dịch | `feat(extension): provider dịch` (chờ duyệt) | Lấy phụ đề, Spike dịch theo batch |
-| 15 | Chế độ chỉ phụ đề | `feat(extension): chế độ chỉ phụ đề, nút player, phím tắt` (chờ duyệt) | Ghép cặp server, Provider dịch, Spike gọi server từ extension, câu hỏi Phím tắt |
+| 15 | Chế độ chỉ phụ đề | `feat(extension): chế độ chỉ phụ đề, nút player, phím tắt` (chờ duyệt) | Ghép cặp server, Provider dịch, Spike gọi server từ extension |
 | 16 | Scheduler lồng tiếng | `feat(extension): scheduler phát lồng tiếng` (chờ duyệt) | Hàng đợi TTS, Chế độ chỉ phụ đề, Spike đồng bộ phát |
-| 17 | Khớp nhịp | `feat(extension): khớp nhịp` (chờ duyệt) | Scheduler lồng tiếng, câu hỏi Giới hạn khớp nhịp |
+| 17 | Khớp nhịp | `feat(extension): khớp nhịp` (chờ duyệt) | Scheduler lồng tiếng |
 | 18 | Tách nền | `feat(server): lấy nguồn audio, tách nền, cache nền theo đoạn` | Hàng đợi TTS, Spike nguồn audio, Spike model TTS và tách nền |
 | 19 | Phát nhạc nền | `feat(extension): chuyển sang nhạc nền` (chờ duyệt) | Scheduler lồng tiếng, Tách nền, Spike đồng bộ phát |
 | 20 | Trần cache | `feat(server): trần dung lượng cache và xoá LRU` | Hàng đợi TTS, Tách nền |
@@ -224,20 +224,22 @@ Nội dung và tiêu chí xong ở [`tasks/project-scaffold.md`](tasks/project-s
 Thư mục `spikes/audio-source/`, báo cáo `docs/spikes/audio-source.md`.
 
 - **Làm**: 20 video (gồm 1 video tự đăng 10 phút có 2 audio track), chạy từ máy nhà của chủ dự án. Có và không Deno, không cookie. Kịch bản bật ở phút 6 rồi tua về phút 2. tabCapture chỉ làm đối chứng.
-- **Xong khi**: bảng 20 dòng ghi thành công hay lỗi, lý do (403, 429, bot-check), giây đến khi có đủ file, đúng track không, offset so với hình (ms). Số request liên tiếp trước khi gặp 429. Khuyến nghị: nền v1 có, chỉ khi xem lại, hay bỏ. Nếu "bỏ", báo cáo ghi rõ là đề xuất lật dòng 11 của `decisions.md` kèm bằng chứng.
+- **Đối chiếu**: thử lại trên Oracle ARM không cookie để nhận diện lỗi riêng của IP datacenter. Ghi riêng kết quả, không thay số đo từ máy nhà. Nếu nguồn đòi cookie thì ghi nhận lỗi và báo chủ dự án.
+- **Xong khi**: bảng 20 dòng ghi thành công hay lỗi, lý do (403, 429, bot-check), giây đến khi có đủ file, đúng track không, offset so với hình (ms). Số request liên tiếp trước khi gặp 429. Phân biệt lỗi lấy nguồn với tốc độ tách nền.
 
 ### Spike phụ đề
 
 Thư mục `spikes/captions/`, báo cáo `docs/spikes/captions.md`. Spike này quyết định làm hay không.
 
 - **Làm**: 15 video kênh khác (manual, ASR, nhiều ngôn ngữ, có `vi`, không phụ đề, Shorts) trên Chrome và Edge thật, đăng nhập và không đăng nhập. Hai nguồn: trong trang (chặn response timedtext của player, đọc player response) và server yt-dlp. Thử `tlang=vi`. SPA 5 video liên tiếp. Prototype gộp cue ASR. Kiểm ba giả thuyết vì sao timedtext trả 0 byte khi chạy tự động: headless bị nhận diện, IP bị chặn, hay dạng request. Thay fixture của khung dự án bằng response ghi từ trình duyệt thật.
-- **Xong khi**: mỗi video × nguồn có một nhãn: đọc được, không có track, hoặc có track nhưng lỗi (0 byte, 403, 429). Có cue của phút kế tiếp trước khi phát tới không. Lệch timestamp sau tua (ms). Số cue có chữ và số segment sau gộp (baseline gộp: track ASR TED 20 phút có 584 cue có chữ, trung vị 3,52 s). Thời gian tới cue đầu tiên của từng nguồn, p50 và p95. Quyết định làm hay không theo ngưỡng ở câu hỏi "Ngưỡng của spike phụ đề".
+- **Xong khi**: mỗi video × nguồn có một nhãn: đọc được, không có track, hoặc có track nhưng lỗi (0 byte, 403, 429). Có cue của phút kế tiếp trước khi phát tới không. Lệch timestamp sau tua (ms). Số cue có chữ và số segment sau gộp (baseline gộp: track ASR TED 20 phút có 584 cue có chữ, trung vị 3,52 s). Thời gian tới cue đầu tiên của từng nguồn, p50 và p95.
+- **Go/no-go do lead chọn**: trong 15 video, chọn trước 14 video có track và 1 ca đối chứng không có phụ đề. Trên từng trình duyệt có đăng nhập, phải đọc được ít nhất 12/14 qua một trong hai nguồn và nhận đúng ca không có track. Chạy không đăng nhập để đối chiếu. Thiếu dữ liệu thì chưa kết luận; không tính lỗi tải là không có track.
 
 ### Spike model TTS và tách nền
 
-Thư mục `spikes/tts-models/`, báo cáo `docs/spikes/tts-models.md`. Cần danh sách máy thật (câu hỏi "Máy đo").
+Thư mục `spikes/tts-models/`, báo cáo `docs/spikes/tts-models.md`. Dùng ba máy trong [Product Decisions](decisions.md) cho cả spike model và spike cài. Ghi OS và RAM thực tế khi đo.
 
-- **Làm**: máy CPU yếu nhất và Mac đích. TTS: v3 Turbo fp32 và int8, v3 Nano, 0.3B, 0.5B, ghi giấy phép từng artifact. Tách: Demucs CPU, MDX-Net ONNX, demucs-mlx trên Mac. Chạy riêng, rồi chạy cùng nhau trong lúc Chrome phát 1080p, với hai chính sách: ưu tiên TTS tuyệt đối, và song song có giới hạn luồng. 30 câu thật và 1 file 10 phút. Áp skill `benchmark-checklist`.
+- **Làm**: TTS: v3 Turbo fp32 và int8, v3 Nano, 0.3B, 0.5B, ghi giấy phép từng artifact. Tách: Demucs CPU, MDX-Net ONNX, demucs-mlx trên Mac. Chạy riêng, rồi chạy cùng nhau trong lúc Chrome phát 1080p, với hai chính sách: ưu tiên TTS tuyệt đối, và song song có giới hạn luồng. 30 câu thật và 1 file 10 phút. Áp skill `benchmark-checklist`.
 - **Xong khi**: mỗi tổ hợp có giây nạp, TTFA p50 và p95, RTF, RAM đỉnh, số lần và tổng giây video phải dừng trên đoạn thoại dày (mô phỏng lịch phát), giây đến đoạn nền đầu tiên, giây tách hết file, nhận xét nghe thử. Chọn model cho từng loại máy và chính sách ưu tiên CPU.
   - Đặt ngưỡng `maxTtfaIncrease`: mức tăng TTFA p95 cho phép khi tách nền chạy cùng TTS so với TTS chạy riêng. Lấy bằng mức tăng lớn nhất mà số lần dừng mô phỏng trên đoạn thoại dày vẫn bằng 0 với chính sách đã chọn. Nếu không suy ra được, dùng 25% (đề xuất, chưa có số đo nào đứng sau).
   - Các số này là baseline cho perf của API lõi server, Hàng đợi TTS, Scheduler lồng tiếng và Tách nền.
@@ -250,7 +252,7 @@ Thư mục `spikes/server-access/`, báo cáo `docs/spikes/server-access.md`.
   - Kiểm Local Network Access. Ghi header Host, Origin, `Sec-Fetch-Site` mà server nhận theo từng ngữ cảnh gọi (service worker, iframe, content script, trang) và từng method. Kiểm token.
   - Service worker chết rồi sống lại giữa job hơn 60 s.
   - Ba đường phát A, B, C với clip 200 KB và đoạn nền 30 s.
-  - Alt+D và các phím thay thế trên Windows, Linux, Mac.
+  - Kiểm tra `Ctrl+Shift+Y` trên Windows và Linux, `Command+Shift+Y` trên Mac. Xác nhận lệnh đăng ký được và hoạt động trên cả Chrome và Edge.
   - Ma trận đích server, với server chạy trên một máy thứ hai thật: (1) `127.0.0.1`; (2) IP LAN qua HTTP; (3) Tailscale qua HTTP, cả IP 100.x lẫn tên MagicDNS; (4) Tailscale HTTPS qua `tailscale serve`, ghi Host header mà server nhận sau proxy; (5) tên miền HTTPS sau reverse proxy.
   - Mỗi đích chạy 4 biến thể manifest: không host permission; `host_permissions` chỉ cho loopback; `optional_host_permissions` đã cấp bằng nút "Lưu" trên trang cài đặt; `optional_host_permissions` chưa cấp. Server bật CORS cho `chrome-extension://*`.
   - Tái dùng harness ở `docs/archive/prototypes/server-reachability/` (chỉ có ở máy local), thêm Chrome bản thương hiệu và Edge chạy có giao diện.
@@ -352,7 +354,7 @@ Thư mục `spikes/install/`, báo cáo `docs/spikes/install.md`.
 
 **Thay đổi**: mục "Server" trong trang cài đặt và một popup tối thiểu.
 
-- Ô URL server thay cho ô port, mặc định `DEFAULT_SERVER_URL` (local), kèm nút "Dùng mặc định" để đưa `serverUrl` về `null`. Ô token, nút "Kiểm tra", trạng thái server.
+- Ô URL server thay cho ô port. "Dùng mặc định" đưa `serverUrl` về `null` để dùng `DEFAULT_SERVER_URL` của bản build. "Máy này" lưu URL local riêng. Ô token, nút "Kiểm tra", trạng thái server.
 - Khi lưu, URL được phân loại thành `ServerEndpoint`. `public` + `http://` bị từ chối với lời nhắn ở luật 6 của mục "Truy cập server". `private` + `http://` thì lưu được. Nếu đích không phải IP Tailscale hay `*.ts.net` thì kèm dòng nhắc token có thể đi qua mạng dạng rõ.
 - "Kiểm tra" gọi `/v1/health` không token (server có trả lời không, model đã `ready` chưa, `authModes` là gì), rồi gọi `/v1/voices` có token (token có đúng không). Health trả 403 với `error: host_not_allowed` thì dừng ở đó và hiện "Server đang chạy nhưng không nhận tên `<host>`. Thêm `<URL>` vào `YD_PUBLIC_URLS` của server, hoặc dùng URL mà installer đã in ra." Không gọi tiếp `/v1/voices`, vì request có token sẽ chỉ ra `Failed to fetch`.
 - Service worker là nơi duy nhất gọi server. Nó gắn Bearer vào mọi request trừ `/v1/health`, và không bao giờ gửi token tới URL khác URL đã lưu.
@@ -446,7 +448,7 @@ Thư mục `spikes/install/`, báo cáo `docs/spikes/install.md`.
 
 Chờ duyệt: popup chọn provider, ô key, xin optional host permission.
 
-**Thay đổi**: gtx mặc định, API kiểu OpenAI (URL, key, model, xin optional host permission), cache bản dịch, thông báo lỗi, backoff theo spike dịch.
+**Thay đổi**: cho chọn phụ đề Việt thủ công nếu có hoặc dịch track gốc bằng Google (gtx mặc định) hay AI kiểu OpenAI (URL, key, model, xin optional host permission). Dùng thẳng bản Việt thì không gọi provider. `tlang=vi` chỉ là thử nghiệm của spike. Cache theo track nguồn và provider, thông báo lỗi, backoff theo spike dịch. Cloud Translation Basic chỉ dùng khi người dùng chủ động cấu hình, không tự chuyển sang dịch trả phí khi gặp 429.
 
 **Kết quả nhìn thấy**: chọn provider trong popup, phụ đề dịch xuất hiện. Lỗi hiện thông báo cụ thể.
 
@@ -458,7 +460,7 @@ Chờ duyệt: popup chọn provider, ô key, xin optional host permission.
 
 ### Chế độ chỉ phụ đề
 
-**Thay đổi**: overlay song ngữ hoặc chỉ bản dịch, cỡ chữ, màu, vị trí. Nút trên player, phím tắt theo câu hỏi "Phím tắt". Popup đầy đủ, mở rộng popup của PR ghép cặp server. Chế độ chỉ phụ đề không cần server. Popup hiện server đang dùng: loại (máy này, mạng riêng, internet) và host, không hiện token. Khi server không trả lời, nút "Lồng tiếng" bị khoá kèm lý do theo `ServerEndpoint.kind` (local: lệnh khởi động; máy khác: URL và lỗi), còn "Chỉ phụ đề" vẫn bật được.
+**Thay đổi**: overlay song ngữ hoặc chỉ bản dịch, cỡ chữ, màu, vị trí. Nút trên player và phím tắt theo mục [Quyết định sản phẩm](#quyết-định-sản-phẩm). Popup đầy đủ, mở rộng popup của PR ghép cặp server. Chế độ chỉ phụ đề không cần server. Popup hiện server đang dùng: loại (máy này, mạng riêng, internet) và host, không hiện token. Khi server không trả lời, nút "Lồng tiếng" bị khoá kèm lý do theo `ServerEndpoint.kind` (local: lệnh khởi động; máy khác: URL và lỗi), còn "Chỉ phụ đề" vẫn bật được.
 
 **Kết quả nhìn thấy**: tắt server, bật "Chỉ phụ đề", phụ đề dịch hiện đúng lúc.
 
@@ -482,14 +484,14 @@ Chờ duyệt: popup chọn provider, ô key, xin optional host permission.
 
 ### Khớp nhịp
 
-**Thay đổi**: chỉnh tốc độ giọng và video có giới hạn, theo công thức ở mục 7 của báo cáo reverse `youtube-dubbing-playback-state-machine.md` (tóm tắt ở mục "Quyết định sản phẩm") và giới hạn của câu hỏi "Giới hạn khớp nhịp". Chỉ một chế độ: giá trị số thực không làm tròn. Không sao chép marker `+0.001` và chế độ hai chữ số của bản mẫu. Tốc độ tự đặt được nhận ra qua `appliedRate`.
+**Thay đổi**: chỉnh tốc độ giọng và video theo công thức và giới hạn tương đối ở mục [Quyết định sản phẩm](#quyết-định-sản-phẩm). Dùng số thực không làm tròn. Không sao chép marker `+0.001` và chế độ hai chữ số của bản mẫu. Tốc độ tự đặt được nhận ra qua `appliedRate`.
 
 **Kết quả nhìn thấy**: câu tiếng Việt dài hơn câu gốc được đọc nhanh hơn và video chậm lại vừa đủ.
 
 **Unit**, tách hai nhóm:
 
 - Công thức thuần, sai số 1e−9, lấy hệ số thô (trước clamp) từ bảng ca thử ở mục 9 của báo cáo reverse `youtube-dubbing-playback-state-machine.md`: ca 11 (V = 4, A = 6) → 0,8 và 1,2; ca 13 (V = 1, A = 9) → 0,2 và 1,8; ca 14 → c ≈ 0,7384615385, audio A ≈ 1,1076923077, B ≈ 1,4769230769.
-- Clamp và setter, tính theo giới hạn của câu hỏi "Giới hạn khớp nhịp", không theo giá trị có marker của bản mẫu. Ví dụ nếu giữ giới hạn bản mẫu: ca 13 ở tốc độ 2× cho video `0,75 × 2 = 1,5` và giọng `1,5 × 2 = 3,0`. Nếu đặt trần tuyệt đối giọng 1,5×, giọng của ca 13 là 1,5. Test setter đọc lại `video.playbackRate` thật trên trang fixture và so với giá trị mong đợi, sai số 1e−6.
+- Clamp và setter: ca 13 ở tốc độ 2× cho video `0,75 × 2 = 1,5` và giọng `1,5 × 2 = 3,0`. Test setter đọc lại `video.playbackRate` thật trên trang fixture và so với giá trị mong đợi, sai số 1e−6.
 
 **Live**: trên video chuẩn có giọng giả dài hơn câu gốc, không câu nào đè lên câu sau quá 0,3 s. Khi tắt, `playbackRate` trở về đúng tốc độ người dùng chọn.
 
@@ -509,7 +511,7 @@ Chờ duyệt: popup chọn provider, ô key, xin optional host permission.
 
 ### Phát nhạc nền
 
-**Thay đổi**: đoạn có nền thì tắt tiếng video, phát nền đồng bộ. Đoạn chưa có thì hạ nhỏ tiếng gốc. Xem lại dùng cache ngay.
+**Thay đổi**: đoạn có nền thì tắt tiếng video, phát nền đồng bộ. Đoạn chưa có thì hạ nhỏ tiếng gốc. Xem lại dùng cache ngay. Nếu spike model cho thấy CPU tách chậm hơn realtime, thêm nút "Chuẩn bị trước" để tách nền cho video trước khi xem.
 
 **Kết quả nhìn thấy**: đang nghe tiếng gốc nhỏ, tới đoạn đã có nền thì chuyển sang nền không lời.
 
@@ -521,7 +523,7 @@ Chờ duyệt: popup chọn provider, ô key, xin optional host permission.
 
 ### Trần cache
 
-**Thay đổi**: trần chỉnh được, xoá theo lần dùng cuối, `GET /v1/cache` và `DELETE /v1/cache/{key}`.
+**Thay đổi**: `cacheLimitBytes` mặc định 5 GB (5 000 000 000 byte), chỉnh được, xoá theo lần dùng cuối, `GET /v1/cache` và `DELETE /v1/cache/{key}`.
 
 **Kết quả nhìn thấy**: đặt trần nhỏ, cache tự xoá video cũ nhất.
 
@@ -589,19 +591,3 @@ Chờ duyệt: popup chọn provider, ô key, xin optional host permission.
 **Perf**: phút cài và dung lượng trên đĩa. Baseline của spike cài. Fail nếu vượt baseline quá 20%.
 
 **Chưa chốt** (review cuối). Docker publish cổng khác cổng trong container thì Host loopback bị 403, vì server chỉ biết cổng nó nghe. Chọn một: installer luôn ghi `http://127.0.0.1:<publish>` và `http://localhost:<publish>` vào `YD_PUBLIC_URLS` khi chạy Docker, hoặc Docker chỉ publish cùng cổng. Chọn cách cùng cổng thì bỏ ca unit "cổng publish khác cổng trong container". Sau đó sửa luật 4 ở mục "Truy cập server" cho khớp.
-
-## Câu hỏi cho chủ dự án
-
-1. **Máy đo.** Máy CPU yếu nhất cho spike model và spike cài cụ thể là máy nào (CPU, RAM, hệ điều hành)? Mac là chip nào?
-2. **Âm nền trên máy CPU.** Nếu spike model xác nhận tách nền chậm hơn tốc độ phát, bạn chọn: (a) chỉ dùng nền khi xem lại, (b) thêm nút "chuẩn bị trước" cho một video, hay (c) tắt âm nền mặc định trên máy CPU? Phương án (c) và nhánh "bỏ âm nền" ở câu "yt-dlp" là sửa dòng 11 của `decisions.md`.
-3. **yt-dlp.** Server dùng yt-dlp để tải audio và lấy phụ đề dự phòng. Cách này trái điều khoản YouTube. Bạn có chấp nhận cho nhóm dùng riêng không? Nếu spike nguồn audio cho thấy cần cookie YouTube mới ổn định, bạn có cho server đọc cookie không, hay bỏ âm nền khỏi v1 (lật dòng 11 của `decisions.md`)?
-4. **Ngưỡng của spike phụ đề.** Bao nhiêu trên 15 video đọc được phụ đề thì làm tiếp?
-5. **Video đã có phụ đề tiếng Việt thủ công.** Dùng thẳng, không dịch lại? Có muốn thử YouTube tự dịch (`tlang=vi`) làm thêm một lựa chọn không?
-6. **Giới hạn khớp nhịp** (PR khớp nhịp chờ câu này). Giữ số của bản mẫu (video 0,75–1,25, giọng 0,9–1,5, nhân với tốc độ đang xem; ở 2× giọng có thể lên 3×) hay đặt trần tuyệt đối, ví dụ giọng không quá 1,5× kể cả khi xem ở 1,5×?
-7. **Phím tắt** (PR chế độ chỉ phụ đề chờ câu này). Alt+D trùng phím vào thanh địa chỉ, và trên Chromium 160 Linux nó bị bỏ khi đăng ký. Bạn chọn phím nào làm mặc định? Ví dụ Alt+Shift+D, Ctrl+Shift+Y. Người dùng vẫn đổi được ở `chrome://extensions/shortcuts`.
-8. **Dịch dự phòng và cache.** Nếu gtx hay bị 429, có thêm Cloud Translation Basic (cần key và billing) không? Dung lượng cache mặc định là bao nhiêu (ví dụ 5 GB)?
-9. **Cập nhật cho bạn bè.** git pull, file zip hay script tự cập nhật? Có cần nút "sao chép chẩn đoán" không?
-10. **Phiên bản trình duyệt.** Phiên bản tối thiểu của Chrome và Edge cần hỗ trợ.
-11. **Sửa decisions.md dòng 4.** Dòng đó ghi "server local trên máy mỗi người dùng (không có server chung)". Bạn có đồng ý đổi thành "server chọn được, mặc định local; sau này có server host chung" không? Kế hoạch đã viết theo ý mới.
-12. **Đo yt-dlp từ máy thuê.** v1 không giải rủi ro IP datacenter. Có muốn spike nguồn audio thêm một lượt đo từ một VPS ngay bây giờ để biết sớm mức độ, hay để tới lúc chọn máy thuê?
-13. **LAN qua HTTP.** Kế hoạch cho phép `http://` trong LAN, kèm dòng nhắc rằng token đi qua mạng dạng rõ. Bạn muốn giữ như vậy, hay bắt buộc HTTPS (hoặc Tailscale) với mọi server không ở máy này?

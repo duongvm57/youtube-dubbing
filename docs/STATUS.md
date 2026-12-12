@@ -16,8 +16,8 @@ Pilot AEL đang mở. [AEL Spec](../.ael/system.k) đã bao phủ extension, ser
 
 Sau khi merge PR khung, ưu tiên spike phụ đề vì kết quả quyết định có tiếp tục tính năng hay không. Cần chủ dự án kiểm tra phụ đề trên Chrome và Edge thật có đăng nhập, đo model và thử cài trên máy đích.
 
-## Câu hỏi còn mở
+## Quyết định và việc chờ
 
-Có 13 câu ở mục "Câu hỏi cho chủ dự án" của [`plan.md`](plan.md). Câu "Giới hạn khớp nhịp" chặn PR khớp nhịp. Câu "Phím tắt" chặn PR chế độ chỉ phụ đề. Câu "Sửa decisions.md dòng 4" đề xuất cho phép chọn server, không chỉ chạy local.
+Đã xử lý 13 câu hỏi ngày 2026-12-12 trong [Product Decisions](decisions.md) và [Plan](plan.md). Phím tắt và giới hạn khớp nhịp không còn chặn implementation. Các PR ghi “chờ duyệt” vẫn cần duyệt trước khi merge. Hosted server chưa có URL, bản dev tiếp tục dùng local.
 
 Review cuối của kế hoạch để lại bốn điểm không chặn. Mỗi điểm ghi ở đoạn "Chưa chốt" trong mục của PR liên quan trong `plan.md`: API lõi server, Ghép cặp server và Installer.

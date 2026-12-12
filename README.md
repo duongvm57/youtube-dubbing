@@ -2,6 +2,8 @@
 
 DubFlow là extension Chrome và Edge để lồng tiếng Việt cho video YouTube. Bản khung hiện có popup kiểm tra kết nối, nút trên player và server FastAPI trả dữ liệu mẫu. Nút chưa phát giọng và server chưa nạp VieNeu-TTS.
 
+Bản phát hành sẽ dùng hosted server mặc định và cho phép chọn local. Hiện chưa có hosted server, nên hướng dẫn chạy thử dùng server local.
+
 ## Tra cứu và cập nhật tài liệu
 
 DubFlow dùng AEL (Agentic Engineering Language) để mô tả kiến trúc và kiểm tra một phần các ràng buộc đó trên mã nguồn. Markdown trả lời những câu hỏi khác, chẳng hạn tính năng nào đang bị chặn hoặc cần kiểm thử gì trước khi merge.
