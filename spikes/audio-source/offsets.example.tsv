@@ -1,0 +1,4 @@
+run_id	environment	scenario	video_id	offset_ms	note
+# Sao chép file này thành offsets.local.tsv hoặc tạo bằng subcommand offsets-template.
+# offset_ms là audio_time - video_time; dương nghĩa là audio trễ hơn hình.
+# Để trống offset_ms khi chưa đo; ô trống không ghi đè số đo cũ trong JSONL.
