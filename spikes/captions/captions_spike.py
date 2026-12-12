@@ -8,15 +8,29 @@
 """
 import argparse
 import csv
+import errno
 import json
 import math
+import os
 import re
 import subprocess
 import sys
 import tempfile
+import time
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
+
+try:
+    import fcntl
+except ImportError:
+    fcntl = None
+
+try:
+    import msvcrt
+except ImportError:
+    msvcrt = None
 
 BROWSERS = ("chrome", "edge")
 AUTHS = ("signed_in", "signed_out")
@@ -142,17 +156,75 @@ def write_csv(path, fields, rows):
         writer.writerows(rows)
 
 
+def write_csv_handle(handle, fields, rows):
+    writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+
+
+DATA_LOCK_NAME = ".captions.lock"
+LOCK_CONFLICT_ERRNOS = {
+    errno.EACCES,
+    errno.EAGAIN,
+    getattr(errno, "EDEADLK", errno.EACCES),
+    getattr(errno, "EDEADLOCK", errno.EACCES),
+}
+
+
+def acquire_file_lock(fd):
+    if fcntl is not None:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        return
+    if msvcrt is not None:
+        while True:
+            try:
+                os.lseek(fd, 0, os.SEEK_SET)
+                msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                return
+            except OSError as error:
+                if error.errno not in LOCK_CONFLICT_ERRNOS:
+                    raise
+                time.sleep(0.02)
+    raise UsageError("nền tảng này không có cơ chế file lock được hỗ trợ")
+
+
+def release_file_lock(fd):
+    if fcntl is not None:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        return
+    if msvcrt is not None:
+        os.lseek(fd, 0, os.SEEK_SET)
+        msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+
+
+@contextmanager
+def dataset_lock(directory):
+    if not directory.exists():
+        raise UsageError(f"thiếu {directory}")
+    flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_BINARY", 0)
+    fd = os.open(directory / DATA_LOCK_NAME, flags, 0o666)
+    try:
+        acquire_file_lock(fd)
+        try:
+            yield
+        finally:
+            release_file_lock(fd)
+    finally:
+        os.close(fd)
+
+
 def write_templates(directory, force):
     directory.mkdir(parents=True, exist_ok=True)
     targets = {
         "videos.csv": (VIDEO_FIELDS, template_videos()),
         "measurements.csv": (MEASUREMENT_FIELDS, template_measurements(template_videos())),
     }
-    existing = [name for name in targets if (directory / name).exists()]
-    if existing and not force:
-        raise UsageError(f"đã có {', '.join(existing)} trong {directory}; dùng --force nếu muốn ghi đè")
-    for name, (fields, rows) in targets.items():
-        write_csv(directory / name, fields, rows)
+    with dataset_lock(directory):
+        existing = [name for name in targets if (directory / name).exists()]
+        if existing and not force:
+            raise UsageError(f"đã có {', '.join(existing)} trong {directory}; dùng --force nếu muốn ghi đè")
+        for name, (fields, rows) in targets.items():
+            atomic_write_csv(directory / name, fields, rows)
     return sorted(targets)
 
 
@@ -565,13 +637,24 @@ def json_cell(value, label):
     raise UsageError(f"{label} phải là string hoặc number")
 
 
+def reject_duplicate_json_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise UsageError(f"JSON có key trùng: {key}")
+        result[key] = value
+    return result
+
+
 def load_case_import(path):
     if not path.exists():
         raise UsageError(f"thiếu {path}")
     try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=reject_duplicate_json_keys)
     except json.JSONDecodeError as error:
         raise UsageError(f"{path} không phải JSON hợp lệ: {error}") from error
+    except UsageError as error:
+        raise UsageError(f"{path}: {error}") from error
     if not isinstance(payload, dict):
         raise UsageError(f"{path} phải chứa một JSON object")
     unknown = sorted(set(payload) - IMPORT_TOP_LEVEL_FIELDS)
@@ -635,13 +718,19 @@ def validate_case_import(payload):
 
 
 def atomic_write_csv(path, fields, rows):
-    temporary = path.with_name(f".{path.name}.tmp")
+    fd, temporary_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    temporary = Path(temporary_name)
     try:
-        write_csv(temporary, fields, rows)
-        temporary.replace(path)
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
+            write_csv_handle(handle, fields, rows)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
     finally:
-        if temporary.exists():
+        try:
             temporary.unlink()
+        except FileNotFoundError:
+            pass
 
 
 def merge_cell(row, field, incoming, label, conflicts):
@@ -659,41 +748,42 @@ def merge_cell(row, field, incoming, label, conflicts):
 def import_case(directory, import_path):
     payload = load_case_import(import_path)
     validate_case_import(payload)
-    video_rows = read_csv(directory / "videos.csv", VIDEO_FIELDS)
-    videos, video_errors, _ = parse_videos(video_rows)
-    if video_errors:
-        raise UsageError("videos.csv không hợp lệ: " + "; ".join(video_errors))
-    if payload["case_id"] not in videos:
-        raise UsageError(f"{payload['case_id']} không có trong videos.csv")
-    measurement_rows = read_csv(directory / "measurements.csv", MEASUREMENT_FIELDS)
-    conflicts = []
-    updates = 0
-    for source, values in payload["sources"].items():
-        matches = [
-            row
-            for row in measurement_rows
-            if row["case_id"] == payload["case_id"]
-            and row["browser"] == payload["browser"]
-            and row["auth"] == payload["auth"]
-            and row["source"] == source
-        ]
-        if len(matches) != 1:
-            raise UsageError(
-                f"không tìm thấy đúng một hàng cho {payload['case_id']}/{payload['browser']}/{payload['auth']}/{source}"
-            )
-        row = matches[0]
-        label = f"{payload['case_id']}/{payload['browser']}/{payload['auth']}/{source}"
-        updates += merge_cell(row, "browser_version", payload["browser_version"], label, conflicts)
-        for field, incoming in values.items():
-            updates += merge_cell(row, field, incoming, label, conflicts)
-    if conflicts:
-        raise UsageError("không ghi đè dữ liệu đã có: " + "; ".join(conflicts))
-    _, merged_errors, _ = parse_measurements(measurement_rows, videos)
-    if merged_errors:
-        raise UsageError("kết quả merge vi phạm luật CSV: " + "; ".join(merged_errors))
-    if updates:
-        atomic_write_csv(directory / "measurements.csv", MEASUREMENT_FIELDS, measurement_rows)
-    return updates
+    with dataset_lock(directory):
+        video_rows = read_csv(directory / "videos.csv", VIDEO_FIELDS)
+        videos, video_errors, _ = parse_videos(video_rows)
+        if video_errors:
+            raise UsageError("videos.csv không hợp lệ: " + "; ".join(video_errors))
+        if payload["case_id"] not in videos:
+            raise UsageError(f"{payload['case_id']} không có trong videos.csv")
+        measurement_rows = read_csv(directory / "measurements.csv", MEASUREMENT_FIELDS)
+        conflicts = []
+        updates = 0
+        for source, values in payload["sources"].items():
+            matches = [
+                row
+                for row in measurement_rows
+                if row["case_id"] == payload["case_id"]
+                and row["browser"] == payload["browser"]
+                and row["auth"] == payload["auth"]
+                and row["source"] == source
+            ]
+            if len(matches) != 1:
+                raise UsageError(
+                    f"không tìm thấy đúng một hàng cho {payload['case_id']}/{payload['browser']}/{payload['auth']}/{source}"
+                )
+            row = matches[0]
+            label = f"{payload['case_id']}/{payload['browser']}/{payload['auth']}/{source}"
+            updates += merge_cell(row, "browser_version", payload["browser_version"], label, conflicts)
+            for field, incoming in values.items():
+                updates += merge_cell(row, field, incoming, label, conflicts)
+        if conflicts:
+            raise UsageError("không ghi đè dữ liệu đã có: " + "; ".join(conflicts))
+        _, merged_errors, _ = parse_measurements(measurement_rows, videos)
+        if merged_errors:
+            raise UsageError("kết quả merge vi phạm luật CSV: " + "; ".join(merged_errors))
+        if updates:
+            atomic_write_csv(directory / "measurements.csv", MEASUREMENT_FIELDS, measurement_rows)
+        return updates
 
 
 def synthetic_video_ref(index):

@@ -15,7 +15,8 @@ Theo mục "Spike phụ đề" trong `docs/plan.md`, cổng do lead chọn là: 
 | `spikes/captions/videos.template.csv` | Mẫu chọn 15 video, gồm 14 case `expected_track=yes` và 1 case `no`. Tag gợi ý phủ manual, ASR, nhiều ngôn ngữ, có tiếng Việt và Shorts. |
 | `spikes/captions/measurements.template.csv` | Mẫu 120 hàng cho Chrome/Edge × đăng nhập/không đăng nhập × nguồn page/server × 15 video. |
 | `spikes/captions/captions_spike.py` | Tạo mẫu, import JSON từng case, kiểm dữ liệu, tổng hợp ngưỡng 12/14 và ca không track, tính p50/p95, tự kiểm offline bằng dữ liệu tổng hợp. |
-| `spikes/captions/.gitignore` | Chặn file CSV đã điền, thư mục `local/` và report sinh ra bị commit nhầm. |
+| `spikes/captions/test_import_concurrency.py` | Regression test subprocess cho import/init đồng thời, conflict và duplicate JSON key. |
+| `spikes/captions/.gitignore` | Chặn file CSV đã điền, thư mục `local/`, lock/temp file và report sinh ra bị commit nhầm. |
 
 ## Quy ước dữ liệu
 
@@ -131,6 +132,8 @@ Schema ngắn:
 
 `sources` có thể chỉ chứa `page` hoặc chỉ chứa `server`. Trong mỗi source chỉ `status` là bắt buộc; các field còn lại trùng tên cột trong `measurements.csv`. Field không quen thuộc bị từ chối để lộ lỗi chính tả. Import chỉ điền ô còn trống. Giá trị giống hệt được coi là idempotent. Nếu ô đã có giá trị khác, lệnh thoát lỗi, không ghi đè và không đổi `measurements.csv`.
 
+`init` và `import-case` serialize toàn bộ transaction đọc-merge-validate-replace bằng OS file lock trên file ổn định `.captions.lock` trong thư mục dữ liệu. Lock dùng `fcntl` trên Linux/macOS và `msvcrt` trên Windows, nên OS tự nhả khi tiến trình chết. Mỗi lần ghi CSV dùng một temp file duy nhất trong cùng thư mục rồi replace nguyên tử. Khi hai import ghi xung đột cùng một ô chạy đồng thời, chỉ một lệnh thắng; lệnh sau đọc lại dưới lock, thấy conflict và thoát lỗi. JSON có key trùng ở mọi cấp, kể cả trong `sources.page` hoặc `sources.server`, bị reject trước khi chạm CSV.
+
 ### 7. Tổng hợp
 
 ```sh
@@ -163,6 +166,12 @@ self-test segment-overrun: rejected
 self-test duplicate-video-refs: rejected
 self-test mixed-versions: rejected
 self-test import-case: fill, chặn ghi đè và chặn trộn version
+```
+
+Regression test race và duplicate JSON nằm riêng để có thể chạy lặp mà không làm chậm self-test tổng hợp:
+
+```sh
+python3 spikes/captions/test_import_concurrency.py -v
 ```
 
 Một bản template trống cũng đã được chạy thử qua `init` và `summarize`; cả Chrome và Edge đều ra `INCONCLUSIVE`, đúng yêu cầu không kết luận khi thiếu dữ liệu.
