@@ -22,6 +22,14 @@ Từ gốc repo, chạy test tensor với hàm `apply_model` của Demucs và m�
 uv run --no-project --with numpy --with torch==2.8.0 --with torchaudio==2.8.0 --with demucs==4.0.1 python -m unittest discover -s spikes/tts-models -v
 ```
 
+## Adapter MDX-Net ONNX
+
+`adapterCommand`: `["python", "mdx_adapter.py"]`. Điền `adapterConfig.modelPath` bằng đường dẫn ONNX local, `sampleRate`, `nFft`, `hop`, `bins`, `steps` và `stem` theo đúng artifact. Không tự suy loại stem từ tên file. `instrumental` dùng trực tiếp tín hiệu dự đoán; `vocals` lấy hỗn hợp trừ giọng. Cùng giao thức WAV và pause/resume như Demucs.
+
+Chỉ nhận graph một input và một output float32 `[1,4,bins,steps]`, thứ tự thực/ảo kênh trái rồi thực/ảo kênh phải. Dùng Hann tuần hoàn, STFT có căn giữa, cắt nửa cửa sổ ở hai biên sau khi khôi phục. Không hỗ trợ graph dự đoán mask, hiệu chỉnh gain riêng hoặc nhiều stem. Cần xác minh cách tiền xử lý của model trước khi đo. `threads` giới hạn luồng intra-op của ONNX Runtime, không phải toàn bộ tiến trình.
+
+Test dùng graph nhân gain stereo tổng hợp qua CPUExecutionProvider, không cần trọng số. Thêm `--with onnx --with onnxruntime` vào lệnh test Demucs để chạy cả hai adapter.
+
 ## Mục tiêu đo
 
 Với mỗi máy đích trong Plan là Oracle ARM, Mac M1 Pro và Windows Ryzen 7 7840HS, báo cáo cuối cùng phải có:

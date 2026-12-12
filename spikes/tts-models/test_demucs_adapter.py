@@ -11,6 +11,7 @@ from types import SimpleNamespace
 if find_spec("demucs"):
     import torch
     import demucs_adapter as adapter
+    from separation_adapter import serve
 
     class Fixture(torch.nn.Module):
         sources = ["drums", "vocals", "other"]
@@ -26,9 +27,9 @@ if find_spec("demucs"):
 class DemucsTest(unittest.TestCase):
     def test_real_demucs_split_excludes_vocals(self):
         pcm = torch.tensor([[0.5, -0.5] * 18000] * 2)
-        torch.testing.assert_close(adapter.background(Fixture(), pcm), pcm)
+        torch.testing.assert_close(adapter.background(Fixture(), pcm.numpy()), pcm.numpy())
         with self.assertRaises(ValueError):
-            adapter.background(Fixture(), torch.stack([pcm[0], -pcm[0]]))
+            adapter.background(Fixture(), torch.stack([pcm[0], -pcm[0]]).numpy())
 
     def test_pause_before_job_and_partial_last_segment(self):
         commands, events = queue.Queue(), queue.Queue()
@@ -38,7 +39,7 @@ class DemucsTest(unittest.TestCase):
                 wav.setparams((2, 2, 8000, 0, "NONE", ""))
                 wav.writeframes(b"\x00\x40\x00\x40\x00\xc0\x00\xc0" * (31 * 4000))
             reader = SimpleNamespace(readline=commands.get)
-            thread = threading.Thread(target=adapter.serve, args=(Fixture(), reader, events.put))
+            thread = threading.Thread(target=serve, args=(Fixture(), reader, events.put, adapter.background))
             thread.start()
             try:
                 commands.put(json.dumps(dict(type="control", command="pause")))
