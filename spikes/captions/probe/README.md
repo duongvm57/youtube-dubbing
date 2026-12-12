@@ -15,7 +15,7 @@ Probe này phục vụ phần đo nguồn `page` của Spike phụ đề. Nó l�
 node spikes/captions/probe/offline-test.mjs
 ```
 
-Kết quả kỳ vọng là dòng `offline probe: 17/17 case pass`. Fixture dùng đồng hồ ảo với timer mạng 25 ms, không phải latency YouTube.
+Kết quả kỳ vọng là dòng `offline probe: 19/19 case pass`. Fixture dùng đồng hồ ảo với timer mạng 25 ms, không phải latency YouTube.
 
 Script tìm Chromium trong `CHROMIUM_BIN`, cache Playwright hoặc các đường cài phổ biến. Fixture chính là `extension/test/fixtures/captions/standard-10min.json3` đã có sẵn; harness không sửa fixture và không nhân bản converter production. Có thể xuất thử một payload synthetic đúng schema để kiểm import:
 
@@ -100,7 +100,7 @@ Nếu đổi video khi đang đo seek, probe không tua hay khôi phục trạng
 
 - `t0` là lúc probe bắt đầu, trước khi gọi player API để bật track. `first_cue_latency_ms` là wall time tới lúc payload json3 parse xong và có cue có chữ đầu tiên.
 - `next_minute_cue_ready` là `yes` khi payload sẵn sàng trước biên phút kế tiếp và trong phút đó có ít nhất một cue. Nếu playhead đã qua biên trước lúc payload sẵn sàng, ô này để trống.
-- `seek_timestamp_error_ms` chọn một cue có ít nhất 1,2 giây trống phía trước, tua tới điểm đó rồi quan sát caption hiển thị của player. Giá trị là `player.getCurrentTime() - cue.startS` tại lần caption đầu tiên xuất hiện, đổi sang milliseconds và giữ dấu. Không có cue thích hợp hoặc caption không hiện thì để trống.
+- `seek_timestamp_error_ms` ưu tiên cue có ít nhất 1,2 giây trống phía trước. Nếu không có khoảng trống, nguồn trang có thể đo hai cue liền nhau (`seek_method=continuous`): phải quan sát đúng chữ của cue trước rồi đúng chữ cue đích trước khi nó kết thúc. Chữ chỉ so sánh trong bộ nhớ, không xuất ra JSON. Nguồn server chỉ có timestamp nên không dùng cách đối chiếu chữ này. Giá trị là `player.getCurrentTime() - cue.startS` khi caption xuất hiện, đổi sang milliseconds và giữ dấu. Không xác nhận được chuyển cue thì để trống.
 - `text_cue_count` đếm event json3 có chữ sau khi bỏ event trống hoặc chỉ có xuống dòng. `endS` tạm thời áp dụng quy tắc trong Plan: cắt tại cue có chữ kế tiếp.
 - `segment_count` là output của prototype gộp ASR trong probe, không phải converter production. Heuristic gộp theo dấu kết câu, khoảng lặng trên 0,8 giây, độ dài tối đa 8 giây và khử trùng lặp suffix-prefix theo từ.
 

@@ -458,8 +458,16 @@
     return false;
   }
 
-  function findSeekTarget(cues) {
+  function visibleText() {
+    const nodes = document.querySelectorAll(".ytp-caption-segment");
+    return normalizeWhitespace(Array.from(nodes)
+      .filter(node => node.getClientRects().length > 0)
+      .map(node => node.textContent).join(" "));
+  }
+
+  function findSeekTarget(cues, allowContinuous = false) {
     const preGapS = 1.2;
+    let continuous = null;
     for (let index = 0; index < cues.length; index += 1) {
       const cue = cues[index];
       if (cue.startS < preGapS + 1 || cue.endS - cue.startS < 0.2) {
@@ -468,11 +476,15 @@
       const seekS = cue.startS - preGapS;
       const previous = cues[index - 1];
       if (previous && previous.endS > seekS) {
+        if (allowContinuous && !continuous && previous.startS <= seekS &&
+            previous.endS === cue.startS && normalizeWhitespace(previous.text) !== normalizeWhitespace(cue.text)) {
+          continuous = { cue, seekS, preGapS, previous };
+        }
         continue;
       }
       return { cue, seekS, preGapS };
     }
-    return null;
+    return continuous;
   }
 
   async function measureSeekTimestampError(player, videoId, cues, config, notes) {
@@ -482,7 +494,7 @@
       if (!sameVideo()) throw new Error("video_changed");
       return hasVisibleCaption();
     };
-    const target = findSeekTarget(cues);
+    const target = findSeekTarget(cues, true);
     if (!target) {
       notes.push("seek_unmeasured=no_gap");
       return "";
@@ -504,6 +516,23 @@
         }
       }, undefined);
       await delay(100);
+      if (target.previous) {
+        notes.push("seek_method=continuous");
+        const previous = normalizeWhitespace(target.previous.text);
+        const expected = normalizeWhitespace(target.cue.text);
+        let sawPrevious = false;
+        const matched = await waitForCondition(() => {
+          if (!sameVideo()) throw new Error("video_changed");
+          const text = visibleText();
+          if (text === previous && playerTime(player) < target.cue.startS) sawPrevious = true;
+          return sawPrevious && text === expected && playerTime(player) < target.cue.endS;
+        }, timeoutMs, 50);
+        if (!matched) {
+          notes.push("seek_unmeasured=transition_not_confirmed");
+          return "";
+        }
+        return Math.round((playerTime(player) - target.cue.startS) * 1000);
+      }
       if (visible()) {
         const cleared = await waitForCondition(() => !visible(), 1500, 50);
         if (!cleared) {

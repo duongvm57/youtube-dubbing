@@ -176,7 +176,7 @@ function updateFakeCaption(scenario, timeS) {
     }
   } catch {
   }
-  target.textContent = activeText;
+  target.textContent = scenario.wrongCaption && timeS >= 3 ? "wrong cue" : activeText;
 }
 
 function installPlayer(scenario) {
@@ -341,6 +341,12 @@ async function runOne(caseId, overrides, probeOverrides) {
     { body: sparseBody(), transport: "fetch", seekSimulation: true },
     { measureSeek: true, seekTimeoutMs: 5000 },
   ));
+  const dense = JSON.stringify({ events: ["previous", "target", "later"].map((utf8, index) => ({
+    tStartMs: index * 3000, dDurationMs: 3000, segs: [{ utf8 }],
+  })) });
+  rows.push(await runOne("dense", { body: dense, seekSimulation: true }, { measureSeek: true }));
+  rows.push(await runOne("denseMismatch", { body: dense, seekSimulation: true, wrongCaption: true },
+    { measureSeek: true, seekTimeoutMs: 3500 }));
   const switched = await runOne("switchDuringSeek",
     { body: sparseBody(), seekSimulation: true, switchDuringSeek: true },
     { measureSeek: true, seekTimeoutMs: 3500 });
@@ -406,7 +412,12 @@ function validate({ rows, downloadClicks, paired, interrupted }) {
     "notes",
   ];
   assert(Array.isArray(rows), "payload không có rows");
-  assert(rows.length === 17, `cần 17 kết quả, nhận ${rows.length}`);
+  assert(rows.length === 19, `cần 19 kết quả, nhận ${rows.length}`);
+  const dense = rows.find(row => row.case_id === "dense").sources.page;
+  assert(Number.isFinite(dense.seek_timestamp_error_ms) && Math.abs(dense.seek_timestamp_error_ms) < 100,
+    "Thiếu số đo chuyển cue liên tục");
+  assertBlank(rows.find(row => row.case_id === "denseMismatch").sources.page.seek_timestamp_error_ms,
+    "Không đo nhầm cue khi chữ không khớp");
   assert(paired.sources.server.next_minute_cue_ready === "yes", "Thiếu playhead nguồn server");
   assert(Math.abs(paired.sources.server.seek_timestamp_error_ms) < 300, "Thiếu phép đo seek nguồn server");
   assert(downloadClicks === 3, `download click=${downloadClicks}, kỳ vọng 3`);
@@ -502,7 +513,7 @@ function main() {
         "--no-sandbox",
         "--disable-gpu",
         "--disable-dev-shm-usage",
-        "--virtual-time-budget=15000",
+        "--virtual-time-budget=20000",
         "--dump-dom",
         pathToFileURL(htmlPath).href,
       ],
@@ -529,7 +540,7 @@ function main() {
     const merge = payload.rows.find((row) => row.case_id === "mergeAsr").sources.page;
     const seekSparse = payload.rows.find((row) => row.case_id === "V01").sources.page;
     console.log(`Chromium: ${chromium}`);
-    console.log(`offline probe: 17/17 case pass; standard195 latency=${standard.first_cue_latency_ms}ms, cues=195, segments=195; mergeAsr cues=${merge.text_cue_count}, segments=${merge.segment_count}; seek=${seekSparse.seek_timestamp_error_ms}ms`);
+    console.log(`offline probe: 19/19 case pass; standard195 latency=${standard.first_cue_latency_ms}ms, cues=195, segments=195; mergeAsr cues=${merge.text_cue_count}, segments=${merge.segment_count}; seek=${seekSparse.seek_timestamp_error_ms}ms`);
   } finally {
     rmSync(tempDirectory, { recursive: true, force: true });
   }
