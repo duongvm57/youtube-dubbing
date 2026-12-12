@@ -475,7 +475,13 @@
     return null;
   }
 
-  async function measureSeekTimestampError(player, cues, config, notes) {
+  async function measureSeekTimestampError(player, videoId, cues, config, notes) {
+    const sameVideo = () => getPlayer() === player &&
+      safeCall(() => player.getPlayerResponse()?.videoDetails?.videoId, null) === videoId;
+    const visible = () => {
+      if (!sameVideo()) throw new Error("video_changed");
+      return hasVisibleCaption();
+    };
     const target = findSeekTarget(cues);
     if (!target) {
       notes.push("seek_unmeasured=no_gap");
@@ -491,20 +497,21 @@
         return "";
       }
       player.seekTo(target.seekS, true);
+      if (!sameVideo()) throw new Error("video_changed");
       safeCall(() => {
         if (typeof player.playVideo === "function") {
           player.playVideo();
         }
       }, undefined);
       await delay(100);
-      if (hasVisibleCaption()) {
-        const cleared = await waitForCondition(() => !hasVisibleCaption(), 1500, 50);
+      if (visible()) {
+        const cleared = await waitForCondition(() => !visible(), 1500, 50);
         if (!cleared) {
           notes.push("seek_unmeasured=caption_not_clear");
           return "";
         }
       }
-      const appeared = await waitForCondition(hasVisibleCaption, timeoutMs, 50);
+      const appeared = await waitForCondition(visible, timeoutMs, 50);
       if (!appeared) {
         notes.push("seek_unmeasured=no_caption_appear");
         return "";
@@ -515,15 +522,16 @@
         return "";
       }
       return Math.round((appearanceTimeS - target.cue.startS) * 1000);
-    } catch {
-      notes.push("seek_unmeasured=probe_error");
+    } catch (error) {
+      notes.push(error?.message === "video_changed" ? "seek_unmeasured=video_changed" : "seek_unmeasured=probe_error");
       return "";
     } finally {
-      if (config.restore !== false) {
+      if (config.restore !== false && sameVideo()) {
         safeCall(() => {
           if (Number.isFinite(initialTime) && typeof player.seekTo === "function") {
             player.seekTo(initialTime, true);
           }
+          if (!sameVideo()) return;
           if (initialState === 1 && typeof player.playVideo === "function") {
             player.playVideo();
           } else if (typeof player.pauseVideo === "function") {
@@ -729,7 +737,7 @@
       if (config.measureSeek === false) {
         notes.push("seek_unmeasured=disabled");
       } else {
-        row.seek_timestamp_error_ms = await measureSeekTimestampError(player, cues, config, notes);
+        row.seek_timestamp_error_ms = await measureSeekTimestampError(player, videoId, cues, config, notes);
       }
       return finalize(row, notes, config);
     } catch (error) {
@@ -790,7 +798,7 @@
       }
       if (target) {
         const notes = [];
-        const error = await measureSeekTimestampError(player, [target], {}, notes);
+        const error = await measureSeekTimestampError(player, videoId, [target], {}, notes);
         if (Number.isFinite(error)) row.seek_timestamp_error_ms = error;
         else console.warn(notes.join(";"));
       }

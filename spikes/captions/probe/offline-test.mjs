@@ -226,6 +226,13 @@ function installPlayer(scenario) {
     return 1;
   };
   player.seekTo = function seekTo(value) {
+    if (scenario.videoId === "replacement") scenario.staleSeek = true;
+    if (scenario.switchDuringSeek) {
+      setTimeout(() => {
+        stopPlayback();
+        scenario.videoId = "replacement";
+      }, 75);
+    }
     currentTime = value;
     playbackStartTime = value;
     playbackStartedAt = performance.now();
@@ -244,6 +251,7 @@ function installPlayer(scenario) {
     }, 25);
   };
   player.pauseVideo = function pauseVideo() {
+    if (scenario.videoId === "replacement") scenario.stalePause = true;
     stopPlayback();
   };
   player.loadModule = function loadModule() {};
@@ -333,6 +341,11 @@ async function runOne(caseId, overrides, probeOverrides) {
     { body: sparseBody(), transport: "fetch", seekSimulation: true },
     { measureSeek: true, seekTimeoutMs: 5000 },
   ));
+  const switched = await runOne("switchDuringSeek",
+    { body: sparseBody(), seekSimulation: true, switchDuringSeek: true },
+    { measureSeek: true, seekTimeoutMs: 3500 });
+  const interrupted = { row: switched.sources.page, staleSeek: !!window.__fakeScenario.staleSeek,
+    stalePause: !!window.__fakeScenario.stalePause };
   for (let index = 1; index <= 5; index += 1) {
     rows.push(await runOne("SPA" + index, { transport: index % 2 ? "xhr" : "fetch" }));
   }
@@ -347,7 +360,7 @@ async function runOne(caseId, overrides, probeOverrides) {
   const late = await finishLate({ video: "fixture", started: started - 5000, ready: started - 2000,
     minutes: [1], target: null, payload: {case_id: "V02", sources: {server: {status: "read"}}} });
   if ("next_minute_cue_ready" in late.sources.server) throw new Error("Missing samples must stay unknown");
-  const payload = { rows, paired, userAgent: navigator.userAgent, downloadClicks: window.__downloadClicks };
+  const payload = { rows, paired, interrupted, userAgent: navigator.userAgent, downloadClicks: window.__downloadClicks };
   document.getElementById("results").textContent = btoa(JSON.stringify(payload));
 })();
 `;
@@ -377,7 +390,10 @@ function assertBlank(value, message) {
   assert(value === "", message);
 }
 
-function validate({ rows, downloadClicks, paired }) {
+function validate({ rows, downloadClicks, paired, interrupted }) {
+  assert(!interrupted.staleSeek && !interrupted.stalePause, "Probe đã tua hoặc pause video mới");
+  assertBlank(interrupted.row.seek_timestamp_error_ms, "Không lấy timestamp từ video mới");
+  assert(interrupted.row.notes.includes("video_changed"), "Thiếu lý do hủy đo");
   const expectedTopKeys = ["case_id", "browser", "browser_version", "auth", "sources"];
   const expectedPageKeys = [
     "status",
@@ -486,7 +502,7 @@ function main() {
         "--no-sandbox",
         "--disable-gpu",
         "--disable-dev-shm-usage",
-        "--virtual-time-budget=10000",
+        "--virtual-time-budget=15000",
         "--dump-dom",
         pathToFileURL(htmlPath).href,
       ],

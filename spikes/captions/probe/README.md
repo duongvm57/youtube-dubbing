@@ -94,6 +94,8 @@ window.__captionProbeRun({ caseId: "<case-id>", auth: "signed_in" });
 
 Lặp đủ 5 video cho kịch bản SPA. Nếu cần giữ nguyên lựa chọn ngôn ngữ hoặc `tlang`, truyền lại các trường đó trong object cấu hình của từng lần gọi.
 
+Nếu đổi video khi đang đo seek, probe không tua hay khôi phục trạng thái phát trên video mới. `seek_unmeasured=video_changed` nghĩa là chưa có số đo seek; quay lại đúng video và đo lại trước khi import.
+
 ## Định nghĩa số đo
 
 - `t0` là lúc probe bắt đầu, trước khi gọi player API để bật track. `first_cue_latency_ms` là wall time tới lúc payload json3 parse xong và có cue có chữ đầu tiên.
