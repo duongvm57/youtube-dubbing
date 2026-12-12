@@ -1,0 +1,47 @@
+{
+  "mode": "apn",
+  "withApnHeader": true,
+  "simpleGet": {
+    "label": "apn-simple-get",
+    "status": 200,
+    "ok": true
+  },
+  "authGet": {
+    "label": "apn-auth-get",
+    "status": 200,
+    "ok": true
+  },
+  "consoleMessages": [],
+  "requests": [
+    {
+      "method": "GET",
+      "url": "/v1/probe/ok?cb=apn-simple-get",
+      "origin": "https://www.youtube.com:40757",
+      "secFetchSite": "cross-site",
+      "acrMethod": null,
+      "acrHeaders": null,
+      "acrPrivateNetwork": null,
+      "authorization": "absent"
+    },
+    {
+      "method": "OPTIONS",
+      "url": "/v1/probe/ok?cb=apn-auth-get",
+      "origin": "https://www.youtube.com:40757",
+      "secFetchSite": "cross-site",
+      "acrMethod": "GET",
+      "acrHeaders": "authorization",
+      "acrPrivateNetwork": null,
+      "authorization": "absent"
+    },
+    {
+      "method": "GET",
+      "url": "/v1/probe/ok?cb=apn-auth-get",
+      "origin": "https://www.youtube.com:40757",
+      "secFetchSite": "cross-site",
+      "acrMethod": null,
+      "acrHeaders": null,
+      "acrPrivateNetwork": null,
+      "authorization": "present"
+    }
+  ]
+}
