@@ -2,7 +2,7 @@ function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
-function syncRates(slotS, clipS, userRate) {
+export function syncRates(slotS, clipS, userRate) {
   const videoCoefficient = clamp((2 * slotS) / (slotS + clipS), 0.75, 1.25);
   const audioCoefficient = clamp((2 * clipS) / (slotS + clipS), 0.9, 1.5);
   return {

@@ -283,9 +283,20 @@ Dùng hai lớp baseline riêng:
 
 Không copy nguyên các ngưỡng này thành SLA production. Nếu PR production fail vượt baseline spike quá 10% theo Plan, cần so sánh cùng harness này và phân biệt control-plane regression với media pipeline latency. Với voice/background, direct baseline cho thấy kiến trúc cần compensation hoặc WebAudio trước khi kỳ vọng sync dưới ~100 ms.
 
+## Đối chứng tín hiệu cuối clip bằng WebAudio
+
+Chạy `node test/web-audio-tail.mjs` từ `spikes/playback-sync/`. Chromium 159.0.8154.6 render PCM 48 kHz bằng `OfflineAudioContext`. Mỗi clip có marker 20 ms ở đầu và cuối với cực tính ngược nhau. Ba kênh dùng chung buffer và công thức `syncRates` của prototype. Đây là kiểm tra tín hiệu sau render, không phải đo loa hoặc độ trễ thật của browser.
+
+| Kịch bản | Đúng giờ, dừng ở biên | Trễ 100 ms, dừng ở biên | Trễ 100 ms, phát hết |
+|---|---:|---:|---:|
+| 6 tỉ lệ fixture × 2 tốc độ | 12/12 còn marker cuối | 0/12 | 12/12 |
+| Clip dài 2,5 lần slot × 2 tốc độ | 0/2 | 0/2 | 2/2 |
+
+Cả 42 kênh có marker đầu. Độ trễ 100 ms là đầu vào cố ý, không phải số đo mới. Ở tỉ lệ 2,5, ngay cả khi khởi phát đúng giờ, công thức giới hạn tốc độ khiến clip dài hơn cửa sổ phát 750 ms tại 1× và 500 ms tại 1,5×. Chuyển sang WebAudio không tự giải quyết việc mất âm cuối. Scheduler phải xét thời điểm kết thúc audio thực tế và khoảng trống trước câu tiếp theo. Không áp dụng “phát hết” vô điều kiện khi đã seek, đổi video hoặc clip hết hiệu lực.
+
 ## Hạn chế còn lại
 
-- Không có acoustic loopback, không phân tích waveform output; không kết luận được người nghe thấy lệch bao nhiêu.
+- Không có acoustic loopback; phép kiểm marker offline không kết luận được người nghe thấy lệch bao nhiêu.
 - Không chạy trên YouTube thật, player thật, mạng thật hoặc quảng cáo thật.
 - Fixture video 5 fps, 17 s; không đo drift dài hạn hoặc tải CPU cao.
 - `pause-waiting` và `ad` có ít boundary sample vì mỗi iteration chỉ bao phủ một cue chính.
