@@ -8,8 +8,8 @@ Pilot AEL đang mở. [Spec](../.ael/system.k) đã gắn với mã extension, s
 
 ## Đã xong
 
-- [Kế hoạch](plan.md) và [quyết định của chủ dự án](decisions.md) đã được ghi lại.
-- Thiết kế UI, PR #2, đã merge vào `main`.
+- [Plan](plan.md) đã được duyệt. [Product Decisions](decisions.md) ghi các lựa chọn đã chốt.
+- [UI Design](design/README.md) đã merge vào `main` qua PR #2.
 
 ## Việc tiếp theo
 

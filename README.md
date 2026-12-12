@@ -9,12 +9,12 @@ DubFlow dùng AEL (Agentic Engineering Language) để mô tả kiến trúc và
 | Bạn cần biết gì? | Đọc và cập nhật ở đâu? |
 |---|---|
 | Đã xong gì, đang làm gì, vướng ở đâu và tiếp theo làm gì? | [STATUS.md](docs/STATUS.md) ghi cả bốn trạng thái để người mới tiếp quản, không chỉ việc đang làm. |
-| Sản phẩm cần làm gì và khi nào một PR được coi là xong? | [Kế hoạch](docs/plan.md) ghi yêu cầu, API, thứ tự PR, tiêu chí nghiệm thu và câu hỏi mở. [Quyết định sản phẩm](docs/decisions.md) ghi những lựa chọn chủ dự án đã chốt. |
-| Phần nào sở hữu mã, được phép phụ thuộc vào đâu và vì sao? | [Spec AEL](.ael/system.k) ghi các ràng buộc kiến trúc và liên kết chúng với mã và test qua `impl.Bind`. |
-| Giao diện phải trông như thế nào? | [Thiết kế UI](docs/design/README.md) có các màn hình mẫu và trạng thái tương tác. |
+| Sản phẩm cần làm gì và khi nào một PR được coi là xong? | [Plan](docs/plan.md) ghi yêu cầu, API, thứ tự PR, tiêu chí nghiệm thu và câu hỏi mở. [Product Decisions](docs/decisions.md) ghi những lựa chọn chủ dự án đã chốt. |
+| Component nào sở hữu code, được phép phụ thuộc vào đâu và vì sao? | [AEL Spec](.ael/system.k) ghi các ràng buộc kiến trúc và liên kết chúng với code và test qua `impl.Bind`. |
+| Giao diện phải trông như thế nào? | [UI Design](docs/design/README.md) có các màn hình mẫu và trạng thái tương tác. |
 | Agent phân công, kiểm tra và bàn giao ra sao? | [AGENTS.md](AGENTS.md) hướng dẫn quy trình làm việc. |
 
-Trong giai đoạn pilot, [kế hoạch](docs/plan.md) vẫn là căn cứ cho phần chưa được mô hình hóa trong AEL. Khi một quy tắc đã có trong spec, hãy liên kết đến quy tắc đó thay vì chép lại ở nhiều nơi. Ví dụ, `STATUS.md` chỉ cần ghi tiến độ làm phụ đề. Lý do hai nguồn phụ đề dùng chung một hàm chuyển đổi nằm ở `ael inspect decision.single_json3_converter`.
+Trong giai đoạn pilot, [Plan](docs/plan.md) vẫn là căn cứ cho phần chưa được mô hình hóa trong AEL. Khi một quy tắc đã có trong spec, hãy liên kết đến quy tắc đó thay vì chép lại ở nhiều nơi. Ví dụ, `STATUS.md` chỉ cần ghi tiến độ làm phụ đề. Để biết vì sao hai nguồn phụ đề dùng chung một hàm chuyển đổi, chạy `ael inspect decision.single_json3_converter`.
 
 ## Chạy thử
 
